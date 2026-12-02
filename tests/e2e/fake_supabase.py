@@ -1,7 +1,10 @@
 """TEST DOUBLE — emulates the subset of Supabase Auth (GoTrue) and the Data API
 (PostgREST) that the web app and API use, so the full stack can be exercised
-offline. Row-level security is NOT emulated here; it is tested directly against
-PostgreSQL in database/tests/rls_tests.sql. All users/orgs are fixtures."""
+offline. Phase 1/2 tables are emulated in memory (RLS NOT emulated; tested in
+database/tests). Phase 3 infrastructure tables, views and RPCs are served by the
+PostgREST-compatible shim over a REAL PostgreSQL+PostGIS database with all
+migrations and RLS policies when E2E_DATABASE_URL is set (tests/pgrest_shim).
+All users/orgs are fixtures."""
 from __future__ import annotations
 
 import os
@@ -15,10 +18,23 @@ from fastapi.responses import JSONResponse, Response
 BASE = os.environ.get("FAKE_SUPABASE_URL", "http://127.0.0.1:54321")
 SECRET = os.environ["E2E_JWT_SECRET"]
 ORG_A = "00000000-0000-4000-a000-00000000000a"
+ORG_B = "00000000-0000-4000-b000-00000000000b"
+ORG_NAMES = {ORG_A: ("[DEV] Alpha Test Organisation", "dev-alpha"), ORG_B: ("[DEV] Beta Test Organisation", "dev-beta")}
 USERS = {
-    "admin.alpha@example.com": {"id": "11111111-1111-4111-8111-111111111111", "password": "Correct-Horse-42", "role": "org_admin", "super": False},
-    "viewer.alpha@example.com": {"id": "22222222-2222-4222-8222-222222222222", "password": "Viewer-Pass-42", "role": "viewer", "super": False},
+    "admin.alpha@example.com": {"id": "11111111-1111-4111-8111-111111111111", "password": "Correct-Horse-42", "role": "org_admin", "super": False, "org": ORG_A},
+    "viewer.alpha@example.com": {"id": "22222222-2222-4222-8222-222222222222", "password": "Viewer-Pass-42", "role": "viewer", "super": False, "org": ORG_A},
+    "admin.beta@example.com": {"id": "33333333-3333-4333-8333-333333333333", "password": "Beta-Pass-42", "role": "org_admin", "super": False, "org": ORG_B},
 }
+PHASE3 = {"infrastructure_assets", "infrastructure_assets_v3", "infrastructure_assets_geo", "asset_parameters", "asset_groups", "asset_group_members",
+          "satellite_profiles", "orbital_element_sets", "exposure_records", "operational_thresholds", "vulnerability_parameters",
+          "monitoring_configurations", "monitoring_executions", "threshold_exceedance_events", "alerts", "asset_audit_log", "asset_categories"}
+SHIM = None
+if os.environ.get("E2E_DATABASE_URL"):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from pgrest_shim.shim import Shim
+    SHIM = Shim(os.environ["E2E_DATABASE_URL"], os.environ.get("E2E_SERVICE_KEY", "e2e-service-key"), SECRET)
 SESSIONS: dict[str, dict] = {}   # session_id -> {user, revoked}
 REFRESH: dict[str, str] = {}     # refresh_token -> session_id
 LOG: list[str] = []
@@ -118,8 +134,29 @@ def _filter(rows, params):
     return rows
 
 
+async def _shim(request: Request, path: str):
+    status, body = SHIM.handle(request.method, path, dict(request.query_params), {k.lower(): v for k, v in request.headers.items()}, await request.body())
+    return JSONResponse(body, status_code=status)
+
+
+@app.api_route("/rest/v1/rpc/{fn}", methods=["POST"])
+async def rest_rpc(fn: str, request: Request):
+    if SHIM is None:
+        return JSONResponse({"message": "rpc not available without E2E_DATABASE_URL"}, status_code=404)
+    return await _shim(request, f"/rest/v1/rpc/{fn}")
+
+
+@app.api_route("/rest/v1/{table}", methods=["DELETE"])
+async def rest_delete(table: str, request: Request):
+    if SHIM is not None and table in PHASE3:
+        return await _shim(request, f"/rest/v1/{table}")
+    return JSONResponse({"message": "not supported"}, status_code=405)
+
+
 @app.post("/rest/v1/{table}")
 async def rest_insert(table: str, request: Request):
+    if SHIM is not None and table in PHASE3:
+        return await _shim(request, f"/rest/v1/{table}")
     tok = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
     row = await request.json()
     if table not in TABLES:
@@ -127,7 +164,7 @@ async def rest_insert(table: str, request: Request):
     if table == "analysis_jobs":
         c = _claims(request)
         u = USERS.get(c["email"]) if c else None
-        if not u or row.get("organisation_id") != ORG_A or u["role"] not in ("org_admin", "analyst"):
+        if not u or row.get("organisation_id") != u["org"] or u["role"] not in ("org_admin", "analyst"):
             return JSONResponse({"message": "new row violates row-level security policy"}, status_code=403)
         row = {**row, "id": str(uuid.uuid4()), "status": "queued", "saved": False, "queued_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     elif tok != SERVICE:
@@ -138,6 +175,8 @@ async def rest_insert(table: str, request: Request):
 
 @app.patch("/rest/v1/{table}")
 async def rest_patch(table: str, request: Request):
+    if SHIM is not None and table in PHASE3:
+        return await _shim(request, f"/rest/v1/{table}")
     upd = await request.json()
     tok = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
     rows = _filter(TABLES.get(table, []), dict(request.query_params))
@@ -154,6 +193,8 @@ async def rest_patch(table: str, request: Request):
 
 @app.get("/rest/v1/{table}")
 async def rest(table: str, request: Request):
+    if SHIM is not None and table in PHASE3:
+        return await _shim(request, f"/rest/v1/{table}")
     c = _claims(request)
     if not c:
         return JSONResponse({"message": "JWT invalid"}, status_code=401)
@@ -162,12 +203,12 @@ async def rest(table: str, request: Request):
     if table == "profiles":
         return [{"id": u["id"], "email": email, "full_name": None, "is_super_admin": u["super"]}]
     if table == "organisation_memberships":
-        return [{"organisation_id": ORG_A, "user_id": u["id"], "role": u["role"], "organisations": {"name": "[DEV] Alpha Test Organisation", "slug": "dev-alpha"},
+        return [{"organisation_id": u["org"], "user_id": u["id"], "role": u["role"], "organisations": {"name": ORG_NAMES[u["org"]][0], "slug": ORG_NAMES[u["org"]][1]},
                  "profiles": {"email": email, "full_name": None}, "created_at": "2026-01-01T00:00:00Z"}]
     if table == "organisations":
-        return [{"id": ORG_A, "name": "[DEV] Alpha Test Organisation", "slug": "dev-alpha", "created_at": "2026-01-01T00:00:00Z"}]
+        return [{"id": u["org"], "name": ORG_NAMES[u["org"]][0], "slug": ORG_NAMES[u["org"]][1], "created_at": "2026-01-01T00:00:00Z"}]
     if table in TABLES:
-        rows = [r for r in TABLES[table] if r.get("organisation_id") in (ORG_A, None)]
+        rows = [r for r in TABLES[table] if r.get("organisation_id") in (u["org"], None)]
         return _filter(rows, dict(request.query_params))[: int(request.query_params.get("limit", 1000))]
     if table == "data_sources":
         return [{"id": "noaa-swpc-kp", "name": "Planetary K-index", "provider": "NOAA SWPC", "integration_status": "experimental", "verified_on": "2026-12-02", "update_frequency": "3-hourly"}]

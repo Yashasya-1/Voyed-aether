@@ -113,6 +113,55 @@ class OpenMeteoAdapter(Adapter):
         b.requested_variables = variables
         return b
 
+    async def forecast_multi(self, points: list[GeoPoint], variables: list[str], past_days: int = 1, forecast_days: int = 3,
+                             model: str = "best_match") -> list[DataBundle]:
+        """Hourly model output/forecast for up to 25 sampling points in ONE upstream request (Open-Meteo accepts
+        comma-separated coordinates and returns one result per location, in order)."""
+        if not 1 <= len(points) <= 25:
+            raise ValueError("1–25 points per request")
+        if len(points) == 1:
+            return [await self.forecast(points[0], variables, past_days, forecast_days, model)]
+        if model not in OM_MODELS:
+            raise ValueError(f"model must be one of {list(OM_MODELS)}")
+        if not (0 <= past_days <= 92 and 1 <= forecast_days <= 16):
+            raise ValueError("past_days 0–92, forecast_days 1–16")
+        unknown = [v for v in variables if v not in OM_HOURLY]
+        if unknown:
+            raise ValueError(f"unsupported variables: {unknown}")
+        url, underlying = OM_MODELS[model]
+        params = {"latitude": ",".join(f"{p.latitude:.5f}" for p in points), "longitude": ",".join(f"{p.longitude:.5f}" for p in points),
+                  "hourly": ",".join(OM_HOURLY[v] for v in variables), "past_days": past_days, "forecast_days": forecast_days,
+                  "timezone": "GMT", "wind_speed_unit": "ms"}
+        payload, retrieved, cached, stale = await self.http.request(self.info.source_id, url, params=params, ttl_s=1800)
+        items = payload if isinstance(payload, list) else [payload]
+        if len(items) != len(points):
+            raise ValidationFailed(f"Open-Meteo returned {len(items)} locations for {len(points)} requested")
+        full = url + "?" + "&".join(f"{k}={v}" for k, v in params.items())
+        out = []
+        for it in items:
+            b = self._parse_hourly(it, variables, lambda t: ObservationKind.MODEL_OUTPUT if t <= retrieved else ObservationKind.FORECAST,
+                                   underlying, full, retrieved, cached)
+            b.warnings.append("Model run (issue) time is not reported by this endpoint; forecast lead times are measured from retrieval time.")
+            if stale:
+                b.warnings.append(f"Upstream refresh failed ({stale}); serving cached values from {retrieved.isoformat()}.")
+            b.stale_after_hours = None
+            out.append(b)
+        return out
+
+    async def elevation(self, points: list[GeoPoint]) -> dict:
+        """Terrain elevation (m) for up to 100 points from Open-Meteo's elevation API (Copernicus DEM GLO-90, ~90 m)."""
+        if not 1 <= len(points) <= 100:
+            raise ValueError("1–100 points per elevation request")
+        params = {"latitude": ",".join(f"{p.latitude:.5f}" for p in points), "longitude": ",".join(f"{p.longitude:.5f}" for p in points)}
+        payload, retrieved, cached, _ = await self.http.request(self.info.source_id, "https://api.open-meteo.com/v1/elevation", params=params, ttl_s=30 * 86400)
+        elev = payload.get("elevation") if isinstance(payload, dict) else None
+        if not isinstance(elev, list) or len(elev) != len(points):
+            raise ValidationFailed("unexpected elevation payload")
+        vals = [float(e) if isinstance(e, (int, float)) and -500 < e < 9000 else None for e in elev]
+        return {"elevation_m": vals, "dataset": "Copernicus DEM GLO-90 (via Open-Meteo elevation API)", "resolution": "~90 m",
+                "provenance": self.provenance("https://api.open-meteo.com/v1/elevation", retrieved, cached, dataset="Copernicus DEM GLO-90").to_dict(),
+                "attribution": "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA"}
+
     async def grid(self, latitudes: list[float], longitudes: list[float], variable: str, model: str = "best_match") -> dict:
         """Current model value at up to 100 points in one request (globe layer sampling)."""
         if len(latitudes) != len(longitudes) or not 1 <= len(latitudes) <= 100:

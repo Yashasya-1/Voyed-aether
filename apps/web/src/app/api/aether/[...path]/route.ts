@@ -10,12 +10,23 @@ import { backendUrl } from "@/lib/server-env";
  */
 const RULES: { method: string; re: RegExp }[] = [
   { method: "GET", re: /^v1\/(space-weather|solar|atmosphere|eo|orbital|system)(\/[\w.\-]+)*$/ },
+  { method: "GET", re: /^v1\/geocode$/ },   // Phase 2 globe place search (was missing from the bridge allow-list — fixed in Phase 3)
   { method: "GET", re: /^v1\/sources(\/limits)?$/ },
   { method: "GET", re: /^v1\/analyses(\/[0-9a-fA-F-]{36}(\/(download|files\/[\w.\-]+))?)?$/ },
   { method: "POST", re: /^v1\/analyses$/ },
   { method: "POST", re: /^v1\/sources\/[\w-]+\/refresh$/ },
   { method: "PATCH", re: /^v1\/analyses\/[0-9a-fA-F-]{36}$/ },
+  // Phase 3 infrastructure intelligence (the scheduler endpoint monitoring/run-due is deliberately NOT exposed)
+  { method: "GET", re: /^v1\/infrastructure\/(categories|assets|assets\/map|groups|monitoring|alerts|spacecraft\/lookup\/\d{1,9}|exposure\/[0-9a-fA-F-]{36})$/ },
+  { method: "GET", re: /^v1\/infrastructure\/assets\/[0-9a-fA-F-]{36}(\/(history|export|exposure|thresholds))?$/ },
+  { method: "POST", re: /^v1\/infrastructure\/(assets|import|groups|compare)$/ },
+  { method: "POST", re: /^v1\/infrastructure\/assets\/[0-9a-fA-F-]{36}\/(archive|exposure|thresholds|monitoring\/run|elements\/refresh)$/ },
+  { method: "POST", re: /^v1\/infrastructure\/(groups\/[0-9a-fA-F-]{36}\/members|alerts\/[0-9a-fA-F-]{36}\/acknowledge)$/ },
+  { method: "PATCH", re: /^v1\/infrastructure\/(assets|thresholds)\/[0-9a-fA-F-]{36}$/ },
+  { method: "PUT", re: /^v1\/infrastructure\/assets\/[0-9a-fA-F-]{36}\/(parameters|monitoring)$/ },
+  { method: "DELETE", re: /^v1\/infrastructure\/(assets\/[0-9a-fA-F-]{36}\/parameters\/[a-z0-9_]{1,64}|thresholds\/[0-9a-fA-F-]{36}|groups\/[0-9a-fA-F-]{36}\/members\/[0-9a-fA-F-]{36})$/ },
 ];
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 + 64 * 1024;   // import file limit + multipart overhead
 const PASS_HEADERS = ["content-type", "content-disposition", "x-image-file-time", "x-attribution", "retry-after"];
 
 async function forward(request: NextRequest, params: Promise<{ path: string[] }>) {
@@ -28,14 +39,24 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
   if (!ctx) return NextResponse.json({ detail: { code: "unauthorized", message: "Authentication required." } }, { status: 401 });
   const base = backendUrl();
   if (!base) return NextResponse.json({ detail: { code: "backend_unavailable", message: "Backend is not configured: set AETHER_API_URL." } }, { status: 503 });
+  const hasBody = request.method !== "GET" && request.method !== "DELETE";
+  const contentType = request.headers.get("content-type") ?? "application/json";
+  if (hasBody && Number(request.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ detail: { code: "payload_too_large", message: "Upload exceeds the 5 MB limit." } }, { status: 413 });
+  }
+  const body = hasBody ? await request.arrayBuffer() : undefined;
+  if (body && body.byteLength > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ detail: { code: "payload_too_large", message: "Upload exceeds the 5 MB limit." } }, { status: 413 });
+  }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
+  const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const res = await fetch(`${base}/${joined}${request.nextUrl.search}`, {
       method: request.method,
       headers: { Authorization: `Bearer ${ctx.accessToken}`, Accept: request.headers.get("accept") ?? "application/json",
-        ...(request.method !== "GET" ? { "Content-Type": "application/json" } : {}) },
-      body: request.method === "GET" ? undefined : await request.text(),
+        // JSON or multipart (asset import); the multipart boundary is preserved from the browser's header
+        ...(hasBody ? { "Content-Type": contentType.startsWith("multipart/form-data") ? contentType : "application/json" } : {}) },
+      body,
       cache: "no-store",
       signal: controller.signal,
     });
@@ -53,3 +74,5 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
 export async function GET(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) { return forward(request, ctx.params); }
 export async function POST(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) { return forward(request, ctx.params); }
 export async function PATCH(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) { return forward(request, ctx.params); }
+export async function PUT(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) { return forward(request, ctx.params); }
+export async function DELETE(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) { return forward(request, ctx.params); }

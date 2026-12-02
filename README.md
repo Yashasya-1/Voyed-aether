@@ -1,14 +1,20 @@
 # Voyed Aether
 
-**Earth and space infrastructure intelligence platform by Voyed.** Version 0.2.0 (Phase 2): secure
+**Earth and space infrastructure intelligence platform by Voyed.** Version 0.3.0 (Phase 3): secure
 multi-tenant web application, scientific API, PostGIS database with row-level security, a live-data
-ingestion framework over nine public scientific sources, and the AETHER-SW-001 / AETHER-ENV-001 detection
-engines, raster/spectral-index processing and SGP4 orbital analysis.
+ingestion framework over public scientific sources, detection engines, and **terrestrial and orbital
+infrastructure intelligence** — an asset registry with geometry and provenance-tracked engineering
+parameters, environmental exposure (AETHER-EXP-E01/S01), geodesy (AETHER-GEO-001), preliminary drag,
+operational thresholds (THR-001), monitoring and deduplicated alerts.
 
-> **Validation status:** Phase 2 is implemented and tested offline, but the real-data demonstrations could not
-> run in the build environment (no network access). It is **not yet scientifically validated** — run
-> `scripts/check_connectivity.py` and `scripts/run_demonstrations.py` on a networked machine
-> ([details](docs/phase2/PHASE_2_SCIENTIFIC_VALIDATION.md)).
+> **Validation status:** Phases 2 and 3 are implemented and tested (offline and against real PostgreSQL + RLS),
+> but the real-data demonstrations could not run in the build environment (no network access). Environmental
+> exposure is **not yet scientifically validated**. Run **GitHub Actions → "Scientific demonstrations (live data)"**,
+> or `scripts/run_demonstrations.py` / `scripts/run_phase3_demonstrations.py` on a networked machine
+> ([Phase 3 validation](docs/phase3/PHASE_3_SCIENTIFIC_VALIDATION.md), [verdict](docs/phase3/PHASE_3_FINAL_VERDICT.md)).
+>
+> Voyed Aether does **not** certify structural safety, grant aircraft or spacecraft operational clearance, or
+> produce failure probabilities. Its "digital representations" are not validated digital twins.
 
 Every scientific value the platform shows is labelled **observed, forecast, historical, simulated or
 derived**, with its source, time and limitations. When data is unavailable the platform says so; it
@@ -18,7 +24,7 @@ never substitutes invented values. Modules that are not built yet show their rea
 
 ![Space weather dashboard](docs/phase2/screenshots/p2-01-space-weather.png)
 
-## What works today (v0.2.0)
+## What works today (v0.3.0)
 
 | Area | Status |
 |---|---|
@@ -33,8 +39,15 @@ never substitutes invented values. Modules that are not built yet show their rea
 | CelesTrak catalogue search + SGP4 positions/ground tracks/orbital parameters (Vallado 2006 verified) | ✅ experimental |
 | Scientific workspace: submit, monitor, results, download, save analyses | ✅ |
 | Data-source monitor with manual refresh; connectivity diagnostic; demonstration runner | ✅ |
-| Asset registry, organisation & user management, system health | ✅ basic |
-| GPM, MODIS/VIIRS products, Sentinel-1, geostationary imagery, risk engine, AI assistant, PDF reports | ⏳ Phases 3–7 ([roadmap](docs/roadmap.md)) |
+| **Infrastructure registry**: 39 types in 5 groups; point/line/polygon/multi geometry drawn on the globe, searched or imported (CSV, GeoJSON, KML/KMZ, GeoPackage); groups, priorities, archive, audit history, export | ✅ |
+| Engineering parameters with provenance (source, reference, confidence, verified); unknowns explicit; nothing invented | ✅ |
+| Spacecraft registration from CelesTrak or manual TLE; element-set history; orbit class; mass/area/C_d with provenance | ✅ · ⏳ live validation |
+| AETHER-GEO-001 geodesy (Karney ellipsoidal distance/area, buffers, overlap, sampling, raster zonal stats, Horn slope, DEM terrain) | ✅ validated vs references |
+| AETHER-EXP-E01 terrestrial exposure (current, forecast, 30-yr climatology, terrain, fires, runway crosswind components) | ✅ implemented · ⏳ live validation |
+| AETHER-EXP-S01 orbital exposure (SGP4 timeline, NRLMSIS 2.0 density, space-weather context) + preliminary drag | ✅ · drag ✅ validated offline |
+| THR-001 operational thresholds, monitoring executions, deduplicated alerts with acknowledgement/cooldown | ✅ (on demand; scheduler optional) |
+| Organisation & user management, system health | ✅ basic |
+| Land cover / surface water, Sentinel-1 floods, hazard footprints, risk engine, AI assistant, PDF reports | ⏳ Phases 4–7 ([roadmap](docs/roadmap.md)) |
 
 ## Repository layout
 
@@ -72,11 +85,12 @@ cp apps/web/.env.example apps/web/.env.local     # fill NEXT_PUBLIC_SUPABASE_URL
 # 3. Database (once per Supabase project)
 DATABASE_URL='postgresql://postgres:…@db.<ref>.supabase.co:5432/postgres' ./scripts/db-apply.sh
 #    then create your user in Supabase and run scripts/bootstrap-super-admin.sql
-#    Existing Phase 1 project? Paste database/supabase_phase2_upgrade.sql into the Supabase SQL editor instead.
+#    Existing Phase 1 or 2 project? Paste database/supabase_upgrade_to_phase3.sql into the Supabase SQL editor instead.
 
 # 3b. Check scientific endpoints and run the real-data demonstrations (needs network access)
 python scripts/check_connectivity.py
 python scripts/run_demonstrations.py
+python scripts/run_phase3_demonstrations.py   # needs local PostgreSQL + PostGIS
 
 # 4. Run
 make dev-api      # http://localhost:8000/docs
@@ -97,17 +111,18 @@ make dev-web      # http://localhost:3000
 | `CORS_ORIGINS`, `PUBLIC_SITE_URL` | api | — | Allowed web origins; invite redirect base |
 | `DATABASE_URL` | scripts | **never** | Applying migrations |
 | `FIRMS_MAP_KEY` | api | **never** | Optional: NASA FIRMS fire layers (free key) |
+| `MONITORING_CRON_SECRET` | api | **never** | Optional: enables the scheduler endpoint `monitoring/run-due` |
 | `MAX_CONCURRENT_JOBS`, `JOB_TIMEOUT_SECONDS`, `RASTER_CACHE_*`, `RATE_LIMIT_PER_MINUTE` | api | — | Resource bounds (see `.env.example`) |
 
 ## Tests
 
 ```bash
-make test-python   # ruff + engines + worker (110) + API (67)
-make test-db       # migrations + 28 Phase 1 and 15 Phase 2 RLS assertions on a throwaway PostGIS cluster
-make test-web      # eslint + tsc + vitest (31) + production build
-make e2e           # full stack with Supabase test double (59 checks); CHROME_PATH=… adds browser check
+make test-python   # ruff + engines + worker (159) + API (93, Phase 3 against real PostgreSQL)
+make test-db       # migrations + 28 Phase 1, 15 Phase 2 and 29 Phase 3 RLS assertions on a throwaway PostGIS cluster
+make test-web      # eslint + tsc + vitest (40) + production build
+make e2e           # full stack with Supabase test double (92 checks); CHROME_PATH=… adds browser checks
 ```
-Latest results and what could not be executed: [Phase 2 test results](docs/phase2/PHASE_2_TEST_RESULTS.md)
+Latest results and what could not be executed: [Phase 3 test results](docs/phase3/PHASE_3_TEST_RESULTS.md)
 (Phase 1: [docs/test-report.md](docs/test-report.md)).
 
 ## Documentation
@@ -127,10 +142,25 @@ Latest results and what could not be executed: [Phase 2 test results](docs/phase
 [Resources](docs/phase2/PHASE_2_RESOURCE_CONSUMPTION.md) · [Limitations](docs/phase2/PHASE_2_KNOWN_LIMITATIONS.md) ·
 [Final verdict](docs/phase2/PHASE_2_FINAL_VERDICT.md) · [Phase 3 plan](docs/phase2/PHASE_3_EXECUTION_PLAN.md)
 
+**Phase 3:** [Audit](docs/phase3/PHASE_3_INITIAL_AUDIT.md) · [Classification](docs/phase3/PHASE_3_INFRASTRUCTURE_CLASSIFICATION.md) ·
+[Registry](docs/phase3/PHASE_3_ASSET_REGISTRY.md) · [Terrestrial schema](docs/phase3/PHASE_3_TERRESTRIAL_ASSET_SCHEMA.md) ·
+[Orbital schema](docs/phase3/PHASE_3_ORBITAL_ASSET_SCHEMA.md) · [Digital representation](docs/phase3/PHASE_3_DIGITAL_REPRESENTATION.md) ·
+[Geospatial](docs/phase3/PHASE_3_GEOSPATIAL_ENGINE.md) · [Terrestrial exposure](docs/phase3/PHASE_3_TERRESTRIAL_EXPOSURE_ENGINE.md) ·
+[Orbital exposure](docs/phase3/PHASE_3_ORBITAL_EXPOSURE_ENGINE.md) · [Drag](docs/phase3/PHASE_3_ATMOSPHERIC_DRAG_FOUNDATION.md) ·
+[Thresholds](docs/phase3/PHASE_3_THRESHOLD_ENGINE.md) · [Vulnerability](docs/phase3/PHASE_3_VULNERABILITY_FRAMEWORK.md) ·
+[Monitoring](docs/phase3/PHASE_3_MONITORING_ARCHITECTURE.md) · [Database](docs/phase3/PHASE_3_DATABASE_MIGRATIONS.md) ·
+[API](docs/phase3/PHASE_3_API_DOCUMENTATION.md) · [Security](docs/phase3/PHASE_3_SECURITY_VALIDATION.md) ·
+[Scientific validation](docs/phase3/PHASE_3_SCIENTIFIC_VALIDATION.md) · [Demonstrations](docs/phase3/PHASE_3_DEMONSTRATION_RESULTS.md) ·
+[Tests](docs/phase3/PHASE_3_TEST_RESULTS.md) · [Resources](docs/phase3/PHASE_3_RESOURCE_CONSUMPTION.md) ·
+[Deployment](docs/phase3/PHASE_3_DEPLOYMENT_GUIDE.md) · [Limitations](docs/phase3/PHASE_3_KNOWN_LIMITATIONS.md) ·
+[Final verdict](docs/phase3/PHASE_3_FINAL_VERDICT.md) · [Traceability](docs/phase3/REQUIREMENTS_TRACEABILITY.md) ·
+[Phase 4 plan](docs/phase3/PHASE_4_EXECUTION_PLAN.md)
+
 ## Known limitations
 - Not yet run against a real Supabase project or deployed; see the test report.
 - No scientific provider was reachable from the build environment; live behaviour must be confirmed with the diagnostic and demonstration scripts.
-- Analysis jobs run in the API process (no always-on worker on free hosting); no scheduled ingestion or continuous monitoring.
+- Analysis jobs run in the API process (no always-on worker on free hosting). Infrastructure monitoring runs on demand or from an external scheduler you configure; continuous 24/7 monitoring is not claimed.
+- Land cover, surface water and coastline sources are not integrated yet ([all Phase 3 limitations](docs/phase3/PHASE_3_KNOWN_LIMITATIONS.md)).
 - Open-Meteo's free API is non-commercial; see [licensing](docs/phase2/PHASE_2_DATA_LICENSING.md).
 - Free tiers: Supabase pauses idle projects; Render free API cold-starts (~1 min); Vercel Hobby is non-commercial only.
 - No CSP or MFA UI yet (Phase 8).

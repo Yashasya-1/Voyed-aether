@@ -86,6 +86,8 @@ export default function Globe({ assets, mode }: { assets: AssetGeo[]; mode: "ear
           src.current[name] = new Cesium.CustomDataSource(name);
           await viewer.dataSources.add(src.current[name]);
         }
+        // Phase 3: cluster registered infrastructure markers so large registries stay readable and fast
+        Object.assign(src.current.infrastructure.clustering, { enabled: true, pixelRange: 36, minimumClusterSize: 3 });
         const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction((e: { position: unknown }) => {
           const cart = viewer.camera.pickEllipsoid(e.position as never, viewer.scene.globe.ellipsoid);
@@ -152,7 +154,8 @@ export default function Globe({ assets, mode }: { assets: AssetGeo[]; mode: "ear
         point: { pixelSize: 8, color: Cesium.Color.fromCssColorString("#4c9eeb"), outlineColor: Cesium.Color.WHITE, outlineWidth: 1 },
         label: { text: a.name, font: "11px sans-serif", fillColor: Cesium.Color.WHITE, pixelOffset: new Cesium.Cartesian2(10, 0), horizontalOrigin: Cesium.HorizontalOrigin.LEFT,
           show: layers.labels, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 8.0e6) },
-        description: `<p>Category: ${a.category}</p><p>${a.latitude.toFixed(4)}, ${a.longitude.toFixed(4)}</p><p>Registered asset (your organisation)</p>` });
+        description: `<p>Category: ${a.category}</p><p>${a.latitude.toFixed(4)}, ${a.longitude.toFixed(4)}</p><p>Registered asset (your organisation)</p>` +
+          `<p><a href="/infrastructure/assets/${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Open asset profile, exposure and thresholds</a></p>` });
     }
   }, [phase, assets]); // eslint-disable-line react-hooks/exhaustive-deps
 

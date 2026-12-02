@@ -14,9 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/api/requirements-dev.txt }
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev   # GRIB tests (cfgrib); rasterio/h5py wheels bundle GDAL/HDF5
+      # libeccodes: GRIB tests. PostGIS server: Phase 3 API tests run against the real migrations + RLS (tests/pgrest_shim).
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml]"
-      # Offline tests only: live demonstrations (scripts/run_demonstrations.py) need provider network access and are run manually.
+      # Offline tests only. Live-data demonstrations run in .github/workflows/demonstrations.yml.
       - run: ruff check .
       - run: pytest -q engines/tests services/scientific-engine/tests
       - run: cd services/api && pytest -q
@@ -40,6 +41,7 @@ jobs:
       - run: ./scripts/db-apply.sh
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests.sql
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase2.sql
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase3.sql
       - run: ./scripts/db-apply.sh   # idempotency
 
   web:
@@ -73,8 +75,7 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev   # GRIB tests (cfgrib); rasterio/h5py wheels bundle GDAL/HDF5
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml]"
-      # Offline tests only: live demonstrations (scripts/run_demonstrations.py) need provider network access and are run manually.
       - run: cd apps/web && npm ci
       - run: CHROME_PATH=$(which google-chrome) ./scripts/e2e-local.sh

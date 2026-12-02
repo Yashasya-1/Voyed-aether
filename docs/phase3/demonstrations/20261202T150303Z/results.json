@@ -1,0 +1,335 @@
+{
+  "generated_at": "20261202T150303Z",
+  "results": {
+    "A": {
+      "title": "Solar farm, Rajasthan",
+      "status": "BLOCKED",
+      "blocker": "Open-Meteo: open-meteo: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "B": {
+      "title": "Airport (VIJP) wind components",
+      "status": "BLOCKED",
+      "blocker": "Open-Meteo: open-meteo: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "C": {
+      "title": "Highway as a line (extent, terrain, rain)",
+      "status": "BLOCKED",
+      "blocker": "Open-Meteo: open-meteo: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "D": {
+      "title": "Satellite (ISS) propagation + space weather",
+      "status": "BLOCKED",
+      "blocker": "CelesTrak: celestrak-gp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "E": {
+      "title": "Atmospheric drag sensitivity (hypothetical CubeSat)",
+      "status": "PASS",
+      "spacecraft": {
+        "mass_kg": 12.0,
+        "area_m2": 0.06,
+        "cd": 2.2,
+        "label": "HYPOTHETICAL 6U CubeSat reference \u2014 not a real spacecraft"
+      },
+      "v_rel_ms": 7174.288630509505,
+      "scenarios": [
+        {
+          "scenario": "static exponential reference (Vallado 2013 Tab. 8-4; no solar/geomagnetic dependence)",
+          "density_kg_m3": 3.725e-12,
+          "force_N": 1.2654002106445982e-05,
+          "accel_m_s2": 1.0545001755371651e-06,
+          "da_dt_m_per_day": -184.01649903413917
+        },
+        {
+          "scenario": "solar minimum, quiet (F10.7=70, Ap=4)",
+          "density_kg_m3": 1.1086591714115634e-12,
+          "force_N": 3.7661679168785444e-06,
+          "accel_m_s2": 3.138473264065454e-07,
+          "da_dt_m_per_day": -54.76820922020013
+        },
+        {
+          "scenario": "moderate activity (F10.7=150, Ap=15)",
+          "density_kg_m3": 6.503613619868176e-12,
+          "force_N": 2.2093084683308095e-05,
+          "accel_m_s2": 1.8410903902756746e-06,
+          "da_dt_m_per_day": -321.2811300399695
+        },
+        {
+          "scenario": "solar maximum, quiet (F10.7=220, Ap=7)",
+          "density_kg_m3": 1.3689958888729592e-11,
+          "force_N": 4.6505441238964585e-05,
+          "accel_m_s2": 3.875453436580382e-06,
+          "da_dt_m_per_day": -676.2894782886748
+        },
+        {
+          "scenario": "solar maximum, severe storm (F10.7=220, Ap=200)",
+          "density_kg_m3": 2.1261513383219466e-11,
+          "force_N": 7.22263718489902e-05,
+          "accel_m_s2": 6.018864320749183e-06,
+          "da_dt_m_per_day": -1050.3273173013533
+        }
+      ],
+      "sensitivity_pm20pct": [
+        {
+          "parameter": "density_kg_m3",
+          "change": -0.2,
+          "force_ratio": 0.8,
+          "acceleration_ratio": 0.8
+        },
+        {
+          "parameter": "density_kg_m3",
+          "change": 0.2,
+          "force_ratio": 1.2,
+          "acceleration_ratio": 1.1999999999999997
+        },
+        {
+          "parameter": "drag_coefficient",
+          "change": -0.2,
+          "force_ratio": 0.8,
+          "acceleration_ratio": 0.8
+        },
+        {
+          "parameter": "drag_coefficient",
+          "change": 0.2,
+          "force_ratio": 1.2,
+          "acceleration_ratio": 1.1999999999999997
+        },
+        {
+          "parameter": "area_m2",
+          "change": -0.2,
+          "force_ratio": 0.8,
+          "acceleration_ratio": 0.8
+        },
+        {
+          "parameter": "area_m2",
+          "change": 0.2,
+          "force_ratio": 1.2,
+          "acceleration_ratio": 1.1999999999999997
+        },
+        {
+          "parameter": "mass_kg",
+          "change": -0.2,
+          "force_ratio": 1.0,
+          "acceleration_ratio": 1.2499999999999998
+        },
+        {
+          "parameter": "mass_kg",
+          "change": 0.2,
+          "force_ratio": 1.0,
+          "acceleration_ratio": 0.8333333333333335
+        },
+        {
+          "parameter": "v_rel_ms",
+          "change": -0.2,
+          "force_ratio": 0.64,
+          "acceleration_ratio": 0.64
+        },
+        {
+          "parameter": "v_rel_ms",
+          "change": 0.2,
+          "force_ratio": 1.4399999999999997,
+          "acceleration_ratio": 1.4399999999999997
+        }
+      ],
+      "uncertainty_1sigma": 0.37472122971617183,
+      "limitations": [
+        "Constant density and attitude; circular orbit; winds neglected; not a decay or re-entry prediction."
+      ],
+      "checks": [
+        {
+          "check": "solar-minimum density at 400 km in plausible range",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "storm-time solar-max density > 10\u00d7 quiet solar-min (strong solar/geomagnetic control)",
+          "passed": true,
+          "detail": "\u00d719.2"
+        },
+        {
+          "check": "sensitivity elasticities (\u03c1,Cd,A: 1; v: 2; m: \u22121)",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "first-order 1\u03c3 uncertainty dominated by density",
+          "passed": true,
+          "detail": "0.37"
+        },
+        {
+          "check": "dimensional consistency",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "F": {
+      "title": "Monitoring \u2192 alert",
+      "status": "BLOCKED",
+      "blocker": "Open-Meteo: open-meteo: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "G": {
+      "title": "Organisation security",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "org B / role boundary: retrieve",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: list",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: map",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: modify",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: parameters",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: archive",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: analyse",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: monitor",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: export",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: compare",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: register into A",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: A cannot read B",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: viewer cannot modify",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "org B / role boundary: no token",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "H": {
+      "title": "Insufficient information",
+      "status": "PARTIAL",
+      "checks": [
+        {
+          "check": "missing parameters listed at registration",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "unsupported analyses declared at registration",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "exposure BLOCKED by unreachable provider \u2014 abstention verified at registration level only",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "ingestion_log": [
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=27.53500%2C27.52257%2C27.56769%2C27.52257%2C27.56769&longitude=71.93000%2C71.90530%2C71.90529%2C71.95591%2C71.95592&hourly=temperature_2m%2Csoil_temperature_0cm%2Cshortwave_radiation%2Cwind_speed_10m%2Cwind_gusts_10m%2Cprecipitation%2Ccloud_cover%2Crelative_humidity_2m&past_days=2&forecast_days=3&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T15:03:03.632062+00:00",
+      "latency_ms": 2560.865677000038,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=26.8242&longitude=75.8122&hourly=temperature_2m%2Cprecipitation%2Cwind_speed_10m%2Cwind_gusts_10m%2Crelative_humidity_2m%2Cpressure_msl%2Cwind_direction_10m%2Cvisibility&past_days=2&forecast_days=3&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T15:03:06.258591+00:00",
+      "latency_ms": 3102.760926999963,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=26.91200%2C26.88746%2C26.86292%2C26.83836%2C26.81379%2C26.79056%2C26.76906%2C26.74755%2C26.72603%2C26.70449%2C26.68578%2C26.66781%2C26.64982%2C26.63182%2C26.61609%2C26.60472%2C26.59332%2C26.58192%2C26.57049%2C26.56080%2C26.57041%2C26.58000&longitude=75.78700%2C75.74597%2C75.70495%2C75.66395%2C75.62297%2C75.58108%2C75.53803%2C75.49499%2C75.45197%2C75.40896%2C75.36439%2C75.31941%2C75.27445%2C75.22950%2C75.18366%2C75.13612%2C75.08859%2C75.04107%2C74.99356%2C74.94601%2C74.89801%2C74.85000&hourly=temperature_2m%2Cprecipitation%2Cwind_speed_10m%2Cwind_gusts_10m%2Crelative_humidity_2m%2Cpressure_msl%2Csoil_moisture_0_to_1cm&past_days=2&forecast_days=3&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T15:03:09.419277+00:00",
+      "latency_ms": 3093.9221589997032,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "celestrak-gp",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json",
+      "started_at": "2026-12-02T15:03:12.527864+00:00",
+      "latency_ms": 4288.097612000001,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=26.92&longitude=75.78&hourly=temperature_2m%2Cprecipitation%2Cwind_speed_10m%2Cwind_gusts_10m%2Crelative_humidity_2m%2Cpressure_msl&past_days=2&forecast_days=3&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T15:03:16.871718+00:00",
+      "latency_ms": 3109.1227040001286,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=26.90000%2C26.92507%2C26.95012%2C26.97517%2C27.00020%2C27.02522%2C27.05022%2C27.07522%2C27.10020%2C27.12517%2C27.15012%2C27.17507%2C27.20000&longitude=75.70000%2C75.74157%2C75.78315%2C75.82475%2C75.86637%2C75.90801%2C75.94967%2C75.99134%2C76.03304%2C76.07475%2C76.11648%2C76.15823%2C76.20000&hourly=temperature_2m%2Cprecipitation%2Cwind_speed_10m%2Cwind_gusts_10m%2Crelative_humidity_2m%2Cpressure_msl&past_days=2&forecast_days=3&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T15:03:20.287682+00:00",
+      "latency_ms": 3096.0589219998838,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    }
+  ]
+}

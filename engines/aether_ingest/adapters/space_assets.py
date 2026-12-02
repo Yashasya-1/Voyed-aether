@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -26,13 +27,20 @@ class CelesTrakAdapter(Adapter):
     )
 
     async def _query(self, params: dict, ttl: float = 7200):
-        payload, retrieved, cached, stale = await self.http.request(self.info.source_id, CELESTRAK, params={**params, "FORMAT": "json"}, ttl_s=ttl)
-        if isinstance(payload, str) or not isinstance(payload, list):
-            raise ValidationFailed("CelesTrak returned no GP data for this query")
+        text, retrieved, cached, stale = await self.http.request(self.info.source_id, CELESTRAK, params={**params, "FORMAT": "json"}, ttl_s=ttl, parse="text")
+        url = CELESTRAK + "?" + "&".join(f"{k}={v}" for k, v in {**params, "FORMAT": "json"}.items())
+        body = (text or "").strip()
+        if body.lower().startswith("no gp data found"):       # CelesTrak's documented reply for an empty query
+            return [], self.provenance(url, retrieved, cached).to_dict(), stale
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            raise ValidationFailed(f"CelesTrak returned non-JSON content: {body[:80]!r}") from None
+        if not isinstance(payload, list):
+            raise ValidationFailed("CelesTrak returned an unexpected JSON structure")
         for rec in payload:
             if "NORAD_CAT_ID" not in rec or "EPOCH" not in rec:
                 raise ValidationFailed("OMM record missing NORAD_CAT_ID/EPOCH")
-        url = CELESTRAK + "?" + "&".join(f"{k}={v}" for k, v in {**params, "FORMAT": "json"}.items())
         return payload, self.provenance(url, retrieved, cached).to_dict(), stale
 
     async def group(self, group: str):

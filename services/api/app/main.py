@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from . import jobs
 from .config import get_settings
 from .ratelimit import RateLimiter
-from .routers import admin, analyses, orbital, science_v2, space_weather, system
+from .routers import admin, analyses, infrastructure, orbital, science_v2, space_weather, system
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -71,7 +71,7 @@ def create_app() -> FastAPI:
         message = "; ".join(e["msg"].removeprefix("Value error, ") for e in errors[:3]) or "Request validation failed."
         return JSONResponse(status_code=422, content={"detail": {"code": "invalid_request", "message": message, "errors": errors}})
 
-    for r in (system.router, space_weather.router, orbital.router, admin.router, science_v2.router, analyses.router):
+    for r in (system.router, space_weather.router, orbital.router, admin.router, science_v2.router, analyses.router, infrastructure.router):
         app.include_router(r)
     return app
 

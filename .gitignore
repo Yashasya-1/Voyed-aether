@@ -21,3 +21,4 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+tests/e2e/.e2e_asset_id

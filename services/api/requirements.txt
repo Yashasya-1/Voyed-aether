@@ -17,3 +17,8 @@ pandas>=2.1
 rasterio>=1.3
 pyproj>=3.6
 scikit-learn>=1.4
+# Phase 3: geometry, safe XML (KML import), NRLMSIS 2.0 thermosphere (MIT-licensed wrapper; NRL model source bundled)
+shapely>=2.0
+defusedxml>=0.7
+pymsis>=0.10
+python-multipart>=0.0.9

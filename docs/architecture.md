@@ -66,3 +66,52 @@ job queue + worker, which can later run on dedicated CPU/GPU machines without ch
 
 The envelope gained `kind` (direct observation / satellite-derived / model output / forecast / reanalysis /
 derived index / simulated) and `index_status` (real-time estimate / provisional / definitive) per value.
+
+## Phase 3 infrastructure intelligence
+
+```mermaid
+flowchart LR
+  U[Browser] -->|/api/aether/v1/infrastructure/*| B[Next.js bridge<br/>allow-list, 5 MB, user JWT]
+  B --> R[FastAPI infrastructure router]
+  R -->|user token, RLS| DB[(Supabase Postgres + PostGIS)]
+  R --> S[infra_service]
+  S --> GEO[AETHER-GEO-001<br/>geodesy, sampling, terrain]
+  S --> E01[AETHER-EXP-E01]
+  S --> S01[AETHER-EXP-S01 + drag]
+  E01 --> OM[Open-Meteo forecast / DEM] & POW[NASA POWER] & FIRMS[NASA FIRMS]
+  S01 --> CT[CelesTrak] & GFZ[GFZ Kp/Ap/F10.7] & MSIS[NRLMSIS 2.0 local]
+  E01 & S01 --> THR[THR-001] --> VUL[Vulnerability: exposure-only] --> EXP[Explanation]
+  S -->|service role, after access check| DB
+  CRON[External scheduler<br/>optional] -->|X-Aether-Cron-Secret| R
+```
+
+### Scientific processing (terrestrial)
+
+```mermaid
+flowchart TD
+  G[Asset geometry] --> P[Sampling points ≤ 25<br/>points, line vertices + interpolation, polygon centroid + grid]
+  P --> F[Multi-point forecast<br/>one request]
+  F --> D[Deduplicate grid cells] --> W[Worst-case series per variable]
+  W --> T{THR-001<br/>freshness, units, duration, gaps}
+  T -->|within / approaching / exceeded / insufficient| X[Exposure record + explanation]
+  P --> Z[DEM elevation → terrain gradient]
+  Z --> X
+  RW[Runway heading] --> C[Head/crosswind components] --> X
+```
+
+### Scientific processing (orbital)
+
+```mermaid
+flowchart TD
+  O[Latest element set] --> A{Age ≤ 7 days?}
+  A -->|warn| P
+  A --> P[SGP4 timeline ≤ 2000 samples]
+  P --> C[Orbit class LEO/MEO/GEO/HEO]
+  P --> M{Altitude < 1000 km?}
+  M -->|yes| N[NRLMSIS 2.0 ρ<br/>GFZ drivers or labelled scenario]
+  N --> DR{mass, area, C_d known?}
+  DR -->|yes| DG[Preliminary drag + sensitivity + uncertainty]
+  DR -->|no| AB[Abstain: list missing]
+  P --> SW[Kp / Ap context — general, not location-specific]
+```
+

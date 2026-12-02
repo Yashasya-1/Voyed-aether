@@ -96,6 +96,19 @@ class SupabaseRest:
         self._raise(r)
         return r.json()
 
+    async def upsert(self, token: str, table: str, rows: list[dict[str, Any]], on_conflict: str) -> list[dict[str, Any]]:
+        async with self._client() as c:
+            r = await c.post(f"{self.base}/rest/v1/{table}", params={"on_conflict": on_conflict}, json=rows,
+                             headers={**self._headers(token), "Prefer": "return=representation,resolution=merge-duplicates"})
+        self._raise(r)
+        return r.json()
+
+    async def delete(self, token: str, table: str, filters: dict[str, str]) -> list[dict[str, Any]]:
+        async with self._client() as c:
+            r = await c.delete(f"{self.base}/rest/v1/{table}", params=filters, headers={**self._headers(token), "Prefer": "return=representation"})
+        self._raise(r)
+        return r.json()
+
     async def patch(self, token: str, table: str, filters: dict[str, str], row: dict[str, Any]) -> list[dict[str, Any]]:
         async with self._client() as c:
             r = await c.patch(f"{self.base}/rest/v1/{table}", params=filters, json=row, headers={**self._headers(token), "Prefer": "return=representation"})
@@ -108,6 +121,15 @@ class SupabaseRest:
         async with self._client() as c:
             r = await c.patch(f"{self.base}/rest/v1/{table}", params=filters, json=row, headers={**self._headers(key, key), "Prefer": "return=minimal"})
         self._raise(r)
+
+    async def admin_select(self, table: str, params: dict[str, str]) -> list[dict[str, Any]]:
+        """Service-role read. Only for server-side jobs with no user (scheduled monitoring) and for dedup checks after the
+        caller's access to the asset was already verified with their own token. Never returns rows to an unauthenticated caller."""
+        key = self._service_key()
+        async with self._client() as c:
+            r = await c.get(f"{self.base}/rest/v1/{table}", params=params, headers=self._headers(key, key))
+        self._raise(r)
+        return r.json()
 
     def has_service_key(self) -> bool:
         return bool(self.s.supabase_service_role_key)

@@ -68,3 +68,22 @@ them on exit. The refresh token remains revocable server-side.
 ### ADR-014 Sign-out scope
 Sign-out revokes the current device's session (`scope: "local"`). Completing a password reset revokes
 all sessions (`scope: "global"`).
+
+### ADR-015 Infrastructure writes go through the API
+Assets are registered through `register_asset()`, called with the user's token, so RLS still decides what is allowed, and the asset, parameters, thresholds and element set are created in one transaction. Computed records (exposure, monitoring executions, alerts) are written with the service role, but only after the user's token has proven read access to the asset. A 404 does not reveal whether an asset exists in another organisation.
+
+### ADR-016 PostgREST-compatible shim for tests
+The build environment cannot reach hosted Supabase. `tests/pgrest_shim` serves the subset of PostgREST that the API uses. It runs each request as `authenticated` with `request.jwt.claims`, or as `service_role`, against a real PostgreSQL + PostGIS cluster, so the real policies are tested. The shim is test-only and never deployed.
+
+### ADR-017 No background scheduler on free hosting
+Monitoring runs on demand. `POST /monitoring/run-due` (shared secret, batch-bounded) lets an external scheduler such as GitHub Actions cron or pg_cron + pg_net evaluate due assets. The UI does not claim continuous monitoring.
+
+### ADR-018 Exposure-only vulnerability by default
+No fragility curves, failure probabilities or risk scores are produced. A lognormal fragility evaluation runs only for a curve the organisation marked validated and cited. Otherwise the output is exposure with the consequence questions an engineer should ask.
+
+### ADR-019 Scope subset for geospatial sources
+DEM elevation (Copernicus GLO-90 via Open-Meteo) is integrated. Land cover, surface water and coastlines are deferred to Phase 4. The readers and zonal statistics exist, but the data paths and licence checks are not done. Distances to water or coast are user parameters labelled with their provenance.
+
+### ADR-020 Compact stored exposure records
+Monitoring records drop hourly series and per-point data (≈ 14.5 KB) to fit Supabase Free. User-initiated records keep the worst-case series for charts. The default retention is 60 days.
+

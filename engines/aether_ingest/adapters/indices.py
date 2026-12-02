@@ -60,6 +60,31 @@ class GfzKpAdapter(Adapter):
         return b
 
 
+GFZ_INDICES = {"Ap": ("ap_daily", "1"), "ap": ("ap_3h", "1"), "Fobs": ("f107_observed", "sfu"), "Fadj": ("f107_adjusted", "sfu"), "SN": ("sunspot_number", "1")}
+
+
+async def gfz_index(adapter: GfzKpAdapter, start: datetime, end: datetime, index: str) -> list[tuple[datetime, float | None]]:
+    """Other GFZ indices served by the same API (daily Ap, 3-hourly ap, F10.7 observed/adjusted, sunspot number).
+    Values outside physical ranges are rejected (None). Used for NRLMSIS drivers."""
+    if index not in GFZ_INDICES:
+        raise ValueError(f"index must be one of {list(GFZ_INDICES)}")
+    if end <= start or (end - start) > timedelta(days=400):
+        raise ValueError("period must be positive and at most 400 days")
+    params = {"start": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "end": end.strftime("%Y-%m-%dT%H:%M:%SZ"), "index": index}
+    payload, _, _, _ = await adapter.http.request(adapter.info.source_id, GFZ, params=params, ttl_s=6 * 3600)
+    if not isinstance(payload, dict) or "datetime" not in payload or index not in payload:
+        raise ValidationFailed(f"unexpected GFZ payload for index {index}")
+    lo, hi = (0, 400) if index in ("Ap", "ap") else (0, 1000)
+    out = []
+    for t, v in zip(payload["datetime"], payload[index], strict=False):
+        try:
+            x = float(v)
+            out.append((parse_time(t), x if lo <= x <= hi else None))
+        except (TypeError, ValueError):
+            out.append((parse_time(t), None))
+    return out
+
+
 def parse_kyoto_dst(html: str, year: int, month: int) -> tuple[list[tuple[datetime, int | None]], str]:
     """Parse a WDC Kyoto monthly Dst page. Returns ([(hour_start_utc, value|None)], status_word)."""
     head = html.upper()

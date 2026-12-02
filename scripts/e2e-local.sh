@@ -8,8 +8,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PY="${PYTHON:-python3}"
 export E2E_JWT_SECRET="e2e-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 PIDS=()
-cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; pkill -f next-server 2>/dev/null || true; }
+PGDATA_E2E=""
+cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; pkill -f next-server 2>/dev/null || true;
+            [[ -n "$PGDATA_E2E" ]] && "$PY" "$ROOT/tests/pgrest_shim/pgcluster.py" stop "$PGDATA_E2E" || true; }
 trap cleanup EXIT
+
+# Phase 3: real PostgreSQL+PostGIS (all migrations + RLS) behind the PostgREST shim, when server binaries exist.
+if ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
+  OUT="$("$PY" "$ROOT/tests/pgrest_shim/pgcluster.py" start 55460 "$ROOT/tests/e2e/e2e_seed.sql")"
+  export E2E_DATABASE_URL="$(echo "$OUT" | sed -n 1p)"; PGDATA_E2E="$(echo "$OUT" | sed -n 2p)"
+  echo "→ real database for Phase 3 checks: $E2E_DATABASE_URL"
+fi
 
 (cd "$ROOT/tests/e2e" && "$PY" -m uvicorn fake_supabase:app --port 54321 --log-level warning) & PIDS+=($!)
 (cd "$ROOT/services/api" && SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=e2e-anon-key SUPABASE_JWT_SECRET="$E2E_JWT_SECRET" \
@@ -22,4 +31,7 @@ for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/login >/dev/null && brea
 "$PY" "$ROOT/tests/e2e/run_e2e.py"
 if [[ -n "${CHROME_PATH:-}" ]]; then
   (cd "$ROOT/tests/e2e" && npm install --no-audit --no-fund >/dev/null && mkdir -p "$ROOT/docs/screenshots" && node ui_check.mjs "$ROOT/docs/screenshots")
+  if [[ -f "$ROOT/tests/e2e/.e2e_asset_id" ]]; then
+    (cd "$ROOT/tests/e2e" && mkdir -p "$ROOT/docs/phase3/screenshots" && node ui_phase3.mjs "$ROOT/docs/phase3/screenshots" "$ROOT/tests/e2e/.e2e_asset_id")
+  fi
 fi

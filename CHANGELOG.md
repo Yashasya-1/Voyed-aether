@@ -2,6 +2,42 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.3.0] — 2026-12-02 — Phase 3: terrestrial and orbital infrastructure intelligence (real-data validation pending)
+
+### Added
+- Infrastructure classification: 39 asset types in groups A–E, with parameter catalogues and provenance vocabulary (`aether_engines.infrastructure`).
+- Engines:
+  - AETHER-GEO-001: geodesy, buffers, overlap, sampling, spatial index, raster sampling, zonal statistics, Horn slope, DEM terrain.
+  - Geospatial import for CSV, GeoJSON, KML/KMZ and GeoPackage, with size and vertex limits, defusedxml and escaped identifiers.
+  - AETHER-EXP-E01 (terrestrial exposure) and AETHER-EXP-S01 (orbital exposure, with NRLMSIS 2.0 via pymsis).
+  - Drag foundation; THR-001 thresholds; exposure-only vulnerability framework; deterministic explanations.
+- Ingest:
+  - Open-Meteo multi-point forecast and Copernicus DEM elevation;
+  - GFZ Ap/F10.7/SN indices;
+  - CelesTrak empty-result handling.
+- Database:
+  - migration 0006, policies 0120, seed 0003 (generated from code);
+  - 29 Phase 3 RLS tests;
+  - `register_asset()` (atomic, security invoker), `assets_in_bbox()`, audit trigger, alert deduplication index, retention extended;
+  - `supabase_upgrade_to_phase3.sql` (includes the Phase 2 upgrade).
+- API 0.3.0:
+  - 32 `/v1/infrastructure` operations: assets, parameters, spacecraft, thresholds, groups, import, exposure, history, monitoring, alerts, compare, export;
+  - the `monitoring/run-due` scheduler endpoint (shared secret).
+- Web:
+  - `/infrastructure` overview with a clustered globe;
+  - terrestrial and orbital lists, the 7-step registration wizard (draw/search/upload geometry), and the 10-tab asset page;
+  - groups, monitoring, alerts and compare pages.
+- Tests: 49 engine, 26 API (against real PostgreSQL through a PostgREST-compatible shim), 9 web and 33 e2e checks, plus a browser script.
+- `scripts/run_phase3_demonstrations.py` (demos A–H); `.github/workflows/demonstrations.yml` runs the Phase 2 and Phase 3 demos with live data on GitHub runners.
+- 24 Phase 3 documents in `docs/phase3/`, plus the requirements traceability matrix.
+
+### Changed
+- `/infrastructure/asset-registry` redirects to `/infrastructure/terrestrial`; the Phase 1 form was removed.
+- Navigation has 35 items. CI installs PostGIS and runs the Phase 3 RLS suite.
+
+### Fixed
+- The web bridge was missing `v1/geocode`, which broke globe place search through the UI (Phase 2).
+
 ## [0.2.0] — 2026-12-02 — Phase 2: live scientific data integration (offline-tested; real-data validation pending)
 
 ### Added

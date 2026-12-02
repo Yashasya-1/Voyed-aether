@@ -1,0 +1,45 @@
+name: Scientific demonstrations (live data)
+
+# Runs the Phase 2 (A–F) and Phase 3 (A–H) demonstrations against the REAL scientific providers from a GitHub-hosted
+# runner (which has internet access), with a throwaway PostgreSQL+PostGIS database. No Supabase project or secrets are
+# needed; FIRMS is used only if the optional FIRMS_MAP_KEY repository secret exists. Reports are uploaded as artifacts.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"   # weekly, Monday 04:23 UTC
+
+permissions: { contents: read }
+
+jobs:
+  demonstrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: services/api/requirements-dev.txt }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
+      - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml]"
+      - name: Connectivity diagnostic
+        env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
+        run: python scripts/check_connectivity.py --json > connectivity.json; python scripts/check_connectivity.py || true
+      - name: Phase 2 demonstrations
+        env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
+        run: python scripts/run_demonstrations.py || echo "::warning::Phase 2 demonstrations did not all pass — see the report artifact"
+      - name: Phase 3 demonstrations
+        env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
+        run: python scripts/run_phase3_demonstrations.py || echo "::warning::Phase 3 demonstrations did not all pass — see the report artifact"
+      - name: Summary
+        if: always()
+        run: |
+          for f in docs/phase2/demonstrations/*/report.md docs/phase3/demonstrations/*/report.md; do
+            [ -f "$f" ] && { echo "## $f"; sed -n '1,14p' "$f"; } >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scientific-demonstrations
+          path: |
+            connectivity.json
+            docs/phase2/demonstrations/
+            docs/phase3/demonstrations/

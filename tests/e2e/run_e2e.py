@@ -35,6 +35,82 @@ def login(client: httpx.Client, email: str, password: str, remember: bool = True
     return client.post("/login", files=files, headers={"Next-Action": SIGN_IN, "Accept": "text/x-component", "Origin": WEB})
 
 
+SOLAR = {"name": "E2E reference solar farm (HYPOTHETICAL)", "category": "solar_farm", "asset_code": "E2E-SOL",
+         "geometry": {"type": "Polygon", "coordinates": [[[71.90, 27.53], [71.95, 27.53], [71.95, 27.56], [71.90, 27.53]]]},
+         "parameters": [{"key": "capacity_mw_dc", "value": 50, "unit": "MW", "provenance": "user_provided"}, {"key": "tilt_deg", "provenance": "unknown"}],
+         "thresholds": [{"name": "Ambient limit (DEMONSTRATION)", "variable": "air_temperature_2m", "operator": "above", "limit_value": 45, "unit": "degC",
+                         "applies_to": "forecast", "source_type": "research_assumption", "source_reference": "Hypothetical demonstration threshold"}],
+         "monitoring": {"variables": ["air_temperature_2m"], "interval_minutes": 360}}
+ORG_A = "00000000-0000-4000-a000-00000000000a"
+ORG_B = "00000000-0000-4000-b000-00000000000b"
+
+
+def phase3(c: httpx.Client, v: httpx.Client) -> None:
+    import os
+    b = httpx.Client(base_url=WEB, follow_redirects=False, timeout=60)
+    login(b, "admin.beta@example.com", "Beta-Pass-42")
+    for path, marker in [("/infrastructure", "Infrastructure Overview"), ("/infrastructure/terrestrial", "Terrestrial Infrastructure"),
+                         ("/infrastructure/orbital", "Orbital Infrastructure"), ("/infrastructure/new", "Register Asset"), ("/infrastructure/groups", "Asset Groups"),
+                         ("/infrastructure/monitoring", "Monitoring"), ("/infrastructure/alerts", "Infrastructure Alerts"), ("/infrastructure/compare", "Compare Assets")]:
+        r = c.get(path)
+        check(f"P3 page {path} renders", r.status_code == 200 and marker in r.text, str(r.status_code))
+    r = v.get("/infrastructure/new")
+    check("P3 viewer cannot open the registration wizard", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""), f"{r.status_code} {r.headers.get('location')}")
+    r = c.get("/infrastructure/asset-registry")
+    check("P3 Phase 1 registry URL redirects to the new registry", r.status_code in (307, 308) and "/infrastructure/terrestrial" in r.headers.get("location", ""))
+    check("P3 categories via bridge (39 types)", len(c.get("/api/aether/v1/infrastructure/categories").json().get("types", [])) == 39)
+    r = c.post("/api/aether/v1/infrastructure/assets", json={**SOLAR, "organisation_id": ORG_A})
+    check("P3 register polygon asset with provenance + threshold + monitoring (real DB, RLS)", r.status_code == 201, r.text[:300])
+    aid = r.json().get("id") if r.status_code == 201 else None
+    if not aid:
+        return
+    with open(os.environ.get("E2E_ASSET_FILE", str(ROOT / "tests/e2e/.e2e_asset_id")), "w") as fh:
+        fh.write(aid)
+    check("P3 registration report lists missing parameters", "module_temp_coefficient_pct_per_c" in json.dumps(r.json().get("registration_report")))
+    check("P3 asset page renders", c.get(f"/infrastructure/assets/{aid}").status_code == 200)
+    check("P3 viewer reads asset (same org)", v.get(f"/api/aether/v1/infrastructure/assets/{aid}").status_code == 200)
+    check("P3 viewer cannot register (403)", v.post("/api/aether/v1/infrastructure/assets", json={**SOLAR, "organisation_id": ORG_A, "asset_code": None}).status_code == 403)
+    check("P3 other organisation gets 404 for the asset", b.get(f"/api/aether/v1/infrastructure/assets/{aid}").status_code == 404)
+    check("P3 other organisation cannot export or assess it", b.get(f"/api/aether/v1/infrastructure/assets/{aid}/export").status_code == 404
+          and b.post(f"/api/aether/v1/infrastructure/assets/{aid}/exposure", json={}).status_code == 404)
+    check("P3 other organisation's list is empty", b.get("/api/aether/v1/infrastructure/assets").json().get("items") == [])
+    check("P3 other organisation cannot register into org A", b.post("/api/aether/v1/infrastructure/assets", json={**SOLAR, "organisation_id": ORG_A, "asset_code": "X"}).status_code == 403)
+    csv = b"name,category,latitude,longitude\nE2E tower,telecom_tower,26.9,75.8\nBad,telecom_tower,95,75\n"
+    r = c.post("/api/aether/v1/infrastructure/import", files={"file": ("towers.csv", csv, "text/csv")}, data={"organisation_id": ORG_A, "dry_run": "false"})
+    check("P3 multipart CSV import through the bridge (1 created, 1 reported)", r.status_code == 200 and len(r.json().get("created", [])) == 1 and len(r.json().get("errors", [])) == 1, r.text[:300])
+    r = c.post(f"/api/aether/v1/infrastructure/assets/{aid}/exposure", json={})
+    if r.status_code == 200:
+        check("P3 exposure with live data returned threshold evaluation", "thresholds" in r.json())
+    else:
+        check("P3 exposure with unreachable provider fails explicitly (no substitute data)", r.status_code == 503 and r.json()["detail"]["code"] in ("upstream_unavailable", "upstream_rate_limited"), r.text[:200])
+    r = c.post(f"/api/aether/v1/infrastructure/assets/{aid}/monitoring/run")
+    mon = c.get("/api/aether/v1/infrastructure/monitoring").json()
+    ex = [e for e in mon.get("executions", []) if e["asset_id"] == aid]
+    check("P3 monitoring execution recorded (success or explicit failure)", bool(ex) and ex[0]["status"] in ("completed", "failed"), json.dumps(ex[:1])[:300])
+    if ex and ex[0]["status"] == "failed":
+        check("P3 failed execution stores the error; configuration marked error", bool(ex[0]["error"]) and any(cf["status"] == "error" for cf in mon["configurations"] if cf["asset_id"] == aid))
+    # Alert display path: a clearly labelled TEST alert inserted with the service role (alerts are never user-writable)
+    t = httpx.post(f"{FAKE}/rest/v1/alerts", json={"organisation_id": ORG_A, "asset_id": aid, "severity": "warning", "data_class": "simulated",
+                                                    "title": "[E2E TEST FIXTURE] Ambient limit — threshold exceeded (forecast)", "body": "Inserted by the test harness to verify display.",
+                                                    "dedup_key": f"e2e:{aid}", "classification": "threshold_exceeded"},
+                   headers={"Authorization": f"Bearer {os.environ.get('E2E_SERVICE_KEY', 'e2e-service-key')}", "Prefer": "return=representation"})
+    check("P3 service role can create alerts (test fixture)", t.status_code == 201, t.text[:200])
+    al = c.get(f"/api/aether/v1/infrastructure/alerts?asset_id={aid}").json().get("items", [])
+    check("P3 alert visible to the organisation via the bridge", any("[E2E TEST FIXTURE]" in a["title"] for a in al))
+    check("P3 other organisation cannot see the alert", b.get("/api/aether/v1/infrastructure/alerts?open_only=false").json().get("items") == [])
+    if al:
+        check("P3 viewer cannot acknowledge", v.post(f"/api/aether/v1/infrastructure/alerts/{al[0]['id']}/acknowledge").status_code == 404)
+        r = c.post(f"/api/aether/v1/infrastructure/alerts/{al[0]['id']}/acknowledge")
+        check("P3 org admin acknowledges alert", r.status_code == 200 and r.json().get("acknowledged_by") == "11111111-1111-4111-8111-111111111111", r.text[:200])
+    h = c.get(f"/api/aether/v1/infrastructure/assets/{aid}/history").json()
+    check("P3 audit history records the registration", any(e["action"] == "insert" and e["table_name"] == "infrastructure_assets" for e in h.get("audit", [])))
+    check("P3 archive then restore", c.post(f"/api/aether/v1/infrastructure/assets/{aid}/archive").json().get("status") == "archived"
+          and c.post(f"/api/aether/v1/infrastructure/assets/{aid}/archive?restore=true").json().get("status") == "active")
+    check("P3 scheduler endpoint is not exposed through the web bridge", c.post("/api/aether/v1/infrastructure/monitoring/run-due").status_code == 404)
+    r = c.get("/api/aether/v1/infrastructure/spacecraft/lookup/25544")
+    check("P3 catalogue lookup: live data or explicit unavailability", r.status_code in (200, 503), str(r.status_code))
+
+
 def run() -> int:
     anon = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
 
@@ -77,7 +153,7 @@ def run() -> int:
 
     # 5 Navigation works
     for path, marker in [("/space/space-weather", "Geomagnetic activity — planetary Kp"), ("/space/orbital-monitoring", "Propagated positions"),
-                         ("/infrastructure/asset-registry", "Register infrastructure"), ("/earth/flood-intelligence", "Not yet implemented"),
+                         ("/infrastructure/terrestrial", "Terrestrial Infrastructure"), ("/earth/flood-intelligence", "Not yet implemented"),
                          ("/research/analysis-history", "Jobs"), ("/administration/user-management", "Invite a member"), ("/administration/settings", "Account")]:
         r = c.get(path)
         check(f"navigate {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
@@ -145,6 +221,13 @@ def run() -> int:
     r = c.post("/api/aether/v1/analyses", json={**body, "request": {**body["request"], "end": "2024-08-01T00:00:00Z"}})
     check("unbounded analysis rejected with explanation", r.status_code == 422 and "31 days" in r.text)
     check("viewer cannot submit analyses", v.post("/api/aether/v1/analyses", json=body).status_code == 403)
+
+    # P3 Infrastructure intelligence (real PostgreSQL + RLS behind the shim when E2E_DATABASE_URL is set)
+    import os as _os
+    if _os.environ.get("E2E_DATABASE_URL"):
+        phase3(c, v)
+    else:
+        check("Phase 3 checks need a local PostgreSQL (E2E_DATABASE_URL) — NOT EXECUTED", False, "no database")
 
     # 8 Logout invalidates the session
     r = c.post("/auth/signout", headers={"Origin": "https://evil.example"})

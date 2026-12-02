@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     http_cache_max_mb: int = Field(64, alias="HTTP_CACHE_MAX_MB")
     rate_limit_per_minute: int = Field(120, alias="RATE_LIMIT_PER_MINUTE")
     manual_refresh_cooldown_s: int = Field(60, alias="MANUAL_REFRESH_COOLDOWN_SECONDS")
+    # Phase 3
+    monitoring_cron_secret: SecretStr | None = Field(None, alias="MONITORING_CRON_SECRET")
+    monitoring_batch_size: int = Field(10, alias="MONITORING_BATCH_SIZE")
+    import_max_features: int = Field(1000, alias="IMPORT_MAX_FEATURES")
 
     @property
     def cors_origin_list(self) -> list[str]:
