@@ -1,0 +1,10 @@
+{
+  "$comment": "Platform-wide constants shared by documentation, backend and frontend. Changing a value here requires matching database enum changes (see database/migrations/0001).",
+  "data_classes": ["observed", "forecast", "historical", "simulated", "derived"],
+  "org_roles": ["org_admin", "analyst", "viewer"],
+  "platform_roles": ["super_admin"],
+  "job_states": ["queued", "processing", "completed", "failed", "cancelled"],
+  "risk_classes": ["low", "moderate", "high", "severe", "insufficient_information"],
+  "engine_statuses": ["planned", "in_development", "experimental", "validated", "deprecated"],
+  "password_min_length": 12
+}

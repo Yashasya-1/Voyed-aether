@@ -1,0 +1,7 @@
+{
+  "name": "voyed-aether-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser-level UI check (headless Chrome via puppeteer-core). Requires an installed Chrome/Chromium.",
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

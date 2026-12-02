@@ -1,0 +1,49 @@
+# Architecture
+
+## Processing chain
+
+```
+Scientific data sources ─▶ Acquisition (services/api/app/upstream.py: timeout, retry, cache, last-good)
+  ─▶ Validation (engine parsers reject, never repair) ─▶ Preprocessing ─▶ Scientific analysis (engines/aether_engines)
+  ─▶ Infrastructure exposure modelling (Phase 6) ─▶ Risk assessment (Phase 6)
+  ─▶ Database (Supabase Postgres + PostGIS, RLS) ─▶ API (FastAPI) ─▶ Web dashboard (Next.js)
+```
+
+## Components
+
+| Component | Path | Responsibility |
+|---|---|---|
+| Web | `apps/web` | Next.js 16 App Router UI. Supabase SSR auth (cookies), `proxy.ts` session refresh and route protection, server-side role checks, same-origin bridge `/api/aether/*` to the API. |
+| API | `services/api` | FastAPI. Verifies Supabase JWTs (JWKS or legacy HS256), forwards the **user's** token to the Supabase Data API so RLS applies, exposes science endpoints wrapped in a provenance envelope, performs the one service-role action (invitations). |
+| Engines | `engines/aether_engines` | Pure, network-free scientific code. Phase 1: Kp → NOAA G-scale, SGP4 propagation. Others are registered with status `planned`. |
+| Worker | `services/scientific-engine` | Claims `analysis_jobs` with `FOR UPDATE SKIP LOCKED`, runs handlers, records results with data class and limitations. Can run on any CPU/GPU host. |
+| Database | `database/` | Migrations, RLS policies, seeds, SQL tests. |
+
+## The provenance envelope
+
+Every science endpoint returns:
+
+```json
+{ "status": "fresh|stale|unavailable", "data_class": "observed|forecast|historical|simulated|derived",
+  "data": … | null, "valid_time": "…", "provenance": { "source_id", "provider", "url", "retrieved_at", "licence" },
+  "methodology": "…", "model": {"id","version"}, "limitations": [ … ], "warnings": [ … ], "error": "…" }
+```
+
+When an upstream fails and no previous good value exists, `data` is `null` and HTTP 503 is returned.
+When a previous good value exists, it is served with `status: "stale"`, its **original** retrieval
+time, and a warning. No code path generates substitute values.
+
+## Authentication & authorisation layers
+
+1. `proxy.ts` — refreshes cookies, verifies the session with `getClaims()`, redirects anonymous users.
+2. Server components — `requireModuleAccess()` checks the role against the navigation table and
+   redirects to `/forbidden`. Navigation is filtered with the same table.
+3. API — verifies the JWT (issuer, audience, expiry, signature) and re-checks roles for admin actions.
+4. Postgres RLS — the final authority. Even a bug in layers 1–3 cannot expose another tenant's rows,
+   because every query runs as the end user (`authenticated` role with `auth.uid()`).
+
+## Why the scientific backend is separate
+
+Vercel functions are short-lived and memory-limited; SGP4 batches, raster processing (Phase 4) and
+model inference must not run there. The API is a portable Docker image, and heavy work moves to the
+job queue + worker, which can later run on dedicated CPU/GPU machines without changing the web app.

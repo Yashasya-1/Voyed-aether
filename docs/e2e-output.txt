@@ -1,0 +1,41 @@
+PASS  unauthenticated /dashboard → redirect to /login                                  
+PASS  unauthenticated /space/space-weather → redirect to /login                        
+PASS  unauthenticated /administration/user-management → redirect to /login             
+PASS  unauthenticated /infrastructure/asset-registry → redirect to /login              
+PASS  unauthenticated /update-password → redirect to /login                            
+PASS  unauthenticated API bridge → 401                                                 
+PASS  login page renders with Voyed branding                                           
+PASS  invalid credentials → generic error, no session                                  
+PASS  unknown account → same generic error (no enumeration)                            
+PASS  valid login sets Supabase session cookies                                        
+PASS  valid login redirects to /dashboard                                              
+PASS  dashboard loads for authorised user                                              
+PASS  dashboard shows role-appropriate navigation (org admin sees User Management)     
+PASS  Kp panel shows sourced data or an explicit 'unavailable' state (never invented)  
+PASS  frontend → backend bridge returns backend status                                 
+PASS  science endpoint failure returns envelope with data=null                         
+PASS  API bridge refuses non-whitelisted endpoints                                     
+PASS  navigate /space/space-weather                                                    
+PASS  navigate /space/orbital-monitoring                                               
+PASS  navigate /infrastructure/asset-registry                                          
+PASS  navigate /earth/flood-intelligence                                               
+PASS  navigate /research/analysis-history                                              
+PASS  navigate /administration/user-management                                         
+PASS  navigate /administration/settings                                                
+PASS  unknown module → 404                                                             
+PASS  org admin blocked from super-admin page (server redirect)                        
+PASS  viewer blocked from user management (server redirect)                            
+PASS  viewer blocked from scientific workspace                                         
+PASS  viewer navigation hides admin modules                                            
+PASS  rendered HTML does not contain 'e2e-service-key'                                 
+PASS  rendered HTML does not contain 'SUPABASE_SERVICE_ROLE_KEY'                       
+PASS  rendered HTML does not contain '127.0.0.1:8000'                                  
+PASS  rendered HTML does not contain 'AETHER_API_URL'                                  
+PASS  cross-origin sign-out rejected                                                   
+PASS  sign-out redirects to login                                                      
+PASS  sign-out clears auth cookies                                                     
+PASS  sign-out revoked the session at the auth server                                  
+PASS  after sign-out, dashboard redirects to login                                     
+PASS  remember-me off ⇒ auth cookies are session cookies                               
+
+39/39 end-to-end checks passed

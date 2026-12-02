@@ -1,0 +1,22 @@
+# Local development stack for the Python side. The web app runs with `npm run dev`
+# (or on Vercel); Supabase is the hosted project (or `supabase start` locally).
+services:
+  api:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    env_file: services/api/.env
+    ports: ["8000:8000"]
+    restart: unless-stopped
+  worker:
+    build: { context: ., dockerfile: services/scientific-engine/Dockerfile }
+    env_file: services/api/.env      # needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+    restart: unless-stopped
+    profiles: ["worker"]             # opt-in: docker compose --profile worker up
+  # Disposable PostGIS for testing migrations without touching Supabase:
+  #   docker compose --profile db up -d db
+  #   psql postgresql://postgres:postgres@localhost:54329/postgres -f database/tests/supabase_stub.sql
+  #   DATABASE_URL=postgresql://postgres:postgres@localhost:54329/postgres ./scripts/db-apply.sh
+  db:
+    image: postgis/postgis:16-3.4
+    environment: { POSTGRES_PASSWORD: postgres }
+    ports: ["54329:5432"]
+    profiles: ["db"]

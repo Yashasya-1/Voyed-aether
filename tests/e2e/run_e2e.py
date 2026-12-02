@@ -1,0 +1,130 @@
+"""End-to-end acceptance checks against a running stack:
+web (next start :3000) → FastAPI (:8000) → fake Supabase (:54321).
+Login and logout go through the real Next.js server action / route handler.
+
+Usage: python tests/e2e/run_e2e.py  (see scripts/e2e-local.sh)
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import httpx
+
+WEB = "http://127.0.0.1:3000"
+FAKE = "http://127.0.0.1:54321"
+ROOT = Path(__file__).resolve().parents[2]
+manifest = json.loads((ROOT / "apps/web/.next/server/server-reference-manifest.json").read_text())
+SIGN_IN = next(k for k, v in manifest["node"].items() if v.get("exportedName") == "signIn" and "login" in v.get("filename", ""))
+
+results: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    results.append((name, bool(ok), detail))
+
+
+def login(client: httpx.Client, email: str, password: str, remember: bool = True) -> httpx.Response:
+    """Invoke the login server action exactly as React's form submission does."""
+    files = {"_1_email": (None, email), "_1_password": (None, password), "_1_next": (None, "/dashboard")}
+    if remember:
+        files["_1_remember"] = (None, "on")
+    files["0"] = (None, '[{},"$K1"]')  # React's encodeReply appends the root model last
+    return client.post("/login", files=files, headers={"Next-Action": SIGN_IN, "Accept": "text/x-component", "Origin": WEB})
+
+
+def run() -> int:
+    anon = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
+
+    # 1 Unauthenticated users cannot access protected pages
+    for path in ["/dashboard", "/space/space-weather", "/administration/user-management", "/infrastructure/asset-registry", "/update-password"]:
+        r = anon.get(path)
+        check(f"unauthenticated {path} → redirect to /login", r.status_code in (307, 308) and r.headers.get("location", "").startswith("/login"), f"{r.status_code} {r.headers.get('location')}")
+    r = anon.get("/api/aether/v1/system/status")
+    check("unauthenticated API bridge → 401", r.status_code == 401, str(r.status_code))
+    r = anon.get("/login")
+    check("login page renders with Voyed branding", r.status_code == 200 and "VOYED" in r.text and "Forgot password?" in r.text and "Keep me signed in" in r.text)
+
+    # 2 Invalid credentials handled
+    c = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
+    r = login(c, "admin.alpha@example.com", "wrong-password")
+    check("invalid credentials → generic error, no session", "Incorrect email address or password." in r.text and not any(k.startswith("sb-") for k in c.cookies.keys()), f"{r.status_code}")
+    r = login(c, "nobody@example.com", "whatever")
+    check("unknown account → same generic error (no enumeration)", "Incorrect email address or password." in r.text)
+
+    # 3 Authorised users can log in
+    r = login(c, "admin.alpha@example.com", "Correct-Horse-42")
+    auth_cookies = [k for k in c.cookies.keys() if k.startswith("sb-")]
+    check("valid login sets Supabase session cookies", bool(auth_cookies), f"status={r.status_code} redirect={r.headers.get('x-action-redirect')} cookies={auth_cookies}")
+    check("valid login redirects to /dashboard", (r.headers.get("x-action-redirect") or "").startswith("/dashboard"), str(r.headers.get("x-action-redirect")))
+
+    # 4 Dashboard loads; frontend ↔ backend; no fabricated measurements
+    r = c.get("/dashboard")
+    check("dashboard loads for authorised user", r.status_code == 200 and "Mission Control" in r.text, str(r.status_code))
+    check("dashboard shows role-appropriate navigation (org admin sees User Management)", "User Management" in r.text and "System Health" not in r.text)
+    kp_unavailable = "Kp index unavailable" in r.text and "No values are shown in place of missing data" in r.text
+    kp_live = "Latest Kp" in r.text and "NOAA SWPC" in r.text
+    check("Kp panel shows sourced data or an explicit 'unavailable' state (never invented)", kp_unavailable or kp_live, "unavailable" if kp_unavailable else "live")
+    r = c.get("/api/aether/v1/system/status")
+    check("frontend → backend bridge returns backend status", r.status_code == 200 and r.json().get("api", {}).get("status") == "operational", r.text[:120])
+    r = c.get("/api/aether/v1/space-weather/kp")
+    body = r.json()
+    check("science endpoint failure returns envelope with data=null", (r.status_code == 503 and body.get("data") is None and body.get("status") == "unavailable") or (r.status_code == 200 and body.get("data")), f"{r.status_code} {body.get('status')}")
+    r = c.get("/api/aether/v1/admin/diagnostics")
+    check("API bridge refuses non-whitelisted endpoints", r.status_code == 404)
+
+    # 5 Navigation works
+    for path, marker in [("/space/space-weather", "Potential consequences"), ("/space/orbital-monitoring", "Propagated positions"),
+                         ("/infrastructure/asset-registry", "Register infrastructure"), ("/earth/flood-intelligence", "Not yet implemented"),
+                         ("/research/analysis-history", "Jobs"), ("/administration/user-management", "Invite a member"), ("/administration/settings", "Account")]:
+        r = c.get(path)
+        check(f"navigate {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
+    r = c.get("/earth/does-not-exist")
+    check("unknown module → 404", r.status_code == 404, str(r.status_code))
+
+    # 6 Role restrictions enforced on the server
+    r = c.get("/administration/system-health")
+    check("org admin blocked from super-admin page (server redirect)", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""), f"{r.status_code} {r.headers.get('location')}")
+    v = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
+    login(v, "viewer.alpha@example.com", "Viewer-Pass-42")
+    r = v.get("/administration/user-management")
+    check("viewer blocked from user management (server redirect)", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""), f"{r.status_code}")
+    r = v.get("/research/scientific-workspace")
+    check("viewer blocked from scientific workspace", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
+    r = v.get("/dashboard")
+    check("viewer navigation hides admin modules", r.status_code == 200 and "User Management" not in r.text and "Data Sources" not in r.text)
+
+    # 7 Secrets are not exposed in HTML
+    html = c.get("/dashboard").text + c.get("/login").text
+    for needle in ["e2e-service-key", "SUPABASE_SERVICE_ROLE_KEY", "127.0.0.1:8000", "AETHER_API_URL"]:
+        check(f"rendered HTML does not contain {needle!r}", needle not in html)
+
+    # 8 Logout invalidates the session
+    r = c.post("/auth/signout", headers={"Origin": "https://evil.example"})
+    check("cross-origin sign-out rejected", r.status_code == 403)
+    r = c.post("/auth/signout", headers={"Origin": WEB})
+    check("sign-out redirects to login", r.status_code == 303 and "/login" in r.headers.get("location", ""))
+    check("sign-out clears auth cookies", not any(k.startswith("sb-") and c.cookies.get(k) for k in c.cookies.keys()))
+    log = httpx.get(f"{FAKE}/__log").json()["log"]
+    check("sign-out revoked the session at the auth server", "logout:admin.alpha@example.com" in log, str(log))
+    r = c.get("/dashboard")
+    check("after sign-out, dashboard redirects to login", r.status_code in (307, 308) and "/login" in r.headers.get("location", ""))
+
+    # 9 Remember-me off ⇒ session cookies without Max-Age
+    s = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
+    r = login(s, "admin.alpha@example.com", "Correct-Horse-42", remember=False)
+    sc = [h for h in r.headers.get_list("set-cookie") if h.startswith("sb-")]
+    check("remember-me off ⇒ auth cookies are session cookies", bool(sc) and all(not re.search(r"max-age|expires", h, re.I) for h in sc), "; ".join(h[:60] for h in sc))
+
+    width = max(len(n) for n, _, _ in results)
+    for n, ok, d in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {n.ljust(width)}  {'' if ok else d}")
+    failed = sum(1 for _, ok, _ in results if not ok)
+    print(f"\n{len(results) - failed}/{len(results)} end-to-end checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())

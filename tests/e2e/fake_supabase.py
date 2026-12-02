@@ -1,0 +1,126 @@
+"""TEST DOUBLE — emulates the subset of Supabase Auth (GoTrue) and the Data API
+(PostgREST) that the web app and API use, so the full stack can be exercised
+offline. Row-level security is NOT emulated here; it is tested directly against
+PostgreSQL in database/tests/rls_tests.sql. All users/orgs are fixtures."""
+from __future__ import annotations
+
+import os
+import time
+import uuid
+
+import jwt
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
+
+BASE = os.environ.get("FAKE_SUPABASE_URL", "http://127.0.0.1:54321")
+SECRET = os.environ["E2E_JWT_SECRET"]
+ORG_A = "00000000-0000-4000-a000-00000000000a"
+USERS = {
+    "admin.alpha@example.com": {"id": "11111111-1111-4111-8111-111111111111", "password": "Correct-Horse-42", "role": "org_admin", "super": False},
+    "viewer.alpha@example.com": {"id": "22222222-2222-4222-8222-222222222222", "password": "Viewer-Pass-42", "role": "viewer", "super": False},
+}
+SESSIONS: dict[str, dict] = {}   # session_id -> {user, revoked}
+REFRESH: dict[str, str] = {}     # refresh_token -> session_id
+LOG: list[str] = []
+app = FastAPI()
+V = {"x-supabase-api-version": "2024-01-01"}
+
+
+def _err(status: int, code: str, msg: str):
+    return JSONResponse({"code": code, "error_code": code, "msg": msg, "message": msg}, status_code=status, headers=V)
+
+
+def _user_obj(email: str):
+    u = USERS[email]
+    return {"id": u["id"], "aud": "authenticated", "role": "authenticated", "email": email, "email_confirmed_at": "2026-01-01T00:00:00Z",
+            "app_metadata": {"provider": "email"}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
+
+
+def _session(email: str, sid: str | None = None):
+    sid = sid or str(uuid.uuid4())
+    SESSIONS[sid] = {"email": email, "revoked": False}
+    now = int(time.time())
+    token = jwt.encode({"sub": USERS[email]["id"], "aud": "authenticated", "role": "authenticated", "email": email, "session_id": sid,
+                        "iss": f"{BASE}/auth/v1", "iat": now, "exp": now + 3600, "aal": "aal1"}, SECRET, algorithm="HS256")
+    rt = uuid.uuid4().hex
+    REFRESH[rt] = sid
+    return {"access_token": token, "token_type": "bearer", "expires_in": 3600, "expires_at": now + 3600, "refresh_token": rt, "user": _user_obj(email)}
+
+
+def _claims(request: Request):
+    tok = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    try:
+        return jwt.decode(tok, SECRET, algorithms=["HS256"], audience="authenticated")
+    except jwt.PyJWTError:
+        return None
+
+
+@app.post("/auth/v1/token")
+async def token(request: Request, grant_type: str):
+    body = await request.json()
+    if grant_type == "password":
+        u = USERS.get(str(body.get("email", "")).lower())
+        if not u or u["password"] != body.get("password"):
+            LOG.append("login_failed")
+            return _err(400, "invalid_credentials", "Invalid login credentials")
+        LOG.append(f"login:{body['email']}")
+        return JSONResponse(_session(body["email"].lower()), headers=V)
+    if grant_type == "refresh_token":
+        sid = REFRESH.pop(body.get("refresh_token", ""), None)
+        if not sid or SESSIONS[sid]["revoked"]:
+            return _err(400, "refresh_token_not_found", "Invalid Refresh Token")
+        return JSONResponse(_session(SESSIONS[sid]["email"], sid), headers=V)
+    return _err(400, "unsupported_grant_type", "unsupported")
+
+
+@app.get("/auth/v1/user")
+async def user(request: Request):
+    c = _claims(request)
+    if not c:
+        return _err(401, "bad_jwt", "invalid JWT")
+    if SESSIONS.get(c.get("session_id"), {"revoked": True})["revoked"]:
+        return _err(403, "session_not_found", "Session from session_id claim in JWT does not exist")
+    return JSONResponse(_user_obj(c["email"]), headers=V)
+
+
+@app.post("/auth/v1/logout")
+async def logout(request: Request):
+    c = _claims(request)
+    if c and c.get("session_id") in SESSIONS:
+        SESSIONS[c["session_id"]]["revoked"] = True
+        LOG.append(f"logout:{c['email']}")
+    return Response(status_code=204)
+
+
+@app.get("/auth/v1/health")
+async def health():
+    return {"name": "fake-gotrue"}
+
+
+@app.get("/auth/v1/.well-known/jwks.json")
+async def jwks():
+    return {"keys": []}
+
+
+@app.get("/__log")
+async def log():
+    return {"log": LOG}
+
+
+@app.get("/rest/v1/{table}")
+async def rest(table: str, request: Request):
+    c = _claims(request)
+    if not c:
+        return JSONResponse({"message": "JWT invalid"}, status_code=401)
+    email = c["email"]
+    u = USERS[email]
+    if table == "profiles":
+        return [{"id": u["id"], "email": email, "full_name": None, "is_super_admin": u["super"]}]
+    if table == "organisation_memberships":
+        return [{"organisation_id": ORG_A, "user_id": u["id"], "role": u["role"], "organisations": {"name": "[DEV] Alpha Test Organisation", "slug": "dev-alpha"},
+                 "profiles": {"email": email, "full_name": None}, "created_at": "2026-01-01T00:00:00Z"}]
+    if table == "organisations":
+        return [{"id": ORG_A, "name": "[DEV] Alpha Test Organisation", "slug": "dev-alpha", "created_at": "2026-01-01T00:00:00Z"}]
+    if table == "data_sources":
+        return [{"id": "noaa-swpc-kp", "name": "Planetary K-index", "provider": "NOAA SWPC", "integration_status": "experimental", "verified_on": "2026-12-02", "update_frequency": "3-hourly"}]
+    return []
