@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from functools import lru_cache
 
 from pydantic import Field, SecretStr
@@ -26,6 +28,18 @@ class Settings(BaseSettings):
     http_timeout_s: float = Field(10.0, alias="UPSTREAM_TIMEOUT_SECONDS")
     http_retries: int = Field(3, alias="UPSTREAM_RETRIES")
     user_agent: str = Field("VoyedAether/0.1 (+https://voyed.example; contact: ops@voyed.example)", alias="UPSTREAM_USER_AGENT")
+
+    # Phase 2: scientific data & compute limits (sized for an 8 GB laptop / free-tier host)
+    firms_map_key: SecretStr | None = Field(None, alias="FIRMS_MAP_KEY")
+    max_concurrent_jobs: int = Field(2, alias="MAX_CONCURRENT_JOBS")
+    max_active_jobs_per_user: int = Field(2, alias="MAX_ACTIVE_JOBS_PER_USER")
+    job_timeout_s: int = Field(180, alias="JOB_TIMEOUT_SECONDS")
+    raster_cache_dir: str = Field(default_factory=lambda: os.path.join(tempfile.gettempdir(), "voyed-aether-rasters"), alias="RASTER_CACHE_DIR")
+    raster_cache_max_mb: int = Field(500, alias="RASTER_CACHE_MAX_MB")
+    raster_cache_ttl_hours: int = Field(24, alias="RASTER_CACHE_TTL_HOURS")
+    http_cache_max_mb: int = Field(64, alias="HTTP_CACHE_MAX_MB")
+    rate_limit_per_minute: int = Field(120, alias="RATE_LIMIT_PER_MINUTE")
+    manual_refresh_cooldown_s: int = Field(60, alias="MANUAL_REFRESH_COOLDOWN_SECONDS")
 
     @property
     def cors_origin_list(self) -> list[str]:

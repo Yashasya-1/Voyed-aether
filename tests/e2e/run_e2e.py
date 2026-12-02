@@ -76,7 +76,7 @@ def run() -> int:
     check("API bridge refuses non-whitelisted endpoints", r.status_code == 404)
 
     # 5 Navigation works
-    for path, marker in [("/space/space-weather", "Potential consequences"), ("/space/orbital-monitoring", "Propagated positions"),
+    for path, marker in [("/space/space-weather", "Geomagnetic activity — planetary Kp"), ("/space/orbital-monitoring", "Propagated positions"),
                          ("/infrastructure/asset-registry", "Register infrastructure"), ("/earth/flood-intelligence", "Not yet implemented"),
                          ("/research/analysis-history", "Jobs"), ("/administration/user-management", "Invite a member"), ("/administration/settings", "Account")]:
         r = c.get(path)
@@ -100,6 +100,51 @@ def run() -> int:
     html = c.get("/dashboard").text + c.get("/login").text
     for needle in ["e2e-service-key", "SUPABASE_SERVICE_ROLE_KEY", "127.0.0.1:8000", "AETHER_API_URL"]:
         check(f"rendered HTML does not contain {needle!r}", needle not in html)
+
+    # 7b Phase 2: pages, honest failures with blocked/absent providers, job lifecycle, privacy
+    for path, marker in [("/space/solar-observatory", "Latest solar imagery"), ("/earth/atmospheric-analysis", "Location &amp; variables"),
+                         ("/earth/satellite-observations", "Sentinel-2 L2A scene search"), ("/earth/wildfire-intelligence", "FIRMS"),
+                         ("/research/scientific-workspace", "New analysis"), ("/space/space-weather", "Official NOAA space weather scales")]:
+        r = c.get(path)
+        check(f"phase 2 page {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
+    r = c.get("/administration/data-sources")
+    check("org admin blocked from data-source monitor", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
+    r = c.get("/api/aether/v1/space-weather/solar-wind")
+    d = r.json().get("detail", {})
+    check("blocked provider → 503 'unavailable', no data", r.status_code == 503 and d.get("status") == "unavailable" and "data" not in r.json(), f"{r.status_code} {d}")
+    r = c.get("/api/aether/v1/eo/fires?west=80&south=21&east=82&north=23")
+    check("missing FIRMS key → credentials_missing, no data", r.status_code == 503 and r.json()["detail"]["code"] == "credentials_missing")
+    r = c.get("/api/aether/v1/solar/latest/0171.jpg")
+    check("solar image failure is an error, not a placeholder image", r.status_code == 503 and "image" not in r.headers.get("content-type", ""))
+    src = {x["source_id"]: x for x in c.get("/api/aether/v1/sources").json()["sources"]}
+    check("sources never shown operational without a verified retrieval", all(x["status"] != "operational" for x in src.values()),
+          str({k: v["status"] for k, v in src.items()}))
+    check("failed providers reported as failing with error", src["noaa-swpc"]["status"] == "failing" and src["noaa-swpc"]["recent_failures"])
+    r = c.get("/api/aether/v1/analyses/../../v1/admin/diagnostics")
+    check("bridge rejects path traversal", r.status_code in (404, 400))
+    body = {"organisation_id": "00000000-0000-4000-a000-00000000000a", "title": "e2e storm", "request": {"type": "space_weather_history",
+            "start": "2024-05-10T00:00:00Z", "end": "2024-05-12T00:00:00Z"}}
+    r = c.post("/api/aether/v1/analyses", json=body, headers={"Origin": WEB})
+    check("analyst/admin can submit analysis via bridge", r.status_code == 202, r.text[:200])
+    if r.status_code == 202:
+        jid = r.json()["job"]["id"]
+        import time as _t
+        status, job = None, {}
+        for _ in range(60):
+            job = c.get(f"/api/aether/v1/analyses/{jid}").json().get("job", {})
+            status = job.get("status")
+            if status in ("completed", "failed"):
+                break
+            _t.sleep(0.5)
+        check("job with unreachable provider fails explicitly (no fabricated result)", status == "failed" and "gfz" in json.dumps(job.get("error", {})).lower(), str(job.get("error")))
+        res = c.get(f"/api/aether/v1/analyses/{jid}").json().get("results", [])
+        check("failed job has no results rows", res == [])
+        check("analysis saved and retrieved", c.patch(f"/api/aether/v1/analyses/{jid}", json={"saved": True}).json().get("saved") is True
+              and any(i["id"] == jid for i in c.get("/api/aether/v1/analyses?saved=true").json()["items"]))
+        check("viewer cannot modify analysis", v.patch(f"/api/aether/v1/analyses/{jid}", json={"saved": False}).status_code == 403)
+    r = c.post("/api/aether/v1/analyses", json={**body, "request": {**body["request"], "end": "2024-08-01T00:00:00Z"}})
+    check("unbounded analysis rejected with explanation", r.status_code == 422 and "31 days" in r.text)
+    check("viewer cannot submit analyses", v.post("/api/aether/v1/analyses", json=body).status_code == 403)
 
     # 8 Logout invalidates the session
     r = c.post("/auth/signout", headers={"Origin": "https://evil.example"})

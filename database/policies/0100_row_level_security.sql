@@ -12,6 +12,20 @@
 --   * Policies are idempotent: each is dropped and recreated.
 -- =============================================================================
 
+-- Explicit grants. Newer Supabase projects may not auto-grant Data API access to
+-- new tables; without these, signed-in users cannot read anything. RLS below
+-- still restricts every row.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+grant usage on schema private, extensions to authenticated, service_role;
+grant execute on all functions in schema private to authenticated, service_role;
+revoke execute on function public.claim_next_analysis_job(text) from authenticated, anon, public;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+
 -- Belt and braces: the anonymous role gets nothing in public.
 revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;

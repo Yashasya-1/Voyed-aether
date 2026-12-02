@@ -107,6 +107,51 @@ async def log():
     return {"log": LOG}
 
 
+TABLES: dict[str, list[dict]] = {"analysis_jobs": [], "analysis_results": [], "environmental_detections": [], "ingestion_runs": []}
+SERVICE = os.environ.get("E2E_SERVICE_KEY", "e2e-service-key")
+
+
+def _filter(rows, params):
+    for k, v in params.items():
+        if k not in ("select", "order", "limit", "offset") and v.startswith("eq."):
+            rows = [r for r in rows if str(r.get(k)).lower() == v[3:].lower()]
+    return rows
+
+
+@app.post("/rest/v1/{table}")
+async def rest_insert(table: str, request: Request):
+    tok = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    row = await request.json()
+    if table not in TABLES:
+        return JSONResponse({"message": "unknown table"}, status_code=404)
+    if table == "analysis_jobs":
+        c = _claims(request)
+        u = USERS.get(c["email"]) if c else None
+        if not u or row.get("organisation_id") != ORG_A or u["role"] not in ("org_admin", "analyst"):
+            return JSONResponse({"message": "new row violates row-level security policy"}, status_code=403)
+        row = {**row, "id": str(uuid.uuid4()), "status": "queued", "saved": False, "queued_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    elif tok != SERVICE:
+        return JSONResponse({"message": "permission denied"}, status_code=403)
+    TABLES[table].append(row)
+    return JSONResponse([row], status_code=201)
+
+
+@app.patch("/rest/v1/{table}")
+async def rest_patch(table: str, request: Request):
+    upd = await request.json()
+    tok = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    rows = _filter(TABLES.get(table, []), dict(request.query_params))
+    if tok != SERVICE:
+        if set(upd) - {"title", "saved"}:
+            return JSONResponse({"message": "permission denied"}, status_code=403)
+        c = _claims(request)
+        if not c or USERS[c["email"]]["role"] not in ("org_admin", "analyst"):
+            return []  # RLS: policy hides rows the user may not update → zero rows affected
+    for r in rows:
+        r.update(upd)
+    return rows
+
+
 @app.get("/rest/v1/{table}")
 async def rest(table: str, request: Request):
     c = _claims(request)
@@ -121,6 +166,9 @@ async def rest(table: str, request: Request):
                  "profiles": {"email": email, "full_name": None}, "created_at": "2026-01-01T00:00:00Z"}]
     if table == "organisations":
         return [{"id": ORG_A, "name": "[DEV] Alpha Test Organisation", "slug": "dev-alpha", "created_at": "2026-01-01T00:00:00Z"}]
+    if table in TABLES:
+        rows = [r for r in TABLES[table] if r.get("organisation_id") in (ORG_A, None)]
+        return _filter(rows, dict(request.query_params))[: int(request.query_params.get("limit", 1000))]
     if table == "data_sources":
         return [{"id": "noaa-swpc-kp", "name": "Planetary K-index", "provider": "NOAA SWPC", "integration_status": "experimental", "verified_on": "2026-12-02", "update_frequency": "3-hourly"}]
     return []

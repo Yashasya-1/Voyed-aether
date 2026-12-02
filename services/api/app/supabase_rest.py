@@ -88,3 +88,26 @@ class SupabaseRest:
             r = await c.post(f"{self.base}/rest/v1/{table}", json=row, headers=headers)
         self._raise(r)
         return r.json()
+
+    # ---- user-token writes (RLS decides) ----
+    async def insert(self, token: str, table: str, row: dict[str, Any]) -> list[dict[str, Any]]:
+        async with self._client() as c:
+            r = await c.post(f"{self.base}/rest/v1/{table}", json=row, headers={**self._headers(token), "Prefer": "return=representation"})
+        self._raise(r)
+        return r.json()
+
+    async def patch(self, token: str, table: str, filters: dict[str, str], row: dict[str, Any]) -> list[dict[str, Any]]:
+        async with self._client() as c:
+            r = await c.patch(f"{self.base}/rest/v1/{table}", params=filters, json=row, headers={**self._headers(token), "Prefer": "return=representation"})
+        self._raise(r)
+        return r.json()
+
+    # ---- service-role writes for engine outputs (never for reading tenant data on a user's behalf) ----
+    async def admin_patch(self, table: str, filters: dict[str, str], row: dict[str, Any]) -> None:
+        key = self._service_key()
+        async with self._client() as c:
+            r = await c.patch(f"{self.base}/rest/v1/{table}", params=filters, json=row, headers={**self._headers(key, key), "Prefer": "return=minimal"})
+        self._raise(r)
+
+    def has_service_key(self) -> bool:
+        return bool(self.s.supabase_service_role_key)

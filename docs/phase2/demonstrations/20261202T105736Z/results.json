@@ -1,0 +1,127 @@
+{
+  "generated_at": "20261202T105736Z",
+  "results": {
+    "A": {
+      "title": "Earth atmospheric analysis (India)",
+      "status": "BLOCKED",
+      "blocker": "UpstreamUnavailable: open-meteo: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "B": {
+      "title": "Satellite Earth observation (Sentinel-2 NDVI/NDWI)",
+      "status": "BLOCKED",
+      "blocker": "UpstreamUnavailable: earth-search-s2: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "C": {
+      "title": "Current space weather",
+      "status": "BLOCKED",
+      "blocker": "UpstreamUnavailable: noaa-swpc: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "D": {
+      "title": "Historical geomagnetic storm (May 2024)",
+      "status": "BLOCKED",
+      "blocker": "UpstreamUnavailable: gfz-kp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "E": {
+      "title": "Orbital visualisation data",
+      "status": "BLOCKED",
+      "blocker": "No element sets retrieved from CelesTrak: 25544: celestrak-gp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host); 20580: celestrak-gp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host); 44804: celestrak-gp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host); 41752: celestrak-gp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    "F": {
+      "title": "Environmental anomaly detection (Delhi heatwave 2024)",
+      "status": "BLOCKED",
+      "blocker": "UpstreamUnavailable: nasa-power: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    }
+  },
+  "ingestion_log": [
+    {
+      "source_id": "open-meteo",
+      "url": "https://api.open-meteo.com/v1/gfs?latitude=23.1815&longitude=79.9864&hourly=temperature_2m%2Cprecipitation%2Cwind_speed_10m%2Cpressure_msl&past_days=1&forecast_days=2&timezone=GMT&wind_speed_unit=ms",
+      "started_at": "2026-12-02T10:57:36.318302+00:00",
+      "latency_ms": 1472.183650000261,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "earth-search-s2",
+      "url": "https://earth-search.aws.element84.com/v1/search",
+      "started_at": "2026-12-02T10:57:37.793206+00:00",
+      "latency_ms": 1330.4999699998916,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "noaa-swpc",
+      "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+      "started_at": "2026-12-02T10:57:39.125839+00:00",
+      "latency_ms": 1337.6912300000185,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "gfz-kp",
+      "url": "https://kp.gfz.de/app/json/?start=2024-05-10T00%3A00%3A00Z&end=2024-05-12T21%3A00%3A00Z&index=Kp",
+      "started_at": "2026-12-02T10:57:40.465710+00:00",
+      "latency_ms": 1346.1593409997477,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "celestrak-gp",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json",
+      "started_at": "2026-12-02T10:57:41.813558+00:00",
+      "latency_ms": 2296.4407890003713,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "celestrak-gp",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=20580&FORMAT=json",
+      "started_at": "2026-12-02T10:57:44.111911+00:00",
+      "latency_ms": 4003.604179999911,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "celestrak-gp",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=44804&FORMAT=json",
+      "started_at": "2026-12-02T10:57:48.117619+00:00",
+      "latency_ms": 4001.9037960000787,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "celestrak-gp",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=41752&FORMAT=json",
+      "started_at": "2026-12-02T10:57:52.121153+00:00",
+      "latency_ms": 4019.913751000331,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "source_id": "nasa-power",
+      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CPRECTOTCORR%2CPS&community=RE&longitude=77.209&latitude=28.6139&start=20240501&end=20240630&format=JSON&time-standard=UTC",
+      "started_at": "2026-12-02T10:57:56.142839+00:00",
+      "latency_ms": 1330.692044999978,
+      "status": "failed",
+      "http_status": null,
+      "bytes": 0,
+      "error": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    }
+  ]
+}

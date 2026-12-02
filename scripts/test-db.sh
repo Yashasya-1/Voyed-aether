@@ -17,5 +17,6 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/database/tests/supabase_stu
 "$ROOT/scripts/db-apply.sh"
 echo "→ running RLS acceptance tests"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/database/tests/rls_tests.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/database/tests/rls_tests_phase2.sql"
 echo "→ re-applying migrations to prove idempotency"
 "$ROOT/scripts/db-apply.sh" >/dev/null && echo "Idempotent re-apply: OK"

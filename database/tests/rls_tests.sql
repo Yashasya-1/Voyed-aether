@@ -109,8 +109,12 @@ do $$ begin
   insert into _results values ('T16 cannot insert pre-completed job', false);
 exception when insufficient_privilege then insert into _results values ('T16 cannot insert pre-completed job', true);
 end $$;
-with u as (update public.analysis_jobs set status = 'completed' returning 1)
-insert into _results select 'T17 analyst cannot forge job status', count(*) = 0 from u;
+do $$ declare n int; begin
+  -- Since Phase 2 only (title, saved) are user-updatable: forging status is rejected outright (or affects 0 rows).
+  with u as (update public.analysis_jobs set status = 'completed' returning 1) select count(*) into n from u;
+  insert into _results values ('T17 analyst cannot forge job status', n = 0);
+exception when insufficient_privilege then insert into _results values ('T17 analyst cannot forge job status', true);
+end $$;
 select public.cancel_analysis_job('c0000000-0000-4000-a000-0000000000c1');
 insert into _results select 'T18 analyst can cancel via function', status = 'cancelled' from public.analysis_jobs where id = 'c0000000-0000-4000-a000-0000000000c1';
 do $$ begin

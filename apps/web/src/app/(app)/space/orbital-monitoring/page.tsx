@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { DataClassBadge, FreshnessBadge, ProvenanceLine, Unavailable, Warnings } from "@/components/data/indicators";
 import { formatUtc } from "@/lib/utils";
+import { CatalogueSearch } from "@/components/space/catalogue-search";
 
 export const metadata: Metadata = { title: "Orbital Monitoring" };
 const GROUPS = ["stations", "weather", "noaa", "goes", "gps-ops", "galileo", "science", "resource", "visual"] as const;
@@ -26,6 +27,7 @@ export default async function OrbitalPage({ searchParams }: { searchParams: Prom
         </form>
       </PageHeader>
       <div className="space-y-3 p-4 lg:p-6">
+        <CatalogueSearch />
         <Panel>
           <PanelHeader title={`Propagated positions · ${group}`} meta={env && <><DataClassBadge value={env.data_class} /><FreshnessBadge value={env.status} /></>}
             actions={env?.data && <span className="text-[11px] text-faint">computed {formatUtc(env.data.computed_at)}</span>} />

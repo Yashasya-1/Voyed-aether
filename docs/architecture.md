@@ -3,7 +3,7 @@
 ## Processing chain
 
 ```
-Scientific data sources ─▶ Acquisition (services/api/app/upstream.py: timeout, retry, cache, last-good)
+Scientific data sources ─▶ Acquisition (engines/aether_ingest: adapters + bounded HTTP client; Phase 1 routes still use services/api/app/upstream.py)
   ─▶ Validation (engine parsers reject, never repair) ─▶ Preprocessing ─▶ Scientific analysis (engines/aether_engines)
   ─▶ Infrastructure exposure modelling (Phase 6) ─▶ Risk assessment (Phase 6)
   ─▶ Database (Supabase Postgres + PostGIS, RLS) ─▶ API (FastAPI) ─▶ Web dashboard (Next.js)
@@ -15,7 +15,9 @@ Scientific data sources ─▶ Acquisition (services/api/app/upstream.py: timeou
 |---|---|---|
 | Web | `apps/web` | Next.js 16 App Router UI. Supabase SSR auth (cookies), `proxy.ts` session refresh and route protection, server-side role checks, same-origin bridge `/api/aether/*` to the API. |
 | API | `services/api` | FastAPI. Verifies Supabase JWTs (JWKS or legacy HS256), forwards the **user's** token to the Supabase Data API so RLS applies, exposes science endpoints wrapped in a provenance envelope, performs the one service-role action (invitations). |
-| Engines | `engines/aether_engines` | Pure, network-free scientific code. Phase 1: Kp → NOAA G-scale, SGP4 propagation. Others are registered with status `planned`. |
+| Ingestion | `engines/aether_ingest` | Phase 2. Source adapters → standard `Observation`/`DataBundle` with provenance, kind, units, freshness. See `docs/phase2/PHASE_2_DATA_INGESTION_ARCHITECTURE.md`. |
+| Engines | `engines/aether_engines` | Pure, network-free scientific code: Kp/G-scale, R/S scales, AETHER-SW-001, AETHER-ENV-001, raster/spectral indices, SGP4 propagation and orbital parameters. |
+| In-process jobs | `services/api/app/jobs.py` | Phase 2. Bounded executor (semaphore, per-user cap, timeout) for atmospheric, space-weather history and Sentinel-2 jobs on hosts without a worker. |
 | Worker | `services/scientific-engine` | Claims `analysis_jobs` with `FOR UPDATE SKIP LOCKED`, runs handlers, records results with data class and limitations. Can run on any CPU/GPU host. |
 | Database | `database/` | Migrations, RLS policies, seeds, SQL tests. |
 
@@ -47,3 +49,20 @@ time, and a warning. No code path generates substitute values.
 Vercel functions are short-lived and memory-limited; SGP4 batches, raster processing (Phase 4) and
 model inference must not run there. The API is a portable Docker image, and heavy work moves to the
 job queue + worker, which can later run on dedicated CPU/GPU machines without changing the web app.
+
+## Phase 2 data flow
+
+```
+ Browser ──▶ Next.js /api/aether/* (allow-listed methods/paths, user JWT)
+                 │
+                 ▼
+ FastAPI ── science_v2 routes ──▶ aether_ingest adapters ──▶ NOAA SWPC · GFZ · Kyoto · SDO · CelesTrak
+    │                              (HttpClient: cache,       Open-Meteo · NASA POWER · FIRMS · Earth Search/S3
+    │                               retry, pacing, log) ──▶ ingestion_runs (service role)
+    ├── analyses routes ──▶ jobs.py (bounded) ──▶ engines (ENV-001, SW-001, raster)
+    │                                   └──▶ analysis_results, environmental_detections (service role)
+    └── user reads via Supabase Data API with the user's token (RLS)
+```
+
+The envelope gained `kind` (direct observation / satellite-derived / model output / forecast / reanalysis /
+derived index / simulated) and `index_status` (real-time estimate / provisional / definitive) per value.

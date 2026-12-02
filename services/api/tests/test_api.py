@@ -43,6 +43,7 @@ def test_malformed_bearer(client):
 
 
 def test_me_returns_rls_scoped_identity(client, fake_supabase):
+    fake_supabase.calls.clear()   # ignore the start-up job-recovery call (service role, by design)
     r = client.get("/v1/me", headers=auth("admin_a"))
     assert r.status_code == 200
     body = r.json()

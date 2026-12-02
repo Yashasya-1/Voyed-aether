@@ -18,4 +18,7 @@ services:
       - { key: SUPABASE_JWT_SECRET, sync: false }
       - { key: CORS_ORIGINS, sync: false }
       - { key: PUBLIC_SITE_URL, sync: false }
-      - { key: UPSTREAM_USER_AGENT, value: "VoyedAether/0.1 (contact: ops@your-domain.example)" }
+      - { key: UPSTREAM_USER_AGENT, value: "VoyedAether/0.2 (contact: ops@your-domain.example)" }
+      - { key: FIRMS_MAP_KEY, sync: false }                 # optional: enables wildfire layers
+      - { key: MAX_CONCURRENT_JOBS, value: "1" }             # free instance has 512 MB RAM
+      - { key: RASTER_CACHE_MAX_MB, value: "300" }

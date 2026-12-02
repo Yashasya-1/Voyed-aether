@@ -118,3 +118,25 @@ def ground_track(obj: OrbitalObject, start: datetime, minutes: int, step_s: int)
     n = int(minutes * 60 // step_s) + 1
     times = [start + timedelta(seconds=i * step_s) for i in range(n)]
     return propagate(obj, times)
+
+
+EARTH_RADIUS_KM = 6378.135  # WGS-72 equatorial radius used by SGP4's default constants
+FRAME_NOTE = ("SGP4 outputs TEME (True Equator, Mean Equinox) state vectors; positions are converted to the Earth-fixed ITRS frame and "
+              "WGS84 geodetic latitude/longitude/height with Skyfield. Element sets use WGS-72 constants, as the SGP4 model requires.")
+
+
+def orbital_parameters(obj: OrbitalObject) -> dict:
+    """Derived mean orbital parameters from the SGP4-initialised element set (Brouwer mean elements)."""
+    s = obj.satrec
+    re_km = getattr(s, "radiusearthkm", EARTH_RADIUS_KM)
+    mu = getattr(s, "mu", 398600.8)                       # WGS-72 μ (km³/s²) used by SGP4
+    xke = getattr(s, "xke", 60.0 / math.sqrt(re_km ** 3 / mu))
+    n_brouwer = xke / s.a ** 1.5                           # rad/min, from SGP4's semi-major axis (Earth radii)
+    period_min = 2 * math.pi / n_brouwer
+    return {"norad_id": obj.norad_id, "name": obj.name, "epoch": obj.epoch.isoformat(),
+            "inclination_deg": round(math.degrees(s.inclo), 4), "eccentricity": round(s.ecco, 7),
+            "mean_motion_rev_per_day": round(1440.0 / period_min, 8), "period_min": round(period_min, 3),
+            "semi_major_axis_km": round(s.a * re_km, 3),
+            "apogee_altitude_km": round(s.alta * re_km, 2), "perigee_altitude_km": round(s.altp * re_km, 2),
+            "regime": "LEO" if s.altp * re_km < 2000 else "GEO" if abs(period_min - 1436.07) < 30 else "MEO/HEO",
+            "frame_note": FRAME_NOTE}

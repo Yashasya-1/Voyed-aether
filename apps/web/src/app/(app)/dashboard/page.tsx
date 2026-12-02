@@ -8,8 +8,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AssetGeo, KpData } from "@/lib/types";
 import { GlobeClient } from "@/components/globe/globe-client";
 import { KpPanel } from "@/components/dashboard/kp-panel";
+import { XrayPanel } from "@/components/space/space-weather-dashboard";
 import {
-  DataAvailabilityPanel, EventsPanel, InfrastructurePanel, RecentAnalysesPanel, SolarPanel, SystemStatusPanel,
+  DataAvailabilityPanel, EventsPanel, InfrastructurePanel, RecentAnalysesPanel, SystemStatusPanel,
   type AlertRow, type DataSourceRow, type EventRow, type JobRow, type SystemStatus,
 } from "@/components/dashboard/panels";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ export default async function MissionControl({ searchParams }: { searchParams: P
   const supabase = (await createSupabaseServerClient())!;
   const org = ctx.activeOrgId;
 
-  const [kp, sys, assets, alerts, jobs, sources, events] = await Promise.all([
+  const [kp, sys, assets, alerts, jobs, sources, events, detections] = await Promise.all([
     backendEnvelope<KpData>("/v1/space-weather/kp", ctx.accessToken),
     backendFetch<SystemStatus>("/v1/system/status", ctx.accessToken),
     supabase.from("infrastructure_assets_geo").select("id,name,category,domain,status,criticality,latitude,longitude,created_at")
@@ -32,12 +33,15 @@ export default async function MissionControl({ searchParams }: { searchParams: P
     supabase.from("data_sources").select("id,name,provider,integration_status,verified_on,update_frequency").order("integration_status").order("name"),
     supabase.from("environmental_events").select("id,event_type,severity,starts_at,data_class,description")
       .or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).order("starts_at", { ascending: false }).limit(8),
+    supabase.from("environmental_detections").select("id,event_type,level,period_start,period_end,engine,methodology").order("created_at", { ascending: false }).limit(8),
   ]);
   const assetRows = (assets.data ?? []) as AssetGeo[];
 
   const space = <KpPanel key="kp" env={kp.envelope} message={kp.message} />;
-  const solar = <SolarPanel key="solar" />;
-  const ev = <EventsPanel key="ev" rows={(events.data ?? []) as EventRow[]} />;
+  const solar = <XrayPanel key="solar" />;
+  const det = (detections.data ?? []).map((d) => ({ id: d.id as string, event_type: `${d.event_type} (${d.engine})`, severity: d.level as string | null,
+    starts_at: d.period_start as string, data_class: "derived" as const, description: d.methodology as string }));
+  const ev = <EventsPanel key="ev" rows={[...((events.data ?? []) as EventRow[]), ...det]} />;
   const infra = <InfrastructurePanel key="infra" assetCount={assetRows.length} located={assetRows.filter((a) => a.latitude != null).length} alerts={(alerts.data ?? []) as AlertRow[]} />;
   const right = view === "space" ? [space, solar, infra, ev] : [ev, infra, space, solar];
 

@@ -1,5 +1,7 @@
 # Test report — Phase 0/1 build session (2026-12-02)
 
+> **Phase 2 update:** current results are in [phase2/PHASE_2_TEST_RESULTS.md](phase2/PHASE_2_TEST_RESULTS.md). This page records Phase 1.
+
 Environment: Linux build container, Python 3.13, Node 22, PostgreSQL 16 + PostGIS 3, Next.js 16.4.6,
 headless Google Chrome. Outbound access to NOAA SWPC, CelesTrak and Supabase was **blocked** in this
 environment, which made the "data failure" paths testable for real but meant no live scientific data

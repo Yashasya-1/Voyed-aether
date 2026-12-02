@@ -13,7 +13,7 @@ PSQL=(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q)
 
 for f in "$ROOT"/database/migrations/*.sql; do echo "→ migration  $(basename "$f")"; "${PSQL[@]}" -f "$f"; done
 for f in "$ROOT"/database/policies/*.sql;   do echo "→ policies   $(basename "$f")"; "${PSQL[@]}" -f "$f"; done
-echo "→ seed       0001_reference_catalogue.sql"; "${PSQL[@]}" -f "$ROOT/database/seeds/0001_reference_catalogue.sql"
+for f in "$ROOT"/database/seeds/0[0-8]*.sql; do echo "→ seed       $(basename "$f")"; "${PSQL[@]}" -f "$f"; done
 if [[ "${1:-}" == "--dev-seed" ]]; then
   echo "→ DEV seed   0900_dev_only_organisations.sql (development data)"
   "${PSQL[@]}" -f "$ROOT/database/seeds/0900_dev_only_organisations.sql"

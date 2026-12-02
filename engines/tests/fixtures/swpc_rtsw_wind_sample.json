@@ -1,0 +1,1 @@
+[{"time_tag": "2026-11-30T13:17:00", "active": true, "source": "SOLAR1", "proton_speed": 382.7, "proton_temperature": 91527, "proton_density": 1.13, "overall_quality": 0}, {"time_tag": "2026-11-30T13:17:00", "active": false, "source": "ACE", "proton_speed": 999.0, "proton_temperature": 91527, "proton_density": 1.13, "overall_quality": 0, "_SIMULATED": true}]

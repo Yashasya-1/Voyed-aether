@@ -1,5 +1,7 @@
 # Scientific validation strategy
 
+> **Phase 2 update:** see [phase2/PHASE_2_SCIENTIFIC_VALIDATION.md](phase2/PHASE_2_SCIENTIFIC_VALIDATION.md) — real-data demonstrations pending.
+
 Software that runs is not evidence that it is accurate. Each engine moves to `validated` only after
 the evaluation below is run, recorded in `model_evaluations`, and reviewed.
 

@@ -5,18 +5,21 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/shell/page-header";
 import { Panel } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
+import { SourceMonitor } from "@/components/admin/source-monitor";
 
 export const metadata: Metadata = { title: "Data Sources" };
 
 export default async function DataSources() {
   const item = findByHref("/administration/data-sources");
-  await requireModuleAccess(item);
+  const ctx = await requireModuleAccess(item);
   const supabase = (await createSupabaseServerClient())!;
   const { data, error } = await supabase.from("data_sources").select("*").order("integration_status").order("name");
   return (
     <div>
       <PageHeader item={item} />
-      <div className="p-4 lg:p-6">
+      <div className="space-y-3 p-4 lg:p-6">
+        <SourceMonitor canRefresh={ctx.isSuperAdmin} />
+        <h2 className="label-caps pt-2">Reference catalogue (database)</h2>
         <Panel>
           {error ? <p className="p-3 text-xs text-alert">{error.message}</p> : (
             <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-xs">

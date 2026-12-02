@@ -77,3 +77,24 @@ def test_ground_track_validates_inputs():
 def test_epoch_without_fraction_accepted():
     objs, errs = objects_from_omm([{**FIXTURE, "EPOCH": "2024-01-01T12:00:00"}])
     assert not errs and objs[0].epoch == EPOCH
+
+
+def test_vallado_reference_case_00005():
+    """Published SGP4 verification case (Vallado, Crawford, Hujsak & Kelso 2006, AIAA 2006-6753), satellite 00005 at
+    tsince = 0: r = (7022.46529266, -1400.08296755, 0.03995155) km, v = (1.893841015, 6.405893759, 4.534807250) km/s (TEME)."""
+    from sgp4.api import Satrec
+    l1 = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753"
+    l2 = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667"
+    s = Satrec.twoline2rv(l1, l2)
+    e, r, v = s.sgp4_tsince(0.0)
+    assert e == 0
+    assert np.allclose(r, (7022.46529266, -1400.08296755, 0.03995155), atol=1e-6)
+    assert np.allclose(v, (1.893841015, 6.405893759, 4.534807250), atol=1e-8)
+
+
+def test_orbital_parameters_plausible():
+    from aether_engines.orbital_mechanics.propagation import orbital_parameters
+    p = orbital_parameters(_obj())
+    assert p["period_min"] == pytest.approx(1440 / 15.5, rel=2e-3)
+    assert 380 < p["perigee_altitude_km"] < p["apogee_altitude_km"] < 450
+    assert p["regime"] == "LEO" and "TEME" in p["frame_note"]

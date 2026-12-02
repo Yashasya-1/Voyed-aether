@@ -1,0 +1,236 @@
+{
+  "checked_at": "2026-12-02T10:30:23.877456+00:00",
+  "results": [
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "Kp (estimated)",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 236,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "Kp forecast",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 28,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "Solar wind plasma (L1, 1-min)",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 31,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "IMF (L1, 1-min)",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "GOES X-ray flux",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 277,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "GOES protons",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "GOES flare list",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "Alerts",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 277,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NOAA SWPC",
+      "purpose": "NOAA scales",
+      "required": true,
+      "domain": "services.swpc.noaa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 277,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "GFZ Potsdam",
+      "purpose": "Definitive Kp (May 2024)",
+      "required": true,
+      "domain": "kp.gfz.de",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "WDC Kyoto",
+      "purpose": "Dst provisional (May 2024)",
+      "required": true,
+      "domain": "wdc.kugi.kyoto-u.ac.jp",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 277,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NASA SDO",
+      "purpose": "AIA 171 latest image",
+      "required": true,
+      "domain": "sdo.gsfc.nasa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 278,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "CelesTrak",
+      "purpose": "ISS elements (OMM)",
+      "required": true,
+      "domain": "celestrak.org",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "Open-Meteo",
+      "purpose": "Forecast (Jabalpur)",
+      "required": true,
+      "domain": "api.open-meteo.com",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 278,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "Open-Meteo",
+      "purpose": "GFS endpoint",
+      "required": true,
+      "domain": "api.open-meteo.com",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "Open-Meteo",
+      "purpose": "ERA5 archive",
+      "required": true,
+      "domain": "archive-api.open-meteo.com",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 276,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NASA POWER",
+      "purpose": "Daily point",
+      "required": true,
+      "domain": "power.larc.nasa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 283,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "Element 84",
+      "purpose": "Sentinel-2 STAC collection",
+      "required": true,
+      "domain": "earth-search.aws.element84.com",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 280,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "AWS Open Data",
+      "purpose": "Sentinel-2 COG bucket",
+      "required": true,
+      "domain": "sentinel-cogs.s3.us-west-2.amazonaws.com",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 279,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    },
+    {
+      "provider": "NASA FIRMS",
+      "purpose": "Active fire area API",
+      "required": false,
+      "domain": "firms.modaps.eosdis.nasa.gov",
+      "status": "SKIPPED",
+      "http_status": null,
+      "latency_ms": null,
+      "bytes": null,
+      "detail": "set FIRMS_MAP_KEY to test (free registration)"
+    },
+    {
+      "provider": "NASA Earthdata",
+      "purpose": "Login service (GPM/MODIS)",
+      "required": false,
+      "domain": "urs.earthdata.nasa.gov",
+      "status": "FAILED",
+      "http_status": null,
+      "latency_ms": 277,
+      "bytes": null,
+      "detail": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    }
+  ]
+}

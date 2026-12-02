@@ -1,5 +1,7 @@
 # Scientific data sources
 
+> **Phase 2 update:** the authoritative, code-generated source list is [phase2/PHASE_2_DATA_SOURCE_CATALOGUE.md](phase2/PHASE_2_DATA_SOURCE_CATALOGUE.md); licensing in [phase2/PHASE_2_DATA_LICENSING.md](phase2/PHASE_2_DATA_LICENSING.md). This page describes Phase 1.
+
 Status legend: **experimental** = integrated and unit-tested, not yet validated; **planned** = catalogued, not integrated.
 "Verified" means a person checked the endpoint/format on that date. The same catalogue is seeded into
 `public.data_sources` and shown under Administration → Data Sources.

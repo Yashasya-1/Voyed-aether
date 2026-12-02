@@ -92,21 +92,13 @@ export function EventsPanel({ rows }: { rows: EventRow[] }) {
               <span className="flex items-center gap-1"><span className="text-[10.5px] text-faint">{formatUtc(e.starts_at)}</span><DataClassBadge value={e.data_class} /></span></li>
           ))}</ul>
         ) : (
-          <NotImplemented phase={4}>Flood, wildfire and severe-weather event ingestion (FIRMS, GPM, Sentinel-1, GFS) is not yet connected, so no events are listed.</NotImplemented>
+          <NotImplemented phase={3}>Automatic event ingestion is not running. Detections from on-demand AETHER-ENV-001 / SW-001 analyses in the Scientific Workspace appear here; none exist yet for your organisation.</NotImplemented>
         )}
       </PanelBody>
     </Panel>
   );
 }
 
-export function SolarPanel() {
-  return (
-    <Panel>
-      <PanelHeader title="Solar activity" />
-      <PanelBody><NotImplemented phase={2}>GOES X-ray flare flux, SDO imagery and DSCOVR solar-wind plasma/IMF will appear here once integrated and verified.</NotImplemented></PanelBody>
-    </Panel>
-  );
-}
 
 export function SystemStatusPanel({ status, message }: { status: SystemStatus | null; message?: string }) {
   const items: [string, string, "ok" | "warn" | "alert"][] = [];

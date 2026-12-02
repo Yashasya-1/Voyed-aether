@@ -25,7 +25,11 @@ export async function signIn(_: LoginState, form: FormData): Promise<LoginState>
   if (!supabase) return { error: MISSING_SUPABASE_MESSAGE, email };
   try {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: authErrorMessage(error), email };
+    if (error) {
+      // Server-side only: never shown to the browser, never includes the password.
+      console.error("[auth] sign-in failed", { code: error.code, status: error.status, message: error.message });
+      return { error: authErrorMessage(error), email };
+    }
   } catch {
     return { error: "The authentication service could not be reached. Check your connection and try again.", email };
   }
