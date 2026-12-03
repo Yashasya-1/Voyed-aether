@@ -17,7 +17,10 @@ def pg_bin() -> Path | None:
     if not base.exists():
         return None
     vers = sorted((p for p in base.iterdir() if (p / "bin" / "initdb").exists()), key=lambda p: [int(x) for x in p.name.split(".") if x.isdigit()])
-    return vers[-1] / "bin" if vers else None
+    # Prefer the newest server version that actually has PostGIS installed (runners may carry several versions).
+    with_postgis = [v for v in vers if Path(f"/usr/share/postgresql/{v.name}/extension/postgis.control").exists()]
+    pick = (with_postgis or vers)
+    return pick[-1] / "bin" if pick else None
 
 
 class Cluster:

@@ -19,8 +19,9 @@ jobs:
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       # Offline tests only. Live-data demonstrations run in .github/workflows/demonstrations.yml.
       - run: ruff check .
-      - run: pytest -q engines/tests services/scientific-engine/tests
-      - run: cd services/api && pytest -q
+      - run: pytest -q -rfE --tb=short engines/tests services/scientific-engine/tests
+      - run: cd services/api && pytest -q -rfE --tb=short
+        env: { PGBIN: /usr/lib/postgresql/16/bin }
 
   database:
     name: Migrations & RLS (PostgreSQL 16 + PostGIS)
@@ -33,10 +34,13 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      # A fresh database: the postgis/postgis image pre-installs PostGIS into the `public` schema of `postgres`,
+      # whereas Supabase (and our migrations) install it into the `extensions` schema.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aether_ci
     steps:
       - uses: actions/checkout@v4
       - run: (sudo apt-get update -q || true) && sudo apt-get install -y -q postgresql-client
+      - run: psql postgresql://postgres:postgres@localhost:5432/postgres -c "create database aether_ci"
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/supabase_stub.sql
       - run: ./scripts/db-apply.sh
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests.sql
