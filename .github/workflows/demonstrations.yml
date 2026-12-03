@@ -22,7 +22,7 @@ jobs:
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       - name: Connectivity diagnostic
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
-        run: python scripts/check_connectivity.py --json > connectivity.json; python scripts/check_connectivity.py || true
+        run: (python scripts/check_connectivity.py --json > connectivity.json || true); (python scripts/check_connectivity.py || true)
       - name: Phase 2 demonstrations
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
         run: python scripts/run_demonstrations.py || echo "::warning::Phase 2 demonstrations did not all pass — see the report artifact"
