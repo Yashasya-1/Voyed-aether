@@ -1,0 +1,26 @@
+# Render Blueprint for the FastAPI backend (free web service).
+# Free instances spin down after 15 min idle and take ~1 min to wake; 750 instance-hours/month per workspace.
+# The copy at the repository root (render.yaml) is what Render's Blueprint uses; keep the two identical.
+# Secrets (sync: false) are asked for once in the Render dashboard; they are never stored in this file.
+services:
+  - type: web
+    name: voyed-aether-api
+    runtime: docker
+    plan: free
+    dockerfilePath: services/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - { key: AETHER_ENV, value: production }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_ANON_KEY, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: SUPABASE_JWT_SECRET, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: PUBLIC_SITE_URL, sync: false }
+      - { key: UPSTREAM_USER_AGENT, sync: false }                # e.g. "VoyedAether/0.4 (contact: you@example.com)" — upstream APIs ask for a real contact
+      - { key: JOB_TIMEOUT_SECONDS, value: "180"  }
+      - { key: FIRMS_MAP_KEY, sync: false }                 # optional: enables wildfire layers
+      - { key: MAX_CONCURRENT_JOBS, value: "1" }             # free instance has 512 MB RAM
+      - { key: RASTER_CACHE_MAX_MB, value: "300" }
