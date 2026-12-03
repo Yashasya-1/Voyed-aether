@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/api/requirements-dev.txt }
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
+      - run: ./scripts/ci-install-system-deps.sh
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       - name: Connectivity diagnostic
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }

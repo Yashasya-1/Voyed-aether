@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/api/requirements-dev.txt }
       # libeccodes: GRIB tests. PostGIS server: Phase 3 API tests run against the real migrations + RLS (tests/pgrest_shim).
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
+      - run: ./scripts/ci-install-system-deps.sh
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       # Offline tests only. Live-data demonstrations run in .github/workflows/demonstrations.yml.
       - run: ruff check .
@@ -36,7 +36,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -y -q postgresql-client
+      - run: (sudo apt-get update -q || true) && sudo apt-get install -y -q postgresql-client
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/supabase_stub.sql
       - run: ./scripts/db-apply.sh
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests.sql
@@ -76,7 +76,7 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes-dev postgresql-16 postgresql-16-postgis-3
+      - run: ./scripts/ci-install-system-deps.sh
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       - run: cd apps/web && npm ci
       - run: CHROME_PATH=$(which google-chrome) ./scripts/e2e-local.sh
