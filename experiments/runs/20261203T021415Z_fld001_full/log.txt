@@ -1,0 +1,4 @@
+2026-12-03T02:14:16.469647+00:00 experiment fld001_full started (seed 42)
+2026-12-03T02:14:16.469704+00:00 stage list start
+2026-12-03T02:14:16.717550+00:00 stage list done {'wall_s': 0.248, 'cpu_s': 0.028, 'peak_rss_mb_process': 205.3}
+2026-12-03T02:14:16.717898+00:00 experiment finished

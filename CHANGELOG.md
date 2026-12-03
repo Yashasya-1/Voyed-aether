@@ -2,6 +2,26 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.4.0] — 2026-12-03 — Phase 4: Earth AI and environmental hazard intelligence (real-data validation partial)
+
+### Added
+- `aether_engines.earth_ai`: metrics (categorical, continuous, probabilistic, block bootstrap), datasets (SHA-256 versions, cards, group/temporal/spatial-block splits with leakage checks), model registry (evidence-based statuses, JSON/skops artefacts, pickle refused), experiments (config, seed, hardware, timings, RSS).
+- Engines: FLD-001 flood detection, FLD-002 HAND/TWI screening + GloFAS context, ATM-001 indicators + post-processing, FUS-001 fusion, PRD-001 forecast records/abstention/calibration/GEV, HTW-001, FIR-001 (clustering, tracking, FWI), DRT-001 (SPI, SPEI), CYC-001 (IBTrACS), CHG-001, hazard exposure, deterministic explanations.
+- Adapters: Planetary Computer STAC (S1 RTC, JRC GSW, Cop-DEM, WorldCover), GloFAS (Open-Meteo Flood API), IBTrACS, Open-Meteo raw fields; research datasets (Sen1Floods11 sample/GCS, NOAA ISD-Lite, Open-Meteo Previous Runs).
+- Experiments: `fld001_sen1floods11.py` (real sample chip executed; event holdout ready), `atm001_postprocessing.py`; `run_phase4_demonstrations.py` (A–J).
+- Database: migration 0007, policies 0130, generated seed 0004 (21 models, datasets, real evaluations), 29 RLS tests, `hazards_for_asset()`, retention for Phase 4 tables; `supabase_upgrade_to_phase4.sql`; `scripts/verify-upgrade.sh`.
+- API 0.4.0: `/v1/earth-ai/*` (engines, models, evaluations, datasets, experiments, case studies, analyses, cancel, hazard events + export, asset hazards, configurations); 10 Earth AI job types.
+- Web: Earth AI overview, flood, extreme weather, heatwave, wildfire, cyclone, drought, change detection, forecast workspace, historical events, model registry, model performance.
+- Docs: 31 Phase 4 documents, model cards, dataset cards, figures, traceability.
+
+### Changed
+- Demonstrations workflow runs the Phase 4 demos and experiments (timeout 5 h); CI runs the Phase 4 RLS suite.
+- Migration 0006 retention constraint is `NOT VALID` so earlier migrations re-apply cleanly.
+
+### Fixed (found during Phase 4)
+- Bimodality test (threshold-split Ashman D is always > 2) replaced by a Gaussian-mixture fit.
+- FWI ISI double factor; forecast-exposure unit mismatch.
+
 ## [0.3.0] — 2026-12-02 — Phase 3: terrestrial and orbital infrastructure intelligence (real-data validation pending)
 
 ### Added

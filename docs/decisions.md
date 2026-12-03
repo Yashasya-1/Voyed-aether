@@ -87,3 +87,24 @@ DEM elevation (Copernicus GLO-90 via Open-Meteo) is integrated. Land cover, surf
 ### ADR-020 Compact stored exposure records
 Monitoring records drop hourly series and per-point data (≈ 14.5 KB) to fit Supabase Free. User-initiated records keep the worst-case series for charts. The default retention is 60 days.
 
+### ADR-021 No pickle: JSON and skops model artefacts
+Model artefacts are loaded only if registered with a SHA-256 and stored as JSON (linear models, own inference code) or skops with an allow-list of scikit-learn types. The database rejects other formats.
+
+### ADR-022 Group/temporal splits only
+Training, validation and test data are split by whole events, stations or time with an embargo; within-scene pixel splits are used only for demonstrations and labelled not independent. Model selection never touches the test split.
+
+### ADR-023 Evidence-based model statuses
+A model's status comes from evidence: one real chip leaves a model `software_tested`; only an independent evaluation with a stated scope can make it `scientifically_evaluated`, and `validated_within_scope` is enforced by a database constraint.
+
+### ADR-024 Consume NWP; do not train weather models
+GraphCast/Pangu/FourCastNet/Aurora were not run (GPU, data volume, licences). Phase 4 post-processes established NWP and claims skill only at lead times supported by a validation bootstrap against raw NWP and persistence.
+
+### ADR-025 No probabilities without calibration
+Probabilities require a calibration record (n ≥ 200, ECE ≤ 0.05) evaluated on a later period. Ensemble member fractions are labelled "not a probability".
+
+### ADR-026 Resolution-honest fusion
+Coarse layers are replicated (nearest) with their native resolution kept as effective resolution; smoothing interpolation is refused unless explicitly requested.
+
+### ADR-027 Earth AI jobs reuse the in-process executor
+Phase 4 jobs use the Phase 2 bounded executor (time limit, semaphore, per-user limit) plus cancellation; a separate worker is planned for Phase 5.
+

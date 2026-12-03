@@ -15,7 +15,7 @@ from ..security import CurrentUser, get_current_user, require_super_admin
 from ..upstream import upstream
 
 router = APIRouter(tags=["system"])
-API_VERSION = "0.3.0"
+API_VERSION = "0.4.0"
 
 
 @router.get("/health")

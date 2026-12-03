@@ -12,14 +12,15 @@ const labels = (role: Parameters<typeof navigationFor>[0]) => navigationFor(role
 describe("role-based navigation", () => {
   it("contains every section and item required by the specification", () => {
     expect(NAVIGATION.map((s) => s.label)).toEqual(["Overview", "Earth Intelligence", "Space Intelligence", "Infrastructure", "Research", "Administration"]);
-    expect(NAVIGATION.flatMap((s) => s.items).length).toBe(35);   // Phase 3: +overview, register, groups, monitoring, alerts, compare − asset-registry
+    expect(NAVIGATION.flatMap((s) => s.items).length).toBe(44);   // Phase 4: +9 Earth AI pages
   });
   it("viewer sees no administration except settings and no research tools", () => {
     const v = labels("viewer");
     expect(v).toContain("mission-control");
     expect(v).toContain("settings");
-    for (const hidden of ["user-management", "system-health", "data-sources", "organisation-management", "scientific-workspace", "dataset-explorer", "model-performance", "scenario-analysis"])
+    for (const hidden of ["user-management", "system-health", "data-sources", "organisation-management", "scientific-workspace", "dataset-explorer", "scenario-analysis"])
       expect(v).not.toContain(hidden);
+    expect(v).toContain("model-performance");   // Phase 4: evidence of model performance is visible to every role (read-only)
   });
   it("org admin can manage users but not platform health or organisations", () => {
     const a = labels("org_admin");
@@ -27,7 +28,7 @@ describe("role-based navigation", () => {
     expect(a).not.toContain("system-health");
     expect(a).not.toContain("organisation-management");
   });
-  it("super admin sees all 35 items", () => expect(labels("super_admin").length).toBe(35));
+  it("super admin sees all 44 items", () => expect(labels("super_admin").length).toBe(44));
   it("viewer cannot open the registration wizard", () => expect(canAccess("viewer", findByHref("/infrastructure/new"))).toBe(false));
   it("no role ⇒ no navigation", () => expect(navigationFor(null)).toEqual([]));
   it("canAccess enforces the same table server-side", () => {

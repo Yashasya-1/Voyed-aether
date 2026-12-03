@@ -1,0 +1,4 @@
+2026-12-03T02:14:18.364095+00:00 experiment atm001_postprocessing started (seed 42)
+2026-12-03T02:14:18.364167+00:00 stage download start
+2026-12-03T02:14:20.171764+00:00 stage download done {'wall_s': 1.807, 'cpu_s': 0.118, 'peak_rss_mb_process': 204.4}
+2026-12-03T02:14:20.173118+00:00 experiment finished

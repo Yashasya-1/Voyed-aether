@@ -1,0 +1,19 @@
+{
+ "name": "fld001_sample",
+ "seed": 42,
+ "started_at": "2026-12-03T02:14:09.544762+00:00",
+ "mode": "sample",
+ "val_events": [
+  "Paraguay",
+  "Sri-Lanka"
+ ],
+ "test_events": [
+  "Bolivia",
+  "India"
+ ],
+ "px_per_class": 1000,
+ "engine": {
+  "id": "AETHER-FLD-001",
+  "version": "0.1.0"
+ }
+}

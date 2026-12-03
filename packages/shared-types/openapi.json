@@ -3,7 +3,7 @@
   "info": {
     "title": "Voyed Aether API",
     "description": "Scientific intelligence API. Every scientific response carries data class, provenance, methodology and limitations.",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/health": {
@@ -1510,7 +1510,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Submission"
+                "$ref": "#/components/schemas/app__routers__analyses__Submission"
               }
             }
           }
@@ -3332,6 +3332,539 @@
           }
         }
       }
+    },
+    "/v1/earth-ai/engines": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Engines",
+        "operationId": "engines_v1_earth_ai_engines_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/models": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Models",
+        "operationId": "models_v1_earth_ai_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/models/{model_id}/evaluations": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Evaluations",
+        "operationId": "evaluations_v1_earth_ai_models__model_id__evaluations_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/datasets": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Datasets",
+        "operationId": "datasets_v1_earth_ai_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/experiments": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Experiments",
+        "operationId": "experiments_v1_earth_ai_experiments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/case-studies": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Case Studies",
+        "operationId": "case_studies_v1_earth_ai_case_studies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/analyses": {
+      "post": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Submit",
+        "operationId": "submit_v1_earth_ai_analyses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__earth_ai__Submission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/analyses/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_v1_earth_ai_analyses__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/hazard-events": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Hazard Events",
+        "operationId": "hazard_events_v1_earth_ai_hazard_events_get",
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F-]{36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "hazard_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z_]{2,40}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hazard Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/hazard-events/{event_id}": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Hazard Event",
+        "operationId": "hazard_event_v1_earth_ai_hazard_events__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/hazard-events/{event_id}/export": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Hazard Export",
+        "operationId": "hazard_export_v1_earth_ai_hazard_events__event_id__export_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "geojson",
+                "csv"
+              ],
+              "type": "string",
+              "default": "geojson",
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/assets/{asset_id}/hazards": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Asset Hazards",
+        "operationId": "asset_hazards_v1_earth_ai_assets__asset_id__hazards_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/configurations": {
+      "get": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Configurations",
+        "operationId": "configurations_v1_earth_ai_configurations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Save Configuration",
+        "operationId": "save_configuration_v1_earth_ai_configurations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Configuration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earth-ai/configurations/{config_id}": {
+      "delete": {
+        "tags": [
+          "earth-ai"
+        ],
+        "summary": "Delete Configuration",
+        "operationId": "delete_configuration_v1_earth_ai_configurations__config_id__delete",
+        "parameters": [
+          {
+            "name": "config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Config Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3669,6 +4202,75 @@
         "type": "object",
         "title": "AssetPatch"
       },
+      "AtmosphericForecast": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "atmospheric_forecast",
+            "title": "Type"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{36}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "forecast_days": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Forecast Days",
+            "default": 3
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "gfs",
+              "ecmwf",
+              "best_match"
+            ],
+            "title": "Model",
+            "default": "gfs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AtmosphericForecast"
+      },
       "AtmosphericPoint": {
         "properties": {
           "type": {
@@ -3780,6 +4382,68 @@
         ],
         "title": "Body_import_assets_v1_infrastructure_import_post"
       },
+      "ChangeDetection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "change_detection",
+            "title": "Type"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "before_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Before Start"
+          },
+          "before_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Before End"
+          },
+          "after_start": {
+            "type": "string",
+            "format": "date",
+            "title": "After Start"
+          },
+          "after_end": {
+            "type": "string",
+            "format": "date",
+            "title": "After End"
+          },
+          "max_cloud": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Max Cloud",
+            "default": 20
+          },
+          "k_sigma": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "K Sigma",
+            "default": 2.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "bbox",
+          "before_start",
+          "before_end",
+          "after_start",
+          "after_end"
+        ],
+        "title": "ChangeDetection"
+      },
       "CompareIn": {
         "properties": {
           "asset_ids": {
@@ -3797,6 +4461,183 @@
           "asset_ids"
         ],
         "title": "CompareIn"
+      },
+      "Configuration": {
+        "properties": {
+          "organisation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$",
+            "title": "Organisation Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "engine": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z_]+$",
+            "title": "Engine"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organisation_id",
+          "name",
+          "engine",
+          "config"
+        ],
+        "title": "Configuration"
+      },
+      "Cyclone": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "cyclone",
+            "title": "Type"
+          },
+          "subset": {
+            "type": "string",
+            "enum": [
+              "NI",
+              "ACTIVE",
+              "last3years"
+            ],
+            "title": "Subset",
+            "default": "NI"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1850.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[A-Za-z' -]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "radius_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Radius Km",
+            "default": 300
+          },
+          "max_storms": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Max Storms",
+            "default": 20
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Cyclone"
+      },
+      "DataFusion": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "data_fusion",
+            "title": "Type"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "target_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Target Time"
+          },
+          "resolution_deg": {
+            "type": "number",
+            "maximum": 0.05,
+            "minimum": 0.0002,
+            "title": "Resolution Deg",
+            "default": 0.001
+          },
+          "tolerance_h": {
+            "type": "number",
+            "maximum": 480.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Tolerance H",
+            "default": 144
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "bbox",
+          "target_time"
+        ],
+        "title": "DataFusion"
+      },
+      "Drought": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "type": {
+            "type": "string",
+            "const": "drought",
+            "title": "Type"
+          },
+          "scale": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Scale",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "type"
+        ],
+        "title": "Drought"
       },
       "Envelope_dict_": {
         "properties": {
@@ -4027,6 +4868,106 @@
         "type": "object",
         "title": "ExposureIn"
       },
+      "FloodDetection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "flood_detection",
+            "title": "Type"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "event_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Event Date"
+          },
+          "post_days": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Post Days",
+            "default": 6
+          },
+          "pre_days": {
+            "type": "integer",
+            "maximum": 48.0,
+            "minimum": 6.0,
+            "title": "Pre Days",
+            "default": 24
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "VH",
+              "VV"
+            ],
+            "title": "Band",
+            "default": "VH"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "otsu",
+              "ki"
+            ],
+            "title": "Method",
+            "default": "otsu"
+          },
+          "permanent_occurrence_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 10.0,
+            "title": "Permanent Occurrence Pct",
+            "default": 75
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "bbox",
+          "event_date"
+        ],
+        "title": "FloodDetection"
+      },
+      "FloodSusceptibility": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "flood_susceptibility",
+            "title": "Type"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "stream_threshold_km2": {
+            "type": "number",
+            "maximum": 50.0,
+            "minimum": 0.1,
+            "title": "Stream Threshold Km2",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "bbox"
+        ],
+        "title": "FloodSusceptibility"
+      },
       "GroupIn": {
         "properties": {
           "organisation_id": {
@@ -4072,6 +5013,51 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Heatwave": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "type": {
+            "type": "string",
+            "const": "heatwave",
+            "title": "Type"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "plains",
+              "coastal",
+              "hills"
+            ],
+            "title": "Region",
+            "default": "plains"
+          },
+          "forecast_days": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Forecast Days",
+            "default": 7
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "type"
+        ],
+        "title": "Heatwave"
       },
       "InvitationIn": {
         "properties": {
@@ -4288,6 +5274,41 @@
         ],
         "title": "Provenance"
       },
+      "RiverDischarge": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "type": {
+            "type": "string",
+            "const": "river_discharge",
+            "title": "Type"
+          },
+          "forecast_days": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Forecast Days",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "type"
+        ],
+        "title": "RiverDischarge"
+      },
       "Sentinel2Indices": {
         "properties": {
           "type": {
@@ -4452,55 +5473,6 @@
         },
         "type": "object",
         "title": "SpacecraftIn"
-      },
-      "Submission": {
-        "properties": {
-          "organisation_id": {
-            "type": "string",
-            "pattern": "^[0-9a-fA-F-]{36}$",
-            "title": "Organisation Id"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          },
-          "request": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AtmosphericPoint"
-              },
-              {
-                "$ref": "#/components/schemas/SpaceWeatherHistory"
-              },
-              {
-                "$ref": "#/components/schemas/Sentinel2Indices"
-              }
-            ],
-            "title": "Request",
-            "discriminator": {
-              "propertyName": "type",
-              "mapping": {
-                "atmospheric_point": "#/components/schemas/AtmosphericPoint",
-                "sentinel2_indices": "#/components/schemas/Sentinel2Indices",
-                "space_weather_history": "#/components/schemas/SpaceWeatherHistory"
-              }
-            }
-          }
-        },
-        "type": "object",
-        "required": [
-          "organisation_id",
-          "request"
-        ],
-        "title": "Submission"
       },
       "ThresholdIn": {
         "properties": {
@@ -4673,6 +5645,181 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Wildfire": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "wildfire",
+            "title": "Type"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "default": 3
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "VIIRS_SNPP_NRT",
+              "VIIRS_NOAA20_NRT",
+              "VIIRS_NOAA21_NRT",
+              "MODIS_NRT"
+            ],
+            "title": "Source",
+            "default": "VIIRS_SNPP_NRT"
+          },
+          "radius_m": {
+            "type": "number",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Radius M",
+            "default": 10000
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "bbox"
+        ],
+        "title": "Wildfire"
+      },
+      "app__routers__analyses__Submission": {
+        "properties": {
+          "organisation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$",
+            "title": "Organisation Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "request": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AtmosphericPoint"
+              },
+              {
+                "$ref": "#/components/schemas/SpaceWeatherHistory"
+              },
+              {
+                "$ref": "#/components/schemas/Sentinel2Indices"
+              }
+            ],
+            "title": "Request",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "atmospheric_point": "#/components/schemas/AtmosphericPoint",
+                "sentinel2_indices": "#/components/schemas/Sentinel2Indices",
+                "space_weather_history": "#/components/schemas/SpaceWeatherHistory"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "organisation_id",
+          "request"
+        ],
+        "title": "Submission"
+      },
+      "app__routers__earth_ai__Submission": {
+        "properties": {
+          "organisation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F-]{36}$",
+            "title": "Organisation Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "request": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FloodDetection"
+              },
+              {
+                "$ref": "#/components/schemas/FloodSusceptibility"
+              },
+              {
+                "$ref": "#/components/schemas/RiverDischarge"
+              },
+              {
+                "$ref": "#/components/schemas/AtmosphericForecast"
+              },
+              {
+                "$ref": "#/components/schemas/Heatwave"
+              },
+              {
+                "$ref": "#/components/schemas/Wildfire"
+              },
+              {
+                "$ref": "#/components/schemas/Drought"
+              },
+              {
+                "$ref": "#/components/schemas/Cyclone"
+              },
+              {
+                "$ref": "#/components/schemas/ChangeDetection"
+              },
+              {
+                "$ref": "#/components/schemas/DataFusion"
+              }
+            ],
+            "title": "Request",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "atmospheric_forecast": "#/components/schemas/AtmosphericForecast",
+                "change_detection": "#/components/schemas/ChangeDetection",
+                "cyclone": "#/components/schemas/Cyclone",
+                "data_fusion": "#/components/schemas/DataFusion",
+                "drought": "#/components/schemas/Drought",
+                "flood_detection": "#/components/schemas/FloodDetection",
+                "flood_susceptibility": "#/components/schemas/FloodSusceptibility",
+                "heatwave": "#/components/schemas/Heatwave",
+                "river_discharge": "#/components/schemas/RiverDischarge",
+                "wildfire": "#/components/schemas/Wildfire"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "organisation_id",
+          "request"
+        ],
+        "title": "Submission"
       }
     }
   }

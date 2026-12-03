@@ -1,0 +1,161 @@
+#!/usr/bin/env python
+"""Generate the Phase 4 model registry (JSON) and database seed from aether_engines.earth_ai.catalogue plus
+committed experiment runs (experiments/runs/*). Real-data evaluation numbers are copied from the run's
+metrics.json — never typed by hand.
+
+Writes:
+  engines/aether_engines/earth_ai/models/registry.json
+  database/seeds/0004_phase4_model_catalogue.sql
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engines"))
+
+from aether_engines.earth_ai import catalogue  # noqa: E402
+from aether_engines.earth_ai.model_registry import Registry  # noqa: E402
+
+RUNS = ROOT / "experiments" / "runs"
+
+
+def q(s) -> str:
+    return "null" if s is None else "'" + str(s).replace("'", "''") + "'"
+
+
+def arr(xs) -> str:
+    return "array[" + ",".join(q(x) for x in xs) + "]::text[]" if xs else "'{}'::text[]"
+
+
+def j(o) -> str:
+    return q(json.dumps(o, default=str, sort_keys=True)) + "::jsonb"
+
+
+def latest(pattern: str) -> Path | None:
+    c = sorted(RUNS.glob(pattern))
+    return c[-1] if c else None
+
+
+def sample_evaluations() -> tuple[dict | None, list[tuple]]:
+    run = latest("*_fld001_sample")
+    if not run:
+        return None, []
+    m = json.loads((run / "metrics.json").read_text())
+    cfg = json.loads((run / "config.json").read_text())
+    hw = json.loads((run / "hardware.json").read_text())
+    res = json.loads((run / "resources.json").read_text()) if (run / "resources.json").exists() else {}
+    exp = {"name": run.name, "engine": "AETHER-FLD-001", "status": "completed", "real_data": True, "seed": cfg.get("seed"), "config": cfg,
+           "hardware": hw, "resources": res, "run_path": f"experiments/runs/{run.name}", "started_at": cfg.get("started_at"),
+           "summary": {k: (v.get("scores") or {}).get("iou") for k, v in m["results"].items() if not k.startswith("_")}}
+    mapping = {"sar_splitbased_otsu_vh_lee": "fld001-sar-splitbased-otsu-vh", "sar_otsu_vh_lee": "fld001-sar-otsu-vh-lee",
+               "sar_ki_vh_lee": "fld001-sar-ki-vh-lee", "optical_awei_nsh_toa": "fld001-optical-awei-nsh", "optical_mndwi_toa": "fld001-optical-mndwi"}
+    rows = []
+    for key, mid in mapping.items():
+        s = m["results"].get(key, {}).get("scores")
+        if not s:
+            continue
+        for metric in ("iou", "f1", "precision", "recall", "far"):
+            if s.get(metric) is not None:
+                rows.append((mid, metric, s[metric], s["n"], "all", "Sen1Floods11 Spain_7370579 (1 chip, 1 event)"))
+    return exp, rows
+
+
+def full_run_cards() -> dict[str, dict]:
+    """Model cards from successful real-data experiment runs (failed/blocked runs carry an 'error' key and are ignored)."""
+    out: dict[str, dict] = {}
+    run = latest("*_fld001_full")
+    if run:
+        m = json.loads((run / "metrics.json").read_text())
+        if "error" not in m and m.get("model_card"):
+            card = m["model_card"]
+            art = card.get("artefact")
+            if art:
+                src = Path(art["path"])
+                dst = ROOT / "engines" / "aether_engines" / "earth_ai" / "models" / "artefacts" / src.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if src.exists():
+                    dst.write_bytes(src.read_bytes())
+                card["artefact"] = {**art, "path": str(dst.relative_to(ROOT))}
+            card["evidence"] = [f"experiments/runs/{run.name}"]
+            out[card["model_id"]] = card
+    run = latest("*_atm001_postprocessing")
+    if run:
+        m = json.loads((run / "metrics.json").read_text())
+        if "error" not in m and m.get("results"):
+            sup = m["results"]["supported_leads"]
+            out["atm001-mos-t2m"] = {"status": "scientifically_evaluated",
+                                     "validation_metrics": {"supported_leads": {k: v["supported"] for k, v in sup.items()}},
+                                     "geographic_validation_scope": "Indian ISD stations in the run config (unseen-station test included)",
+                                     "temporal_validation_scope": "test period after the validation period (time-ordered, 3-day embargo)",
+                                     "evidence": [f"experiments/runs/{run.name}"]}
+    return out
+
+
+def main():
+    reg = Registry(ROOT / "engines" / "aether_engines" / "earth_ai" / "models" / "registry.json")
+    reg.cards.clear()
+    exp, evals = sample_evaluations()
+    for c in catalogue.MODELS:
+        c = type(c)(**c.to_dict())
+        ev = [e for e in evals if e[0] == c.model_id]
+        if ev and exp:
+            c.validation_metrics = {"sen1floods11_sample_chip": {e[1]: e[2] for e in ev}, "note": "n = 1 real chip; not a generalisation estimate"}
+            c.evidence.append(exp["run_path"])
+        upd = full_run_cards().get(c.model_id)
+        if upd:
+            for k in ("status", "validation_metrics", "geographic_validation_scope", "temporal_validation_scope", "artefact", "training_dataset",
+                      "training_date", "hyperparameters"):
+                if upd.get(k) is not None:
+                    setattr(c, k, upd[k] if k != "hyperparameters" else {kk: v for kk, v in upd[k].items() if isinstance(v, (int, float, str, bool, type(None)))})
+            c.evidence = list(dict.fromkeys(c.evidence + upd.get("evidence", [])))
+        reg.register(c)
+    reg.save()
+    out = ["-- GENERATED by scripts/build_phase4_catalogue.py — do not edit by hand.", "-- Phase 4 model and dataset catalogue (idempotent).", ""]
+    for c in catalogue.MODELS:
+        out.append(f"insert into public.scientific_models (id, name, engine, description, methodology, status, references_, objective, algorithm, phase) values "
+                   f"({q(c.model_id)}, {q(c.name)}, {q(c.engine)}, {q(c.objective)}, {q(c.algorithm)}, 'experimental', {arr(c.references)}, {q(c.objective)}, {q(c.algorithm)}, 4) "
+                   "on conflict (id) do update set name = excluded.name, description = excluded.description, methodology = excluded.methodology, "
+                   "references_ = excluded.references_, objective = excluded.objective, algorithm = excluded.algorithm, phase = 4;")
+        card = reg.cards[c.key]
+        out.append(f"insert into public.model_versions (model_id, version, configuration, status, hyperparameters, validation_metrics, "
+                   f"geographic_validation_scope, temporal_validation_scope, computational_requirements, known_limitations, evidence) values "
+                   f"({q(c.model_id)}, {q(c.version)}, '{{}}'::jsonb, {q(card.status)}, {j(card.hyperparameters)}, {j(card.validation_metrics)}, "
+                   f"{q(card.geographic_validation_scope)}, {q(card.temporal_validation_scope)}, {q(c.computational_requirements)}, {arr(c.known_limitations)}, {arr(card.evidence)}) "
+                   "on conflict (model_id, version) do update set status = excluded.status, hyperparameters = excluded.hyperparameters, "
+                   "validation_metrics = excluded.validation_metrics, known_limitations = excluded.known_limitations, evidence = excluded.evidence, "
+                   "computational_requirements = excluded.computational_requirements, updated_at = now();")
+    out.append("")
+    for d in catalogue.DATASETS:
+        out.append(f"insert into public.training_datasets (id, name, source, licence, citation, commercial_use, real_data) values "
+                   f"({q(d['id'])}, {q(d['name'])}, {q(d['source'])}, {q(d['licence'])}, {q(d['citation'])}, {q(d['commercial_use'])}, {str(d['real_data']).lower()}) "
+                   "on conflict (id) do update set name = excluded.name, source = excluded.source, licence = excluded.licence, citation = excluded.citation, "
+                   "commercial_use = excluded.commercial_use, real_data = excluded.real_data;")
+    if exp:
+        ds = json.loads((RUNS / exp["name"] / "metrics.json").read_text())["dataset"]
+        out.append("")
+        out.append(f"insert into public.dataset_versions (dataset_id, version, manifest, n_files, total_bytes, spatial_extent, temporal_start, temporal_end, "
+                   f"label_definition, quality_notes, card) values ('sen1floods11-sample', {q(ds['version'])}, {j(ds['files'])}, {ds['n_files']}, {ds['total_bytes']}, "
+                   f"extensions.st_geogfromtext('SRID=4326;POLYGON((-0.7819 38.0828,-0.7359 38.0828,-0.7359 38.1288,-0.7819 38.1288,-0.7819 38.0828))'), "
+                   f"'2019-09-17', '2019-09-17', {q(ds['label_definition'])}, {arr(ds['quality_notes'])}, "
+                   f"{q((RUNS / exp['name'] / 'dataset_card.md').read_text())}) on conflict (dataset_id, version) do nothing;")
+        out.append(f"insert into public.scientific_experiments (id, name, engine, status, real_data, seed, config, hardware, resources, summary, run_path, started_at, finished_at) "
+                   f"select extensions.gen_random_uuid(), {q(exp['name'])}, {q(exp['engine'])}, 'completed', true, {exp['seed']}, {j(exp['config'])}, {j(exp['hardware'])}, "
+                   f"{j(exp['resources'])}, {j(exp['summary'])}, {q(exp['run_path'])}, {q(exp['started_at'])}, {q(exp['started_at'])} "
+                   f"where not exists (select 1 from public.scientific_experiments where name = {q(exp['name'])});")
+        for mid, metric, value, n, split, scope in evals:
+            out.append(f"insert into public.model_evaluations (model_version_id, experiment_id, dataset_version_id, metric, value, split, geographic_scope, "
+                       f"temporal_scope, real_data, n_samples, notes) select v.id, e.id, d.id, {q(metric)}, {value}, {q(split)}, {q(scope)}, '2019-09', true, {n}, "
+                       f"'Whole-chip evaluation against independent hand labels; single chip — no generalisation claim' "
+                       f"from public.model_versions v, public.scientific_experiments e, public.dataset_versions d "
+                       f"where v.model_id = {q(mid)} and v.version = '0.1.0' and e.name = {q(exp['name'])} and d.dataset_id = 'sen1floods11-sample' "
+                       f"and not exists (select 1 from public.model_evaluations x where x.model_version_id = v.id and x.experiment_id = e.id and x.metric = {q(metric)});")
+    (ROOT / "database" / "seeds" / "0004_phase4_model_catalogue.sql").write_text("\n".join(out) + "\n")
+    print(f"registry: {len(reg.cards)} models; seed: {len(out)} lines; evaluations: {len(evals)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,17 +1,19 @@
 # Voyed Aether
 
-**Earth and space infrastructure intelligence platform by Voyed.** Version 0.3.0 (Phase 3): secure
-multi-tenant web application, scientific API, PostGIS database with row-level security, a live-data
-ingestion framework over public scientific sources, detection engines, and **terrestrial and orbital
-infrastructure intelligence** — an asset registry with geometry and provenance-tracked engineering
-parameters, environmental exposure (AETHER-EXP-E01/S01), geodesy (AETHER-GEO-001), preliminary drag,
-operational thresholds (THR-001), monitoring and deduplicated alerts.
+**Earth and space infrastructure intelligence platform by Voyed.** Version 0.4.0 (Phase 4): secure
+multi-tenant web application, scientific API, PostGIS database with row-level security, live-data ingestion,
+terrestrial and orbital infrastructure intelligence (Phase 3), and **Earth AI** — satellite flood detection
+(AETHER-FLD-001), flood susceptibility screening, extreme-weather indicators and forecast post-processing,
+heatwave, wildfire, drought, cyclone and change-detection engines, resolution-honest data fusion, a
+probabilistic forecasting framework with abstention, a scientific model registry with safe artefacts, and a
+reproducible, leakage-safe experiment framework.
 
-> **Validation status:** Phases 2 and 3 are implemented and tested (offline and against real PostgreSQL + RLS),
-> but the real-data demonstrations could not run in the build environment (no network access). Environmental
-> exposure is **not yet scientifically validated**. Run **GitHub Actions → "Scientific demonstrations (live data)"**,
-> or `scripts/run_demonstrations.py` / `scripts/run_phase3_demonstrations.py` on a networked machine
-> ([Phase 3 validation](docs/phase3/PHASE_3_SCIENTIFIC_VALIDATION.md), [verdict](docs/phase3/PHASE_3_FINAL_VERDICT.md)).
+> **Validation status:** Phases 2–4 are implemented and tested (offline and against real PostgreSQL + RLS). Phase 4's
+> flood detection was evaluated on real Sentinel-1 data against an independent label — **one chip only** (IoU 0.58).
+> All other real-data evaluations (Sen1Floods11 event holdout, forecast post-processing, live exposure) were blocked
+> by the build environment's network. Run **GitHub Actions → "Scientific demonstrations (live data)"**
+> ([Phase 4 validation](docs/phase4/PHASE_4_SCIENTIFIC_VALIDATION.md), [verdict](docs/phase4/PHASE_4_FINAL_VERDICT.md)).
+> The platform issues **no probabilities** and claims **no forecast skill** until validated.
 >
 > Voyed Aether does **not** certify structural safety, grant aircraft or spacecraft operational clearance, or
 > produce failure probabilities. Its "digital representations" are not validated digital twins.
@@ -24,7 +26,7 @@ never substitutes invented values. Modules that are not built yet show their rea
 
 ![Space weather dashboard](docs/phase2/screenshots/p2-01-space-weather.png)
 
-## What works today (v0.3.0)
+## What works today (v0.4.0)
 
 | Area | Status |
 |---|---|
@@ -47,7 +49,13 @@ never substitutes invented values. Modules that are not built yet show their rea
 | AETHER-EXP-S01 orbital exposure (SGP4 timeline, NRLMSIS 2.0 density, space-weather context) + preliminary drag | ✅ · drag ✅ validated offline |
 | THR-001 operational thresholds, monitoring executions, deduplicated alerts with acknowledgement/cooldown | ✅ (on demand; scheduler optional) |
 | Organisation & user management, system health | ✅ basic |
-| Land cover / surface water, Sentinel-1 floods, hazard footprints, risk engine, AI assistant, PDF reports | ⏳ Phases 4–7 ([roadmap](docs/roadmap.md)) |
+| **AETHER-FLD-001** Sentinel-1 flood / surface-water detection (Lee, GMM bimodality, split-based Otsu/KI, change detection, JRC permanent water), polygons, areas, asset exposure | ✅ · real evaluation on 1 Sen1Floods11 chip |
+| AETHER-FLD-002 static HAND/TWI susceptibility screening; GloFAS discharge context | ✅ screening (not a forecast) |
+| AETHER-ATM-001 convective/rain/pressure indicators, forecast threshold exposure for assets; MOS post-processing | ✅ indicators · ⏳ MOS blocked pending real data |
+| HTW-001 heatwaves (IMD + percentile), FIR-001 clustering + FWI, DRT-001 SPI/SPEI, CYC-001 IBTrACS tracks, CHG-001 change | ✅ software-tested |
+| FUS-001 data fusion; PRD-001 forecast records, abstention, calibration gate, GEV | ✅ |
+| Model registry (21 models, evidence-based statuses, no pickle), model performance, historical event explorer, forecast workspace | ✅ |
+| Hydrological simulation, deep-learning segmentation, risk engine, AI assistant, PDF reports | ⏳ Phases 5–7 ([roadmap](docs/roadmap.md)) |
 
 ## Repository layout
 
@@ -85,12 +93,13 @@ cp apps/web/.env.example apps/web/.env.local     # fill NEXT_PUBLIC_SUPABASE_URL
 # 3. Database (once per Supabase project)
 DATABASE_URL='postgresql://postgres:…@db.<ref>.supabase.co:5432/postgres' ./scripts/db-apply.sh
 #    then create your user in Supabase and run scripts/bootstrap-super-admin.sql
-#    Existing Phase 1 or 2 project? Paste database/supabase_upgrade_to_phase3.sql into the Supabase SQL editor instead.
+#    Existing Phase 1, 2 or 3 project? Paste database/supabase_upgrade_to_phase4.sql into the Supabase SQL editor instead.
 
 # 3b. Check scientific endpoints and run the real-data demonstrations (needs network access)
 python scripts/check_connectivity.py
 python scripts/run_demonstrations.py
 python scripts/run_phase3_demonstrations.py   # needs local PostgreSQL + PostGIS
+python scripts/run_phase4_demonstrations.py   # Earth AI demos A–J (real Sen1Floods11 chip works offline)
 
 # 4. Run
 make dev-api      # http://localhost:8000/docs
@@ -117,12 +126,12 @@ make dev-web      # http://localhost:3000
 ## Tests
 
 ```bash
-make test-python   # ruff + engines + worker (159) + API (93, Phase 3 against real PostgreSQL)
-make test-db       # migrations + 28 Phase 1, 15 Phase 2 and 29 Phase 3 RLS assertions on a throwaway PostGIS cluster
-make test-web      # eslint + tsc + vitest (40) + production build
-make e2e           # full stack with Supabase test double (92 checks); CHROME_PATH=… adds browser checks
+make test-python   # ruff + engines + worker (209) + API (108, Phases 3–4 against real PostgreSQL)
+make test-db       # migrations + 28 / 15 / 29 / 29 RLS assertions (Phases 1–4) on a throwaway PostGIS cluster
+make test-web      # eslint + tsc + vitest (46) + production build
+make e2e           # full stack with Supabase test double (118 checks); CHROME_PATH=… adds browser checks
 ```
-Latest results and what could not be executed: [Phase 3 test results](docs/phase3/PHASE_3_TEST_RESULTS.md)
+Latest results and what could not be executed: [Phase 4 test results](docs/phase4/PHASE_4_TEST_RESULTS.md)
 (Phase 1: [docs/test-report.md](docs/test-report.md)).
 
 ## Documentation
@@ -156,11 +165,14 @@ Latest results and what could not be executed: [Phase 3 test results](docs/phase
 [Final verdict](docs/phase3/PHASE_3_FINAL_VERDICT.md) · [Traceability](docs/phase3/REQUIREMENTS_TRACEABILITY.md) ·
 [Phase 4 plan](docs/phase3/PHASE_4_EXECUTION_PLAN.md)
 
+**Phase 4:** [Audit](docs/phase4/PHASE_4_INITIAL_AUDIT.md) · [Literature](docs/phase4/PHASE_4_SCIENTIFIC_LITERATURE_REVIEW.md) · [Datasets](docs/phase4/PHASE_4_DATASET_CATALOGUE.md) · [Licensing](docs/phase4/PHASE_4_DATASET_LICENSING.md) · [Training data](docs/phase4/PHASE_4_TRAINING_DATA_ARCHITECTURE.md) · [Flood detection](docs/phase4/PHASE_4_FLOOD_DETECTION_ENGINE.md) · [Flood forecasting](docs/phase4/PHASE_4_FLOOD_FORECASTING_ENGINE.md) · [Atmospheric](docs/phase4/PHASE_4_ATMOSPHERIC_INTELLIGENCE.md) · [Wildfire](docs/phase4/PHASE_4_WILDFIRE_INTELLIGENCE.md) · [Heatwave](docs/phase4/PHASE_4_HEATWAVE_INTELLIGENCE.md) · [Cyclone](docs/phase4/PHASE_4_CYCLONE_INTELLIGENCE.md) · [Drought](docs/phase4/PHASE_4_DROUGHT_INTELLIGENCE.md) · [Change](docs/phase4/PHASE_4_CHANGE_DETECTION.md) · [Fusion](docs/phase4/PHASE_4_MULTIMODAL_DATA_FUSION.md) · [Probabilistic](docs/phase4/PHASE_4_PROBABILISTIC_FORECASTING.md) · [Model registry](docs/phase4/PHASE_4_MODEL_REGISTRY.md) · [Exposure](docs/phase4/PHASE_4_INFRASTRUCTURE_EXPOSURE.md) · [Methodology](docs/phase4/PHASE_4_EXPERIMENTAL_METHODOLOGY.md) · [Model comparison](docs/phase4/PHASE_4_MODEL_COMPARISON_RESULTS.md) · [Case studies](docs/phase4/PHASE_4_HISTORICAL_CASE_STUDIES.md) · [Validation](docs/phase4/PHASE_4_SCIENTIFIC_VALIDATION.md) · [Database](docs/phase4/PHASE_4_DATABASE_MIGRATIONS.md) · [API](docs/phase4/PHASE_4_API_DOCUMENTATION.md) · [Security](docs/phase4/PHASE_4_SECURITY_VALIDATION.md) · [Demonstrations](docs/phase4/PHASE_4_DEMONSTRATION_RESULTS.md) · [Tests](docs/phase4/PHASE_4_TEST_RESULTS.md) · [Resources](docs/phase4/PHASE_4_RESOURCE_CONSUMPTION.md) · [Deployment](docs/phase4/PHASE_4_DEPLOYMENT_GUIDE.md) · [Limitations](docs/phase4/PHASE_4_KNOWN_LIMITATIONS.md) · [Final verdict](docs/phase4/PHASE_4_FINAL_VERDICT.md) · [Traceability](docs/phase4/REQUIREMENTS_TRACEABILITY.md) · [Model cards](docs/phase4/model_cards/README.md) · [Phase 5 plan](docs/phase4/PHASE_5_EXECUTION_PLAN.md)
+
 ## Known limitations
 - Not yet run against a real Supabase project or deployed; see the test report.
 - No scientific provider was reachable from the build environment; live behaviour must be confirmed with the diagnostic and demonstration scripts.
 - Analysis jobs run in the API process (no always-on worker on free hosting). Infrastructure monitoring runs on demand or from an external scheduler you configure; continuous 24/7 monitoring is not claimed.
 - Land cover, surface water and coastline sources are not integrated yet ([all Phase 3 limitations](docs/phase3/PHASE_3_KNOWN_LIMITATIONS.md)).
+- Phase 4 real-data evaluation covers one flood chip; IMERG/SMAP/MODIS/Landsat are not integrated; Open-Meteo free APIs are non-commercial ([all Phase 4 limitations](docs/phase4/PHASE_4_KNOWN_LIMITATIONS.md)).
 - Open-Meteo's free API is non-commercial; see [licensing](docs/phase2/PHASE_2_DATA_LICENSING.md).
 - Free tiers: Supabase pauses idle projects; Render free API cold-starts (~1 min); Vercel Hobby is non-commercial only.
 - No CSP or MFA UI yet (Phase 8).

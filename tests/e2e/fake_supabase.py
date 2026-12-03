@@ -27,7 +27,11 @@ USERS = {
 }
 PHASE3 = {"infrastructure_assets", "infrastructure_assets_v3", "infrastructure_assets_geo", "asset_parameters", "asset_groups", "asset_group_members",
           "satellite_profiles", "orbital_element_sets", "exposure_records", "operational_thresholds", "vulnerability_parameters",
-          "monitoring_configurations", "monitoring_executions", "threshold_exceedance_events", "alerts", "asset_audit_log", "asset_categories"}
+          "monitoring_configurations", "monitoring_executions", "threshold_exceedance_events", "alerts", "asset_audit_log", "asset_categories",
+          # Phase 4 (Earth AI) tables also run against the real database
+          "scientific_models", "model_versions", "model_evaluations", "model_artefacts", "training_datasets", "dataset_versions", "scientific_experiments",
+          "validation_reports", "hazard_events", "hazard_geometries", "forecast_records", "forecast_uncertainty", "environmental_predictions",
+          "infrastructure_exposure_predictions", "analysis_configurations"}
 SHIM = None
 if os.environ.get("E2E_DATABASE_URL"):
     import sys

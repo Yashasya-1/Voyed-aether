@@ -3,3 +3,5 @@ pytest>=8
 respx>=0.21
 ruff>=0.5
 psycopg[binary]>=3.2   # test harness only: PostgREST shim over a throwaway PostgreSQL (tests/pgrest_shim)
+# Phase 4 experiment figures
+matplotlib>=3.8

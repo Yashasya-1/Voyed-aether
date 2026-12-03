@@ -1,0 +1,27 @@
+{
+ "download": {
+  "wall_s": 0.473,
+  "cpu_s": 0.035,
+  "peak_rss_mb_process": 205.8
+ },
+ "threshold_methods": {
+  "wall_s": 0.789,
+  "cpu_s": 1.078,
+  "peak_rss_mb_process": 272.4
+ },
+ "optical_indices": {
+  "wall_s": 0.023,
+  "cpu_s": 0.023,
+  "peak_rss_mb_process": 272.4
+ },
+ "ml_block_split": {
+  "wall_s": 2.109,
+  "cpu_s": 2.841,
+  "peak_rss_mb_process": 288.6
+ },
+ "figures": {
+  "wall_s": 1.173,
+  "cpu_s": 1.474,
+  "peak_rss_mb_process": 324.9
+ }
+}

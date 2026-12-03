@@ -1,0 +1,15 @@
+{
+ "stations": {},
+ "stations_failed": {
+  "VIDP": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VABB": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VOMM": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VECC": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VAAH": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VOHS": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VIJP": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)",
+  "VOBL": "ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+ },
+ "error": "fewer than two stations retrieved",
+ "_finished_at": "2026-12-03T02:14:20.172759+00:00"
+}

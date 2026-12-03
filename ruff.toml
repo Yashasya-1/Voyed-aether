@@ -11,4 +11,6 @@ ignore = ["S101", "B008", "E501"]  # long lines allowed for data tables and scie
 "tests/pgrest_shim/*" = ["S603", "S607", "S608"]   # test harness: runs local pg binaries; identifiers validated
 "**/tests/test_phase3_infrastructure.py" = ["S608"]   # builds fixture SQL from constants
 "scripts/run_phase3_demonstrations.py" = ["S608"]   # fixture SQL from constants
+"**/tests/test_phase4_earth_ai.py" = ["S608"]   # fixture SQL from constants
+"scripts/build_phase4_catalogue.py" = ["S608"]   # generates seed SQL from the trusted catalogue module (values quoted)
 "scripts/generate_infrastructure_seed.py" = ["S608"]   # generates seed SQL from the trusted classification module (values quoted)

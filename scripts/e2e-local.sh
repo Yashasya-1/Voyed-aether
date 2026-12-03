@@ -34,4 +34,5 @@ if [[ -n "${CHROME_PATH:-}" ]]; then
   if [[ -f "$ROOT/tests/e2e/.e2e_asset_id" ]]; then
     (cd "$ROOT/tests/e2e" && mkdir -p "$ROOT/docs/phase3/screenshots" && node ui_phase3.mjs "$ROOT/docs/phase3/screenshots" "$ROOT/tests/e2e/.e2e_asset_id")
   fi
+  (cd "$ROOT/tests/e2e" && mkdir -p "$ROOT/docs/phase4/screenshots" && node ui_phase4.mjs "$ROOT/docs/phase4/screenshots")
 fi

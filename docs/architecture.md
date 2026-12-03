@@ -115,3 +115,47 @@ flowchart TD
   P --> SW[Kp / Ap context — general, not location-specific]
 ```
 
+
+## Phase 4 Earth AI
+
+```mermaid
+flowchart LR
+  U[Browser: Earth AI pages / Forecast workspace] -->|/api/aether/v1/earth-ai/*| B[Next.js bridge allow-list]
+  B --> R[FastAPI earth_ai router<br/>validation, limits, roles]
+  R -->|user token, RLS| J[(analysis_jobs)]
+  R --> X[Bounded in-process executor<br/>time limit, semaphore, cancel]
+  X --> H[earth_ai_service handlers]
+  H --> PC[Planetary Computer STAC<br/>S1 RTC · JRC GSW · Cop-DEM]
+  H --> OM[Open-Meteo<br/>NWP · GloFAS]
+  H --> PW[NASA POWER] & FI[NASA FIRMS] & IB[IBTrACS] & ES[Earth Search S2]
+  H --> E[aether_engines.earth_ai<br/>FLD · ATM · FUS · PRD · HTW · FIR · DRT · CYC · CHG]
+  E --> HX[hazard_exposure] --> EX[explain]
+  H -->|service role, after RLS-checked job| DB[(hazard_events · hazard_geometries · forecast_records · exposure predictions)]
+  REG[(model registry<br/>scientific_models · model_versions · evaluations)] --- R
+  GH[GitHub Actions: experiments + demos] --> RUNS[experiments/runs] --> GEN[build_phase4_catalogue.py] --> REG
+```
+
+### FLD-001 processing
+
+```mermaid
+flowchart TD
+  S[STAC search post-event S1 RTC] --> P{pre-event scene<br/>same relative orbit?}
+  S --> RD[windowed COG read ≤ 4 M px] --> DB[dB] --> L[Lee 7×7]
+  L --> T[64-px tiles → GMM Ashman D > 2] --> O{bimodal evidence?}
+  O -->|no| AB[abstain]
+  O -->|yes| TH[Otsu / KI threshold] --> W[water mask]
+  P -->|yes| CD[log-ratio ≤ −3 dB & not water before → flood]
+  P -->|no| JRC{JRC occurrence ≥ 75 %?} -->|yes| PERM[permanent] 
+  JRC -->|no reference| SW[surface water, permanence unknown]
+  W --> CD & JRC
+  CD & PERM & SW --> V[polygons · geodesic areas · ±1 dB sensitivity] --> HX[asset exposure]
+```
+
+### Experiment pipeline (leakage-safe)
+
+```mermaid
+flowchart LR
+  D[download + integrity check] --> V[dataset version SHA-256] --> SP[group / temporal split + embargo]
+  SP --> TR[train] --> SEL[select on validation only] --> TE[test once] --> BS[block bootstrap CI]
+  BS --> CARD[model card + safe artefact] --> REG[registry status from evidence]
+```

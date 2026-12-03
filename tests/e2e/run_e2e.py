@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -111,6 +112,52 @@ def phase3(c: httpx.Client, v: httpx.Client) -> None:
     check("P3 catalogue lookup: live data or explicit unavailability", r.status_code in (200, 503), str(r.status_code))
 
 
+def phase4(c: httpx.Client, v: httpx.Client) -> None:
+    b = httpx.Client(base_url=WEB, follow_redirects=False, timeout=60)
+    login(b, "admin.beta@example.com", "Beta-Pass-42")
+    for path, marker in [("/earth/earth-ai", "Earth AI Overview"), ("/earth/flood-intelligence", "Flood Intelligence"), ("/earth/extreme-weather", "Extreme Weather"),
+                         ("/earth/heatwave-intelligence", "Heatwave"), ("/earth/wildfire-intelligence", "Wildfire"), ("/earth/cyclone-intelligence", "Cyclone"),
+                         ("/earth/drought-intelligence", "Drought"), ("/earth/change-detection", "Change Detection"), ("/earth/forecast-workspace", "Forecast Workspace"),
+                         ("/earth/historical-events", "Historical Event"), ("/research/model-registry", "Model Registry"), ("/research/model-performance", "Model Performance")]:
+        r = c.get(path)
+        check(f"P4 page {path} renders", r.status_code == 200 and marker in r.text, str(r.status_code))
+    check("P4 viewer can open the model registry (read-only)", v.get("/research/model-registry").status_code == 200)
+    e = c.get("/api/aether/v1/earth-ai/engines")
+    check("P4 engines via bridge (10, with evidence)", e.status_code == 200 and len(e.json()["engines"]) == 10, e.text[:200])
+    m = c.get("/api/aether/v1/earth-ai/models").json()
+    check("P4 model registry served from the real database (≥ 21 Phase 4 models)", m.get("source") == "database" and len(m["models"]) >= 21, str(m.get("source")))
+    ev = c.get("/api/aether/v1/earth-ai/models/fld001-sar-splitbased-otsu-vh/evaluations").json()
+    check("P4 real-data evaluation (Sen1Floods11 chip) visible", any(x["metric"] == "iou" and x["real_data"] for x in ev.get("evaluations", [])))
+    check("P4 case studies listed", len(c.get("/api/aether/v1/earth-ai/case-studies").json()["case_studies"]) >= 6)
+    bad = c.post("/api/aether/v1/earth-ai/analyses", json={"organisation_id": ORG_A, "request": {"type": "flood_detection", "bbox": [77, 28, 78, 29], "event_date": "2024-07-01"}})
+    check("P4 oversized flood area rejected (422)", bad.status_code == 422 and "square-degree" in bad.text, bad.text[:200])
+    vr = v.post("/api/aether/v1/earth-ai/analyses", json={"organisation_id": ORG_A, "request": {"type": "cyclone"}})
+    check("P4 viewer cannot run Earth AI analyses (403)", vr.status_code == 403, str(vr.status_code))
+    br = b.post("/api/aether/v1/earth-ai/analyses", json={"organisation_id": ORG_A, "request": {"type": "cyclone"}})
+    check("P4 other organisation cannot submit for org A (403)", br.status_code == 403, str(br.status_code))
+    r = c.post("/api/aether/v1/earth-ai/analyses", json={"organisation_id": ORG_A, "title": "E2E flood", "request": {"type": "flood_detection", "bbox": [91.0, 26.0, 91.1, 26.1], "event_date": "2024-07-03"}})
+    check("P4 flood detection job accepted through the web bridge (202)", r.status_code == 202, r.text[:200])
+    if r.status_code == 202:
+        jid = r.json()["job"]["id"]
+        st = None
+        for _ in range(60):
+            st = c.get(f"/api/aether/v1/analyses/{jid}").json()["job"]
+            if st["status"] in ("completed", "failed", "cancelled"):
+                break
+            time.sleep(0.5)
+        res = (c.get(f"/api/aether/v1/analyses/{jid}").json().get("results") or [{}])[0].get("result", {})
+        honest = st["status"] == "failed" or (st["status"] == "completed" and res.get("status") in ("ok", "no_scene", "abstained"))
+        check("P4 flood job ends honestly (explicit failure when Sentinel-1 is unreachable; no substitute data)", honest, f"{st['status']} {str(st.get('error'))[:160]}")
+    cfg = {"organisation_id": ORG_A, "name": "E2E Assam AOI", "engine": "flood_detection", "config": {"bbox": [91, 26, 91.1, 26.1]}}
+    s1 = c.post("/api/aether/v1/earth-ai/configurations", json=cfg)
+    check("P4 save analysis configuration (RLS)", s1.status_code == 201, s1.text[:200])
+    if s1.status_code == 201:
+        cid = s1.json()["id"]
+        check("P4 other organisation cannot see the configuration", all(x["id"] != cid for x in b.get("/api/aether/v1/earth-ai/configurations").json()["items"]))
+        check("P4 delete configuration", c.delete(f"/api/aether/v1/earth-ai/configurations/{cid}").status_code == 200)
+    check("P4 unknown hazard export → 404", c.get("/api/aether/v1/earth-ai/hazard-events/00000000-0000-4000-a000-000000000000/export").status_code == 404)
+
+
 def run() -> int:
     anon = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
 
@@ -153,7 +200,7 @@ def run() -> int:
 
     # 5 Navigation works
     for path, marker in [("/space/space-weather", "Geomagnetic activity — planetary Kp"), ("/space/orbital-monitoring", "Propagated positions"),
-                         ("/infrastructure/terrestrial", "Terrestrial Infrastructure"), ("/earth/flood-intelligence", "Not yet implemented"),
+                         ("/infrastructure/terrestrial", "Terrestrial Infrastructure"), ("/earth/land-surface-analysis", "Not yet implemented"),
                          ("/research/analysis-history", "Jobs"), ("/administration/user-management", "Invite a member"), ("/administration/settings", "Account")]:
         r = c.get(path)
         check(f"navigate {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
@@ -226,6 +273,7 @@ def run() -> int:
     import os as _os
     if _os.environ.get("E2E_DATABASE_URL"):
         phase3(c, v)
+        phase4(c, v)
     else:
         check("Phase 3 checks need a local PostgreSQL (E2E_DATABASE_URL) — NOT EXECUTED", False, "no database")
 

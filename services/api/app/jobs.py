@@ -32,6 +32,7 @@ log = logging.getLogger("aether.jobs")
 _sem: asyncio.Semaphore | None = None
 _active: dict[str, int] = defaultdict(int)
 _tasks: set[asyncio.Task] = set()
+_running: dict[str, asyncio.Task] = {}
 INDIA = (68.0, 6.0, 98.0, 37.5)
 
 
@@ -140,7 +141,8 @@ HANDLERS = {"atmospheric_point": run_atmospheric_point, "space_weather_history":
 
 
 # ----------------------------------------------------------------------------- recovery
-INPROCESS_TYPES = ("atmospheric_point", "space_weather_history", "sentinel2_indices")
+INPROCESS_TYPES = ("atmospheric_point", "space_weather_history", "sentinel2_indices", "flood_detection", "flood_susceptibility", "river_discharge",
+                   "atmospheric_forecast", "heatwave", "wildfire", "drought", "cyclone", "change_detection", "data_fusion")
 INTERRUPTED_MESSAGE = "Interrupted: the API process restarted or slept before this in-process job finished. Please resubmit."
 
 
@@ -171,8 +173,11 @@ async def _execute(job: dict, user_id: str) -> None:
         async with semaphore():
             await rest.admin_patch("analysis_jobs", {"id": f"eq.{jid}"}, {"status": "processing", "started_at": datetime.now(UTC).isoformat(), "worker_id": "api-inprocess"})
             p = job["input_parameters"]
+            from . import earth_ai_service
             if job["job_type"] == "sentinel2_indices":
                 coro = run_sentinel2_indices(p, jid)
+            elif job["job_type"] in earth_ai_service.HANDLERS:
+                coro = earth_ai_service.HANDLERS[job["job_type"]](p, job)
             else:
                 coro = HANDLERS[job["job_type"]](p)
             result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
@@ -193,11 +198,14 @@ async def _execute(job: dict, user_id: str) -> None:
                                                                           "result_bytes": len(body), "limitations": result.get("notes", [])[:10]})
     except TimeoutError:
         await _fail(rest, jid, {"type": "Timeout", "message": f"Analysis exceeded the {s.job_timeout_s} s limit"})
+    except asyncio.CancelledError:
+        log.info("job %s cancelled by user", jid)   # status already set to 'cancelled' by the cancel_analysis_job RPC
     except Exception as exc:  # noqa: BLE001 — every failure is recorded on the job, never hidden
         log.exception("job %s failed", jid)
         await _fail(rest, jid, {"type": type(exc).__name__, "message": str(exc)[:500]})
     finally:
         _active[user_id] = max(0, _active[user_id] - 1)
+        _running.pop(jid, None)
         cleanup_cache()
 
 
@@ -212,7 +220,17 @@ def submit(job: dict, user_id: str) -> None:
     _active[user_id] += 1
     t = asyncio.get_running_loop().create_task(_execute(job, user_id))
     _tasks.add(t)
+    _running[job["id"]] = t
     t.add_done_callback(_tasks.discard)
+
+
+def cancel_local(job_id: str) -> bool:
+    """Cancel the in-process task (after the database status was set to 'cancelled' under the user's RLS)."""
+    t = _running.get(job_id)
+    if t and not t.done():
+        t.cancel()
+        return True
+    return False
 
 
 def results_csv(result: dict) -> str:

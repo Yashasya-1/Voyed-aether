@@ -1,0 +1,314 @@
+→ real database for Phase 3 checks: postgresql://postgres@localhost:55460/postgres
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 45ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1284ms
+  Running TypeScript ...
+  Finished TypeScript in 2.6s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/10) ...
+  Generating static pages using 1 worker (2/10) 
+  Generating static pages using 1 worker (4/10) 
+  Generating static pages using 1 worker (7/10) 
+✓ Generating static pages using 1 worker (10/10) in 206ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /[section]/[module]
+├ ƒ /administration/data-sources
+├ ƒ /administration/organisation-management
+├ ƒ /administration/settings
+├ ƒ /administration/system-health
+├ ƒ /administration/user-management
+├ ƒ /api/aether/[...path]
+├ ƒ /auth/confirm
+├ ○ /auth/error
+├ ƒ /auth/signout
+├ ƒ /dashboard
+├ ƒ /earth/atmospheric-analysis
+├ ƒ /earth/change-detection
+├ ƒ /earth/cyclone-intelligence
+├ ƒ /earth/drought-intelligence
+├ ƒ /earth/earth-ai
+├ ƒ /earth/extreme-weather
+├ ƒ /earth/flood-intelligence
+├ ƒ /earth/forecast-workspace
+├ ƒ /earth/heatwave-intelligence
+├ ƒ /earth/historical-events
+├ ƒ /earth/satellite-observations
+├ ƒ /earth/wildfire-intelligence
+├ ƒ /forbidden
+├ ○ /forgot-password
+├ ○ /icon.svg
+├ ƒ /infrastructure
+├ ƒ /infrastructure/alerts
+├ ƒ /infrastructure/asset-registry
+├ ƒ /infrastructure/assets/[id]
+├ ƒ /infrastructure/compare
+├ ƒ /infrastructure/groups
+├ ƒ /infrastructure/monitoring
+├ ƒ /infrastructure/new
+├ ƒ /infrastructure/orbital
+├ ƒ /infrastructure/terrestrial
+├ ƒ /login
+├ ƒ /overview/active-alerts
+├ ƒ /research/analysis-history
+├ ƒ /research/model-performance
+├ ƒ /research/model-registry
+├ ƒ /research/scientific-workspace
+├ ƒ /space/orbital-monitoring
+├ ƒ /space/solar-observatory
+├ ƒ /space/space-weather
+└ ƒ /update-password
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://192.0.2.2:3000
+✓ Ready in 92ms
+✓ Running next.config.ts took 33ms
+[auth] sign-in failed {
+  code: 'invalid_credentials',
+  status: 400,
+  message: 'Invalid login credentials'
+}
+[auth] sign-in failed {
+  code: 'invalid_credentials',
+  status: 400,
+  message: 'Invalid login credentials'
+}
+2026-12-03 07:54:50,911 ERROR aether.jobs job 73513ba7-e42d-4f0f-9114-5630f74d9f9e failed
+Traceback (most recent call last):
+  File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
+    result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/tasks.py", line 514, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/claude/voyed-aether/services/api/app/jobs.py", line 106, in run_space_weather_history
+    kp_b = await ingest.adapters()["gfz-kp"].kp(start, end)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/adapters/indices.py", line 39, in kp
+    payload, retrieved, cached, stale = await self.http.request(self.info.source_id, GFZ, params=params, ttl_s=6 * 3600)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
+    raise err_cls(f"{source_id}: {last_error}")
+aether_ingest.net.UpstreamUnavailable: gfz-kp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+2026-12-03 07:54:56,294 ERROR aether.jobs job 90aea860-a279-4a7f-931a-ac7630737692 failed
+Traceback (most recent call last):
+  File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
+    result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/tasks.py", line 514, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/claude/voyed-aether/services/api/app/earth_ai_service.py", line 145, in flood_detection
+    post = await pc.search("sentinel-1-rtc", BBox(*bbox), event, event + timedelta(days=int(p.get("post_days", 6))), 10)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/adapters/earth_ai.py", line 64, in search
+    payload, retrieved, cached, _ = await self.http.request(self.info.source_id, f"{PC_STAC}/search", method="POST", json_body=body, ttl_s=900)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
+    raise err_cls(f"{source_id}: {last_error}")
+aether_ingest.net.UpstreamUnavailable: planetary-computer: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+PASS  unauthenticated /dashboard → redirect to /login                                                   
+PASS  unauthenticated /space/space-weather → redirect to /login                                         
+PASS  unauthenticated /administration/user-management → redirect to /login                              
+PASS  unauthenticated /infrastructure/asset-registry → redirect to /login                               
+PASS  unauthenticated /update-password → redirect to /login                                             
+PASS  unauthenticated API bridge → 401                                                                  
+PASS  login page renders with Voyed branding                                                            
+PASS  invalid credentials → generic error, no session                                                   
+PASS  unknown account → same generic error (no enumeration)                                             
+PASS  valid login sets Supabase session cookies                                                         
+PASS  valid login redirects to /dashboard                                                               
+PASS  dashboard loads for authorised user                                                               
+PASS  dashboard shows role-appropriate navigation (org admin sees User Management)                      
+PASS  Kp panel shows sourced data or an explicit 'unavailable' state (never invented)                   
+PASS  frontend → backend bridge returns backend status                                                  
+PASS  science endpoint failure returns envelope with data=null                                          
+PASS  API bridge refuses non-whitelisted endpoints                                                      
+PASS  navigate /space/space-weather                                                                     
+PASS  navigate /space/orbital-monitoring                                                                
+PASS  navigate /infrastructure/terrestrial                                                              
+PASS  navigate /earth/land-surface-analysis                                                             
+PASS  navigate /research/analysis-history                                                               
+PASS  navigate /administration/user-management                                                          
+PASS  navigate /administration/settings                                                                 
+PASS  unknown module → 404                                                                              
+PASS  org admin blocked from super-admin page (server redirect)                                         
+PASS  viewer blocked from user management (server redirect)                                             
+PASS  viewer blocked from scientific workspace                                                          
+PASS  viewer navigation hides admin modules                                                             
+PASS  rendered HTML does not contain 'e2e-service-key'                                                  
+PASS  rendered HTML does not contain 'SUPABASE_SERVICE_ROLE_KEY'                                        
+PASS  rendered HTML does not contain '127.0.0.1:8000'                                                   
+PASS  rendered HTML does not contain 'AETHER_API_URL'                                                   
+PASS  phase 2 page /space/solar-observatory                                                             
+PASS  phase 2 page /earth/atmospheric-analysis                                                          
+PASS  phase 2 page /earth/satellite-observations                                                        
+PASS  phase 2 page /earth/wildfire-intelligence                                                         
+PASS  phase 2 page /research/scientific-workspace                                                       
+PASS  phase 2 page /space/space-weather                                                                 
+PASS  org admin blocked from data-source monitor                                                        
+PASS  blocked provider → 503 'unavailable', no data                                                     
+PASS  missing FIRMS key → credentials_missing, no data                                                  
+PASS  solar image failure is an error, not a placeholder image                                          
+PASS  sources never shown operational without a verified retrieval                                      
+PASS  failed providers reported as failing with error                                                   
+PASS  bridge rejects path traversal                                                                     
+PASS  analyst/admin can submit analysis via bridge                                                      
+PASS  job with unreachable provider fails explicitly (no fabricated result)                             
+PASS  failed job has no results rows                                                                    
+PASS  analysis saved and retrieved                                                                      
+PASS  viewer cannot modify analysis                                                                     
+PASS  unbounded analysis rejected with explanation                                                      
+PASS  viewer cannot submit analyses                                                                     
+PASS  P3 page /infrastructure renders                                                                   
+PASS  P3 page /infrastructure/terrestrial renders                                                       
+PASS  P3 page /infrastructure/orbital renders                                                           
+PASS  P3 page /infrastructure/new renders                                                               
+PASS  P3 page /infrastructure/groups renders                                                            
+PASS  P3 page /infrastructure/monitoring renders                                                        
+PASS  P3 page /infrastructure/alerts renders                                                            
+PASS  P3 page /infrastructure/compare renders                                                           
+PASS  P3 viewer cannot open the registration wizard                                                     
+PASS  P3 Phase 1 registry URL redirects to the new registry                                             
+PASS  P3 categories via bridge (39 types)                                                               
+PASS  P3 register polygon asset with provenance + threshold + monitoring (real DB, RLS)                 
+PASS  P3 registration report lists missing parameters                                                   
+PASS  P3 asset page renders                                                                             
+PASS  P3 viewer reads asset (same org)                                                                  
+PASS  P3 viewer cannot register (403)                                                                   
+PASS  P3 other organisation gets 404 for the asset                                                      
+PASS  P3 other organisation cannot export or assess it                                                  
+PASS  P3 other organisation's list is empty                                                             
+PASS  P3 other organisation cannot register into org A                                                  
+PASS  P3 multipart CSV import through the bridge (1 created, 1 reported)                                
+PASS  P3 exposure with unreachable provider fails explicitly (no substitute data)                       
+PASS  P3 monitoring execution recorded (success or explicit failure)                                    
+PASS  P3 failed execution stores the error; configuration marked error                                  
+PASS  P3 service role can create alerts (test fixture)                                                  
+PASS  P3 alert visible to the organisation via the bridge                                               
+PASS  P3 other organisation cannot see the alert                                                        
+PASS  P3 viewer cannot acknowledge                                                                      
+PASS  P3 org admin acknowledges alert                                                                   
+PASS  P3 audit history records the registration                                                         
+PASS  P3 archive then restore                                                                           
+PASS  P3 scheduler endpoint is not exposed through the web bridge                                       
+PASS  P3 catalogue lookup: live data or explicit unavailability                                         
+PASS  P4 page /earth/earth-ai renders                                                                   
+PASS  P4 page /earth/flood-intelligence renders                                                         
+PASS  P4 page /earth/extreme-weather renders                                                            
+PASS  P4 page /earth/heatwave-intelligence renders                                                      
+PASS  P4 page /earth/wildfire-intelligence renders                                                      
+PASS  P4 page /earth/cyclone-intelligence renders                                                       
+PASS  P4 page /earth/drought-intelligence renders                                                       
+PASS  P4 page /earth/change-detection renders                                                           
+PASS  P4 page /earth/forecast-workspace renders                                                         
+PASS  P4 page /earth/historical-events renders                                                          
+PASS  P4 page /research/model-registry renders                                                          
+PASS  P4 page /research/model-performance renders                                                       
+PASS  P4 viewer can open the model registry (read-only)                                                 
+PASS  P4 engines via bridge (10, with evidence)                                                         
+PASS  P4 model registry served from the real database (≥ 21 Phase 4 models)                             
+PASS  P4 real-data evaluation (Sen1Floods11 chip) visible                                               
+PASS  P4 case studies listed                                                                            
+PASS  P4 oversized flood area rejected (422)                                                            
+PASS  P4 viewer cannot run Earth AI analyses (403)                                                      
+PASS  P4 other organisation cannot submit for org A (403)                                               
+PASS  P4 flood detection job accepted through the web bridge (202)                                      
+PASS  P4 flood job ends honestly (explicit failure when Sentinel-1 is unreachable; no substitute data)  
+PASS  P4 save analysis configuration (RLS)                                                              
+PASS  P4 other organisation cannot see the configuration                                                
+PASS  P4 delete configuration                                                                           
+PASS  P4 unknown hazard export → 404                                                                    
+PASS  cross-origin sign-out rejected                                                                    
+PASS  sign-out redirects to login                                                                       
+PASS  sign-out clears auth cookies                                                                      
+PASS  sign-out revoked the session at the auth server                                                   
+PASS  after sign-out, dashboard redirects to login                                                      
+PASS  remember-me off ⇒ auth cookies are session cookies                                                
+
+118/118 end-to-end checks passed
+[auth] sign-in failed {
+  code: 'invalid_credentials',
+  status: 400,
+  message: 'Invalid login credentials'
+}
+{
+  "alertText": "Incorrect email address or password.",
+  "urlAfterLogin": "http://127.0.0.1:3000/dashboard",
+  "globe": {
+    "canvas": true,
+    "w": 746,
+    "h": 502,
+    "fallback": false,
+    "legend": "Satellites unavailable: CelesTrak element sets could not be retrieved: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+  },
+  "mobileHorizontalOverflowPx": 0,
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}
+{
+ "p3-01-overview": {
+  "canvas": true,
+  "text": ""
+ },
+ "p3-02-terrestrial-list": {
+  "canvas": false,
+  "text": ""
+ },
+ "p3-03-asset-overview": {
+  "canvas": true,
+  "text": ""
+ },
+ "exposureHonest": true,
+ "wizardPointPlaced": true,
+ "p3-10-monitoring": {
+  "canvas": false,
+  "text": ""
+ },
+ "p3-11-alerts": {
+  "canvas": false,
+  "text": ""
+ },
+ "mobileOverflow": 0,
+ "errors": []
+}
+2026-12-03 07:56:19,290 ERROR aether.jobs job 99d0f4be-eefc-4e61-ab59-1d39975298bd failed
+Traceback (most recent call last):
+  File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
+    result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/tasks.py", line 514, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/claude/voyed-aether/services/api/app/earth_ai_service.py", line 145, in flood_detection
+    post = await pc.search("sentinel-1-rtc", BBox(*bbox), event, event + timedelta(days=int(p.get("post_days", 6))), 10)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/adapters/earth_ai.py", line 64, in search
+    payload, retrieved, cached, _ = await self.http.request(self.info.source_id, f"{PC_STAC}/search", method="POST", json_body=body, ttl_s=900)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
+    raise err_cls(f"{source_id}: {last_error}")
+aether_ingest.net.UpstreamUnavailable: planetary-computer: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+{
+ "floodJobOutcomeShown": true,
+ "realEvaluationShown": true,
+ "mobileOverflow": 0,
+ "errors": []
+}

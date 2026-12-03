@@ -22,3 +22,5 @@ shapely>=2.0
 defusedxml>=0.7
 pymsis>=0.10
 python-multipart>=0.0.9
+# Phase 4: safe model artefacts (no pickle) for the model registry
+skops>=0.10

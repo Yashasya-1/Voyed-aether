@@ -1,0 +1,622 @@
+{
+ "updated_at": "2026-12-03T02:23:02.271706+00:00",
+ "models": [
+  {
+   "model_id": "atm001-indicators",
+   "name": "Severe-weather environment indicators",
+   "version": "0.1.0",
+   "engine": "AETHER-ATM-001",
+   "objective": "Describe NWP-forecast convective/rain/pressure environment",
+   "algorithm": "CAPE, CIN, 10 m\u2013500 hPa shear, WMAXSHEAR, IMD 24-h rain categories, pressure tendency",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; ms",
+   "known_limitations": [
+    "Indicators of environment, not storm forecasts."
+   ],
+   "references": [
+    "Taszarek et al. (2020)",
+    "Markowski & Richardson (2010)",
+    "IMD rainfall categories"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "atm001-mos-t2m",
+   "name": "2 m temperature post-processing (bias correction, linear MOS, GBM MOS, quantile GBM)",
+   "version": "0.1.0",
+   "engine": "AETHER-ATM-001",
+   "objective": "Station-level correction of NWP 2 m temperature by lead day",
+   "algorithm": "OLS / HistGradientBoosting (squared + pinball loss)",
+   "status": "blocked",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; < 1 min per lead bucket",
+   "known_limitations": [
+    "Archived forecasts and station observations not reachable from the build environment; experiment runs in GitHub Actions."
+   ],
+   "references": [
+    "Glahn & Lowry (1972) MOS",
+    "Wilks (2019)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "chg001-change",
+   "name": "Environmental change detection",
+   "version": "0.1.0",
+   "engine": "AETHER-CHG-001",
+   "objective": "Detect statistical change between observations",
+   "algorithm": "index differencing, CVA+Otsu, PCA, Isolation Forest, Pettitt",
+   "status": "experimental",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Not evaluated on real labelled change data."
+   ],
+   "references": [
+    "Malila (1980)",
+    "Liu et al. (2008)",
+    "Pettitt (1979)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "cyc001-ibtracs-proximity",
+   "name": "Cyclone track proximity",
+   "version": "0.1.0",
+   "engine": "AETHER-CYC-001",
+   "objective": "Historical/official track proximity and wind-radius exposure",
+   "algorithm": "IBTrACS parsing, hourly interpolation, closest approach, quadrant radii",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "No Voyed track or intensity forecasts.",
+    "IMD radii not in IBTrACS."
+   ],
+   "references": [
+    "Knapp et al. (2010) IBTrACS"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "drt001-spi-spei",
+   "name": "SPI and SPEI drought indices",
+   "version": "0.1.0",
+   "engine": "AETHER-DRT-001",
+   "objective": "Standardised precipitation (\u2013evapotranspiration) anomalies",
+   "algorithm": "gamma (SPI, mixed zero) / log-logistic PWM (SPEI), Hargreaves PET; \u2265 30-year reference",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Gridded precipitation products differ; results depend on the reference period."
+   ],
+   "references": [
+    "McKee et al. (1993)",
+    "Vicente-Serrano et al. (2010)",
+    "Hargreaves & Samani (1985)",
+    "WMO (2012) SPI User Guide"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fir001-clustering",
+   "name": "Thermal-anomaly clustering and tracking",
+   "version": "0.1.0",
+   "engine": "AETHER-FIR-001",
+   "objective": "Group FIRMS detections into clusters/events",
+   "algorithm": "DBSCAN (haversine, 750 m) per 24 h window; nearest linking \u2264 2 km / 36 h",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Detections are thermal anomalies, not confirmed fires.",
+    "No spread prediction."
+   ],
+   "references": [
+    "Ester et al. (1996)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fir001-fwi",
+   "name": "Canadian Fire Weather Index System",
+   "version": "0.1.0",
+   "engine": "AETHER-FIR-001",
+   "objective": "Fire-weather danger indices",
+   "algorithm": "Van Wagner (1987) equations with latitude-adjusted day lengths",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Not validated for Indian fuels.",
+    "Equations cross-checked against CFS cffdrs source; first standard test record reproduced to 0.01."
+   ],
+   "references": [
+    "Van Wagner (1987)",
+    "Lawson & Armitage (2008)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fld001-optical-awei-nsh",
+   "name": "Optical water \u2014 AWEInsh > 0",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Open water from Sentinel-2",
+   "algorithm": "AWEInsh threshold 0",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {
+    "sen1floods11_sample_chip": {
+     "iou": 0.7173455520679246,
+     "f1": 0.8354120126891645,
+     "precision": 0.8196559116143571,
+     "recall": 0.8517857397860825,
+     "far": 0.18034408838564284
+    },
+    "note": "n = 1 real chip; not a generalisation estimate"
+   },
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Clouds/shadows block the view; L1C TOA differs from the surface-reflectance calibration."
+   ],
+   "references": [
+    "Feyisa et al. (2014)"
+   ],
+   "artefact": null,
+   "evidence": [
+    "experiments/runs/20261203T021409Z_fld001_sample"
+   ]
+  },
+  {
+   "model_id": "fld001-optical-mndwi",
+   "name": "Optical water \u2014 MNDWI > 0",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Open water from Sentinel-2",
+   "algorithm": "MNDWI threshold 0",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {
+    "sen1floods11_sample_chip": {
+     "iou": 0.614581573401389,
+     "f1": 0.7612889723579206,
+     "precision": 0.6196119916804131,
+     "recall": 0.9869621717337599,
+     "far": 0.3803880083195869
+    },
+    "note": "n = 1 real chip; not a generalisation estimate"
+   },
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Built-up and bright soil can exceed 0; clouds block the view."
+   ],
+   "references": [
+    "Xu (2006)"
+   ],
+   "artefact": null,
+   "evidence": [
+    "experiments/runs/20261203T021409Z_fld001_sample"
+   ]
+  },
+  {
+   "model_id": "fld001-sar-change-detection",
+   "name": "SAR flood \u2014 log-ratio change detection",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "New water relative to a pre-event image",
+   "algorithm": "post water (threshold) \u2227 \u0394\u03c3\u00b0 \u2264 \u22123 dB \u2227 not water before",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Open water only; flooded vegetation and urban flooding are frequently missed.",
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image.",
+    "Requires a pre-event image from the same orbit/geometry."
+   ],
+   "references": [
+    "Twele et al. (2016)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fld001-sar-gradient-boosting",
+   "name": "SAR water \u2014 histogram gradient boosting",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Per-pixel water classification",
+   "algorithm": "HistGradientBoosting 200 iterations",
+   "status": "experimental",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; ~1 min training",
+   "known_limitations": [
+    "As above."
+   ],
+   "references": [
+    "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fld001-sar-ki-vh-lee",
+   "name": "SAR water \u2014 Kittler\u2013Illingworth on Lee-filtered VH",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Open surface-water mapping",
+   "algorithm": "Lee 7\u00d77 \u2192 minimum-error threshold",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {
+    "sen1floods11_sample_chip": {
+     "iou": 0.5321502498450829,
+     "f1": 0.6946449930728257,
+     "precision": 0.8741282973101746,
+     "recall": 0.576311844077961,
+     "far": 0.12587170268982545
+    },
+    "note": "n = 1 real chip; not a generalisation estimate"
+   },
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; < 1 s per chip",
+   "known_limitations": [
+    "Open water only; flooded vegetation and urban flooding are frequently missed.",
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+   ],
+   "references": [
+    "Kittler & Illingworth (1986)"
+   ],
+   "artefact": null,
+   "evidence": [
+    "experiments/runs/20261203T021409Z_fld001_sample"
+   ]
+  },
+  {
+   "model_id": "fld001-sar-logistic",
+   "name": "SAR water \u2014 logistic regression (6 features)",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Per-pixel water probability",
+   "algorithm": "Standardised logistic regression on VV, VH, VV\u2212VH, Lee VV/VH, VH local SD",
+   "status": "experimental",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; seconds",
+   "known_limitations": [
+    "Trained artefact produced only by the event-holdout experiment (GitHub Actions); none bundled."
+   ],
+   "references": [
+    "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fld001-sar-otsu-vh-lee",
+   "name": "SAR water \u2014 global Otsu on Lee-filtered VH",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Open surface-water mapping",
+   "algorithm": "Lee 7\u00d77 \u2192 Otsu",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {
+    "sen1floods11_sample_chip": {
+     "iou": 0.5938117102601068,
+     "f1": 0.7451466273430731,
+     "precision": 0.796693919347236,
+     "recall": 0.699864353537517,
+     "far": 0.203306080652764
+    },
+    "note": "n = 1 real chip; not a generalisation estimate"
+   },
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; < 1 s per chip",
+   "known_limitations": [
+    "Open water only; flooded vegetation and urban flooding are frequently missed.",
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+   ],
+   "references": [
+    "Otsu (1979)",
+    "Lee (1980)"
+   ],
+   "artefact": null,
+   "evidence": [
+    "experiments/runs/20261203T021409Z_fld001_sample"
+   ]
+  },
+  {
+   "model_id": "fld001-sar-random-forest",
+   "name": "SAR water \u2014 random forest",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Per-pixel water classification",
+   "algorithm": "RandomForest 100 trees, depth 14",
+   "status": "experimental",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; ~1 min training",
+   "known_limitations": [
+    "As above."
+   ],
+   "references": [
+    "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211",
+    "Breiman (2001)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fld001-sar-splitbased-otsu-vh",
+   "name": "SAR water \u2014 split-based Otsu on Lee-filtered VH",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-001",
+   "objective": "Open surface-water mapping from Sentinel-1 VH backscatter",
+   "algorithm": "Lee 7\u00d77 \u2192 bimodal tiles (GMM Ashman D > 2) \u2192 Otsu threshold",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {
+    "tile": 64,
+    "ashman_min": 2.0,
+    "lee_window": 7,
+    "enl": 4.4
+   },
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {
+    "sen1floods11_sample_chip": {
+     "iou": 0.5826019650191633,
+     "f1": 0.7362583617316673,
+     "precision": 0.8225724005428939,
+     "recall": 0.6663382594417078,
+     "far": 0.1774275994571061
+    },
+    "note": "n = 1 real chip; not a generalisation estimate"
+   },
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; < 1 s per 512\u00d7512 chip",
+   "known_limitations": [
+    "Open water only; flooded vegetation and urban flooding are frequently missed.",
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+   ],
+   "references": [
+    "Otsu (1979)",
+    "Lee (1980)",
+    "Martinis et al. (2009)",
+    "Chini et al. (2017)",
+    "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211"
+   ],
+   "artefact": null,
+   "evidence": [
+    "experiments/runs/20261203T021409Z_fld001_sample"
+   ]
+  },
+  {
+   "model_id": "fld002-hand-screening",
+   "name": "Static flood susceptibility \u2014 HAND classes",
+   "version": "0.1.0",
+   "engine": "AETHER-FLD-002",
+   "objective": "Terrain-based relative susceptibility (not a forecast)",
+   "algorithm": "priority-flood fill \u2192 D8 \u2192 accumulation \u2192 HAND, TWI; classes 5/15 m",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU; \u2264 1 M cells in-process",
+   "known_limitations": [
+    "Not calibrated against observed floods.",
+    "Ignores defences, rainfall and river state."
+   ],
+   "references": [
+    "Renn\u00f3 et al. (2008)",
+    "Nobre et al. (2011)",
+    "Barnes et al. (2014)",
+    "Beven & Kirkby (1979)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "fus001-alignment",
+   "name": "Multimodal alignment and decision fusion",
+   "version": "0.1.0",
+   "engine": "AETHER-FUS-001",
+   "objective": "Align layers without false precision; fuse detections",
+   "algorithm": "aggregate fine\u2192coarse; nearest coarse\u2192fine with effective resolution; AND/OR/majority; naive Bayes only with validated POD/POFD",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Conditional-independence assumption in Bayesian fusion is often violated."
+   ],
+   "references": [
+    "\u2014"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "htw001-imd-percentile",
+   "name": "Heatwave criteria \u2014 IMD and percentile",
+   "version": "0.1.0",
+   "engine": "AETHER-HTW-001",
+   "objective": "Extreme-temperature days and heat waves at a location",
+   "algorithm": "IMD departure/absolute criteria; Tx90p \u2265 3 days; heat index (Rothfusz); wet bulb (Stull)",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Normals from model reanalysis unless station data supplied.",
+    "Single location; IMD declaration needs \u2265 2 stations."
+   ],
+   "references": [
+    "IMD heat-wave criteria",
+    "Perkins & Alexander (2013)",
+    "Rothfusz (1990)",
+    "Stull (2011)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "prd001-gev",
+   "name": "Extreme-value return levels (GEV)",
+   "version": "0.1.0",
+   "engine": "AETHER-PRD-001",
+   "objective": "Return levels of annual maxima",
+   "algorithm": "GEV MLE + bootstrap; \u2265 20 years",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "Stationarity assumed."
+   ],
+   "references": [
+    "Coles (2001)"
+   ],
+   "artefact": null,
+   "evidence": []
+  },
+  {
+   "model_id": "prd001-isotonic-calibration",
+   "name": "Probability calibration (isotonic) with gate",
+   "version": "0.1.0",
+   "engine": "AETHER-PRD-001",
+   "objective": "Issue probabilities only when calibrated",
+   "algorithm": "isotonic regression fitted on one period, evaluated on a later period; ECE \u2264 0.05 and n \u2265 200",
+   "status": "software_tested",
+   "feature_definitions": {},
+   "hyperparameters": {},
+   "training_dataset": null,
+   "training_date": null,
+   "validation_metrics": {},
+   "geographic_validation_scope": "not validated",
+   "temporal_validation_scope": "not validated",
+   "computational_requirements": "CPU",
+   "known_limitations": [
+    "No real calibration record exists yet, so no probabilities are issued in Phase 4."
+   ],
+   "references": [
+    "Zadrozny & Elkan (2002)",
+    "Wilks (2019)"
+   ],
+   "artefact": null,
+   "evidence": []
+  }
+ ]
+}

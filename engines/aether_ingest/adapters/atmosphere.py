@@ -95,6 +95,32 @@ class OpenMeteoAdapter(Adapter):
         b.stale_after_hours = None
         return b
 
+    FIELD_KEYS = frozenset({"temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation", "pressure_msl", "wind_speed_10m",
+                            "wind_direction_10m", "wind_gusts_10m", "cape", "convective_inhibition", "lifted_index", "wind_speed_500hPa",
+                            "wind_direction_500hPa", "soil_moisture_0_to_7cm", "shortwave_radiation"})
+
+    async def fields(self, point: GeoPoint, keys: list[str], past_days: int = 0, forecast_days: int = 3, model: str = "gfs",
+                     wind_unit: str = "ms") -> dict:
+        """Raw hourly arrays for an allow-listed set of Open-Meteo variable names (Phase 4 indicators / FWI inputs).
+        Keys the model does not provide come back as all-null and are reported missing, never filled."""
+        bad = [k for k in keys if k not in self.FIELD_KEYS]
+        if bad:
+            raise ValueError(f"unsupported fields {bad}")
+        if model not in OM_MODELS or not (0 <= past_days <= 92 and 1 <= forecast_days <= 16):
+            raise ValueError("invalid model or day range")
+        url, underlying = OM_MODELS[model]
+        params = {"latitude": point.latitude, "longitude": point.longitude, "hourly": ",".join(keys), "past_days": past_days,
+                  "forecast_days": forecast_days, "timezone": "GMT", "wind_speed_unit": wind_unit}
+        payload, retrieved, cached, _ = await self.http.request(self.info.source_id, url, params=params, ttl_s=1800)
+        h = payload.get("hourly") if isinstance(payload, dict) else None
+        if not h or "time" not in h:
+            raise ValidationFailed(payload.get("reason") if isinstance(payload, dict) else "no hourly block")
+        missing = [k for k in keys if not h.get(k) or all(v is None for v in h[k])]
+        return {"time": [parse_time(t) for t in h["time"]], "values": {k: h.get(k) for k in keys if k not in missing}, "missing": missing,
+                "units": payload.get("hourly_units", {}), "grid": [payload.get("latitude"), payload.get("longitude"), payload.get("elevation")],
+                "underlying": underlying, "retrieved_at": retrieved,
+                "provenance": self.provenance(url, retrieved, cached, underlying=underlying).to_dict()}
+
     async def archive_hourly(self, point: GeoPoint, variables: list[str], start: date, end: date) -> DataBundle:
         if end < start or (end - start).days > 92:
             raise ValueError("hourly archive requests are limited to 93 days")

@@ -391,7 +391,7 @@ end; $$;
 alter table public.data_retention_policies drop constraint if exists data_retention_policies_table_name_check;
 alter table public.data_retention_policies add constraint data_retention_policies_table_name_check check (table_name in (
   'environmental_observations', 'ingestion_runs', 'data_quality_reports', 'forecasts', 'scientific_datasets', 'analysis_jobs',
-  'monitoring_executions', 'threshold_exceedance_events', 'exposure_records'));
+  'monitoring_executions', 'threshold_exceedance_events', 'exposure_records')) not valid;  -- not valid: later migrations extend the list; re-applying must not fail on their rows
 
 create or replace function public.apply_retention()
 returns jsonb

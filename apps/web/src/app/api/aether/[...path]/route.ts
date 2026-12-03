@@ -24,6 +24,12 @@ const RULES: { method: string; re: RegExp }[] = [
   { method: "POST", re: /^v1\/infrastructure\/(groups\/[0-9a-fA-F-]{36}\/members|alerts\/[0-9a-fA-F-]{36}\/acknowledge)$/ },
   { method: "PATCH", re: /^v1\/infrastructure\/(assets|thresholds)\/[0-9a-fA-F-]{36}$/ },
   { method: "PUT", re: /^v1\/infrastructure\/assets\/[0-9a-fA-F-]{36}\/(parameters|monitoring)$/ },
+  // Phase 4 Earth AI
+  { method: "GET", re: /^v1\/earth-ai\/(engines|models|datasets|experiments|case-studies|configurations|hazard-events)$/ },
+  { method: "GET", re: /^v1\/earth-ai\/models\/[a-z0-9-]{2,80}\/evaluations$/ },
+  { method: "GET", re: /^v1\/earth-ai\/(hazard-events\/[0-9a-fA-F-]{36}(\/export)?|assets\/[0-9a-fA-F-]{36}\/hazards)$/ },
+  { method: "POST", re: /^v1\/earth-ai\/(analyses|configurations|analyses\/[0-9a-fA-F-]{36}\/cancel)$/ },
+  { method: "DELETE", re: /^v1\/earth-ai\/configurations\/[0-9a-fA-F-]{36}$/ },
   { method: "DELETE", re: /^v1\/infrastructure\/(assets\/[0-9a-fA-F-]{36}\/parameters\/[a-z0-9_]{1,64}|thresholds\/[0-9a-fA-F-]{36}|groups\/[0-9a-fA-F-]{36}\/members\/[0-9a-fA-F-]{36})$/ },
 ];
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 + 64 * 1024;   // import file limit + multipart overhead

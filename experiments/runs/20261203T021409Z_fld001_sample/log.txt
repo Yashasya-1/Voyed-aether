@@ -1,0 +1,12 @@
+2026-12-03T02:14:10.282481+00:00 experiment fld001_sample started (seed 42)
+2026-12-03T02:14:10.282546+00:00 stage download start
+2026-12-03T02:14:10.755888+00:00 stage download done {'wall_s': 0.473, 'cpu_s': 0.035, 'peak_rss_mb_process': 205.8}
+2026-12-03T02:14:10.829475+00:00 stage threshold_methods start
+2026-12-03T02:14:11.618899+00:00 stage threshold_methods done {'wall_s': 0.789, 'cpu_s': 1.078, 'peak_rss_mb_process': 272.4}
+2026-12-03T02:14:11.619218+00:00 stage optical_indices start
+2026-12-03T02:14:11.642047+00:00 stage optical_indices done {'wall_s': 0.023, 'cpu_s': 0.023, 'peak_rss_mb_process': 272.4}
+2026-12-03T02:14:11.642828+00:00 stage ml_block_split start
+2026-12-03T02:14:13.751646+00:00 stage ml_block_split done {'wall_s': 2.109, 'cpu_s': 2.841, 'peak_rss_mb_process': 288.6}
+2026-12-03T02:14:13.752961+00:00 stage figures start
+2026-12-03T02:14:14.926116+00:00 stage figures done {'wall_s': 1.173, 'cpu_s': 1.474, 'peak_rss_mb_process': 324.9}
+2026-12-03T02:14:14.927930+00:00 experiment finished
