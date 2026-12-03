@@ -21,7 +21,17 @@ if ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
 fi
 
 (cd "$ROOT/tests/e2e" && "$PY" -m uvicorn fake_supabase:app --port 54321 --log-level warning) & PIDS+=($!)
-(cd "$ROOT/services/api" && SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=e2e-anon-key SUPABASE_JWT_SECRET="$E2E_JWT_SECRET" \
+# The e2e checks verify honest behaviour when scientific providers are UNREACHABLE (explicit 503s, no placeholder data,
+# failed jobs without results). Make that deterministic everywhere — including GitHub runners, which have internet
+# access — by routing the API's outbound traffic to a closed local port. Local test services stay reachable (NO_PROXY).
+# Set E2E_LIVE_UPSTREAMS=1 to let the API reach real providers instead (some "unavailable" checks will then fail).
+BLOCK=()
+if [[ "${E2E_LIVE_UPSTREAMS:-0}" != "1" ]]; then
+  BLOCK=(env HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
+         http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
+         NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost GDAL_HTTP_PROXY=127.0.0.1:9)
+fi
+(cd "$ROOT/services/api" && "${BLOCK[@]}" SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=e2e-anon-key SUPABASE_JWT_SECRET="$E2E_JWT_SECRET" \
   SUPABASE_SERVICE_ROLE_KEY=e2e-service-key CORS_ORIGINS=http://127.0.0.1:3000 UPSTREAM_RETRIES=1 UPSTREAM_TIMEOUT_SECONDS=5 \
   "$PY" -m uvicorn app.main:app --port 8000 --log-level warning) & PIDS+=($!)
 cd "$ROOT/apps/web"
