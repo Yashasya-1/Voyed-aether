@@ -1,13 +1,14 @@
 import {
-  Activity, Building2, Cable, CloudRain, CloudSun, Database, Factory, FileText, FlaskConical, Flame, Gauge, GitBranch, Globe2,
-  HeartPulse, History, LineChart, Magnet, Mountain, Network, Orbit, Radar, Satellite, SatelliteDish, Settings, ShieldAlert, Siren,
-  Sun, Users, Waves, Zap, LayoutGrid, PlusSquare, FolderTree, BellRing, Columns3,
-  CloudLightning, Thermometer, Tornado, Sprout, ScanSearch, Workflow, BrainCircuit, Boxes, type LucideIcon,
+  Activity, Archive, Bell, BellRing, BookOpen, Boxes, BrainCircuit, Building2, Cable, CloudLightning, CloudRain, CloudSun, Columns3, Database,
+  Factory, FileText, FlaskConical, FlaskRound, Flame, FolderTree, Gauge, GitBranch, Globe2, HeartPulse, History, LayoutDashboard, LayoutGrid,
+  LineChart, ListChecks, Magnet, Map, Microscope, Mountain, Network, Orbit, Plus, PlusSquare, Radar, Satellite, SatelliteDish, ScanSearch,
+  Settings, ShieldAlert, Siren, SlidersHorizontal, Sprout, Sun, TerminalSquare, Thermometer, Tornado, UserRound, Users, Waves, Workflow, Zap,
+  type LucideIcon,
 } from "lucide-react";
 
 export const ICONS: Record<string, LucideIcon> = {
-  Activity, Building2, Cable, CloudRain, CloudSun, Database, Factory, FileText, FlaskConical, Flame, Gauge, GitBranch, Globe2,
-  HeartPulse, History, LineChart, Magnet, Mountain, Network, Orbit, Radar, Satellite, SatelliteDish, Settings, ShieldAlert, Siren,
-  Sun, Users, Waves, Zap, LayoutGrid, PlusSquare, FolderTree, BellRing, Columns3,
-  CloudLightning, Thermometer, Tornado, Sprout, ScanSearch, Workflow, BrainCircuit, Boxes,
+  Activity, Archive, Bell, BellRing, BookOpen, Boxes, BrainCircuit, Building2, Cable, CloudLightning, CloudRain, CloudSun, Columns3, Database,
+  Factory, FileText, FlaskConical, FlaskRound, Flame, FolderTree, Gauge, GitBranch, Globe2, HeartPulse, History, LayoutDashboard, LayoutGrid,
+  LineChart, ListChecks, Magnet, Map, Microscope, Mountain, Network, Orbit, Plus, PlusSquare, Radar, Satellite, SatelliteDish, ScanSearch,
+  Settings, ShieldAlert, Siren, SlidersHorizontal, Sprout, Sun, TerminalSquare, Thermometer, Tornado, UserRound, Users, Waves, Workflow, Zap,
 };

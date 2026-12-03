@@ -128,13 +128,51 @@ async def log():
 
 
 TABLES: dict[str, list[dict]] = {"analysis_jobs": [], "analysis_results": [], "environmental_detections": [], "ingestion_runs": []}
+
+
+def _ui_fixture() -> None:
+    """Phase 4.6: one COMPLETED analysis with SYNTHETIC, clearly labelled values so the standard results page and the
+    printable report can be exercised without live providers. It is a UI fixture, never a scientific result."""
+    import math
+    days = [f"2024-05-{d:02d}" for d in range(1, 32)]
+    t = [round(38 + 5 * math.sin(i / 31 * math.pi), 1) for i in range(31)]
+    p = [round(max(0.0, 3 * math.sin(i / 4)), 1) for i in range(31)]
+    jid, org = "46000000-0000-4000-a000-000000000001", "00000000-0000-4000-a000-00000000000a"
+    TABLES["analysis_jobs"].append({
+        "id": jid, "organisation_id": org, "user_id": "11111111-1111-4111-8111-111111111111", "job_type": "atmospheric_point",
+        "title": "UI test fixture (synthetic values)", "saved": False, "status": "completed", "attempts": 1, "error": None,
+        "input_parameters": {"type": "atmospheric_point", "latitude": 23.18, "longitude": 79.95, "location_name": "Fixture point", "start": "2024-05-01",
+                             "end": "2024-05-31", "variables": ["air_temperature_2m_max", "precipitation"], "reference_start_year": 1991, "reference_end_year": 2020},
+        "selected_datasets": ["synthetic-test-fixtures"], "queued_at": "2026-01-01T00:00:00Z", "started_at": "2026-01-01T00:00:01Z", "finished_at": "2026-01-01T00:00:30Z"})
+    TABLES["analysis_results"].append({"job_id": jid, "organisation_id": org, "data_class": "simulated", "provenance": {"fixture": True}, "created_at": "2026-01-01T00:00:30Z",
+        "result": {
+            "detections": [{"event_id": "fixture-0001", "event_type": "heat_anomaly", "level": "moderate",
+                            "observation_period": {"start": "2024-05-12T00:00:00Z", "end": "2024-05-20T00:00:00Z"},
+                            "detection_methodology": "UI TEST FIXTURE — synthetic values, not an observation", "threshold": {"percentile": 95},
+                            "supporting_measurements": {"peak": 43.0}, "source_datasets": ["synthetic-test-fixtures"], "data_quality": {"coverage_fraction": 1.0},
+                            "scientific_limitations": ["Synthetic fixture for interface tests only."]}],
+            "series": {"air_temperature_2m_max": [[d, v] for d, v in zip(days, t, strict=True)], "precipitation": [[d, v] for d, v in zip(days, p, strict=True)]},
+            "statistics": {"air_temperature_2m_max": {"min": min(t), "mean": round(sum(t) / 31, 2), "median": sorted(t)[15], "max": max(t), "std": 1.0,
+                                                      "percentiles": {"p95": 42.9}, "missing_pct": 0},
+                           "precipitation": {"min": 0, "mean": 1.2, "median": 0.8, "max": 3.0, "std": 1.1, "percentiles": {"p95": 2.9}, "missing_pct": 0}},
+            "trends": {}, "provenance": {"source": "synthetic-test-fixtures", "note": "UI test fixture"},
+            "notes": ["UI TEST FIXTURE: synthetic values generated for interface testing. Not a scientific result."],
+            "limitations": ["Synthetic fixture; no real data."]}})
+
+
+_ui_fixture()
 SERVICE = os.environ.get("E2E_SERVICE_KEY", "e2e-service-key")
 
 
 def _filter(rows, params):
     for k, v in params.items():
-        if k not in ("select", "order", "limit", "offset") and v.startswith("eq."):
+        if k in ("select", "order", "limit", "offset"):
+            continue
+        if v.startswith("eq."):
             rows = [r for r in rows if str(r.get(k)).lower() == v[3:].lower()]
+        elif v.startswith("in.(") and v.endswith(")"):   # PostgREST in.(a,b) — needed now that a completed fixture job exists
+            allowed = {x.strip().strip('"').lower() for x in v[4:-1].split(",")}
+            rows = [r for r in rows if str(r.get(k)).lower() in allowed]
     return rows
 
 
@@ -147,6 +185,10 @@ async def _shim(request: Request, path: str):
 async def rest_rpc(fn: str, request: Request):
     if SHIM is None:
         return JSONResponse({"message": "rpc not available without E2E_DATABASE_URL"}, status_code=404)
+    if fn in ("claim_analysis_jobs", "heartbeat_analysis_job", "recover_expired_analysis_jobs"):
+        # analysis_jobs live in memory in this harness, so the database queue cannot see them: legacy worker mode.
+        # The durable queue is exercised against real PostgreSQL in services/api/tests/test_phase45_jobs.py.
+        return JSONResponse({"code": "PGRST202", "message": "function not found (in-memory jobs)"}, status_code=404)
     return await _shim(request, f"/rest/v1/rpc/{fn}")
 
 

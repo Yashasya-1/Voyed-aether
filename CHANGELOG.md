@@ -2,6 +2,37 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.4.6] — 2026-12-03 — Phase 4.5 (scientific consolidation) + Phase 4.6 (UI/UX redesign)
+
+### Added
+- **Durable job queue** in PostgreSQL: leases, heartbeats, recovery, explicit "Interrupted" failure, active-job de-duplication (409 with the existing id), idempotent retries, memory guard; legacy fallback reported as `jobs.mode`.
+- **Model deployment**: `model_deployments`, `model_promotion_decisions`, `activate_model` / `rollback_model` (super-admin only, requires a decision with all criteria passing, audited); `GET /v1/earth-ai/deployments`; activation and rollback endpoints.
+- **Sentinel-1 preprocessing specification** (`aether-s1-prep/1`), model `input_schema`, `check_compatibility`. Flood results record `model_info` (baseline, active deployment, applied, reasons).
+- Pre-registered FLD-001 promotion criteria C1–C8; `fld001_v2.py` (RTC domain, LOEO, promotion); ATM-001 four variables with ridge/RF; HTW-001 vs IMD 2024 spells; FIR-001 vs MCD64A1.
+- Engine `scientific_status` / `operational_status`.
+- **New interface**: nine workspaces; app shell with breadcrumbs, Ctrl/Cmd+K command palette, service status, UTC clock and alerts bell; light/dark/system theme; standard/research view; reduce-motion preference.
+- New pages: Overview, Earth map workspace (controls · globe · inspector), Space summary, Analysis landing, six-step wizard, standard results page `/analysis/[id]`, printable report `/reports/[id]`, Alerts (active, history, events, notification settings), Research (capability matrix, validation & experiments, datasets, methodology), Settings → Preferences.
+- Shared states (loading, empty, error, cold start, job states); `ScientificDetails` / `ScientificInfo` transparency components.
+- `tests/e2e/ui_phase46.mjs` UI regression gate (axe-core WCAG 2.2 AA, 3 viewports, keyboard, theme, results/report sections); `tests/e2e/prod_smoke.mjs` (owner-run, read-only).
+- Documentation: 25 Phase 4.5 documents and 11 Phase 4.6 documents; before/after screenshots.
+
+### Changed
+- 16 legacy routes redirect permanently (e.g. `/dashboard` → `/overview`, `/administration/*` → `/settings/*`). The default after sign-in is `/overview`.
+- Asset tabs relabelled (Environmental exposure, Conditions & forecasts, Engineering specifications, History, Evidence).
+- Colour tokens adjusted for WCAG AA; filled buttons use `accent-strong`.
+- Upgrade SQL is now `database/supabase_upgrade_to_v0_4_6.sql` (replaces the Phase 4.5 file).
+- API version 0.4.6.
+
+### Fixed
+- Infrastructure overview map always failed (bbox limit 400 deg² < requested 1,600 deg²); limit 3,600 deg² in API and migration 0009.
+- Worker-only queue functions were executable by signed-in users through a blanket grant (revoked).
+- The weather experiment's unseen-station comparison was always empty.
+- Model artefacts were not found when the engines were installed as a package.
+
+### Scientific decisions
+- **No flood model promoted.** The GRD-trained logistic model (test IoU 0.566) is incompatible with the RTC input the API reads (C2/C8 not met). The API keeps the split-based baseline (IoU 0.300), and this is disclosed.
+- ATM, HTW and FIR real-data evaluations await the `phase45` live workflow run; no numbers are reported until then.
+
 ## [0.4.1] — 2026-12-03 — Phase 4 live-data results
 
 ### Added
@@ -18,6 +49,8 @@ All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepacha
 - NOAA ISD-Lite downloads: NCEI retired direct download (301); now read from `noaa-isd-pds` on AWS with NCEI as fallback.
 - Demonstrations workflow wrote an empty `connectivity.json` (`--json` without a path).
 - Catalogue builder resolved model artefacts from the CI runner's absolute path.
+- ATM-001 default periods end at ISD's last update (24 Aug 2025); a year absent on NODD whose NCEI path only redirects is treated as absent, while redirect-only answers still raise.
+- Second live run (`20261203T050717Z_fld001_full`) reproduced the event-holdout results exactly with the corrected selection rule.
 
 ## [0.4.0] — 2026-12-03 — Phase 4: Earth AI and environmental hazard intelligence (real-data validation partial)
 

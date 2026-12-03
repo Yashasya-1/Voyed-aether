@@ -1,0 +1,32 @@
+{
+ "list": {
+  "wall_s": 0.502,
+  "cpu_s": 0.079,
+  "peak_rss_mb_process": 236.4
+ },
+ "download": {
+  "wall_s": 123.906,
+  "cpu_s": 5.198,
+  "peak_rss_mb_process": 316.1
+ },
+ "threshold_methods_and_sampling": {
+  "wall_s": 261.964,
+  "cpu_s": 432.851,
+  "peak_rss_mb_process": 340.0
+ },
+ "ml_training": {
+  "wall_s": 97.577,
+  "cpu_s": 100.738,
+  "peak_rss_mb_process": 451.5
+ },
+ "ml_inference": {
+  "wall_s": 349.768,
+  "cpu_s": 503.021,
+  "peak_rss_mb_process": 451.5
+ },
+ "figures": {
+  "wall_s": 0.367,
+  "cpu_s": 0.367,
+  "peak_rss_mb_process": 451.5
+ }
+}

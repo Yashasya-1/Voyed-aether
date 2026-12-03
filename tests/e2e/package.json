@@ -3,5 +3,8 @@
   "private": true,
   "type": "module",
   "description": "Browser-level UI check (headless Chrome via puppeteer-core). Requires an installed Chrome/Chromium.",
-  "devDependencies": { "puppeteer-core": "^24.0.0" }
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^24.0.0"
+  }
 }

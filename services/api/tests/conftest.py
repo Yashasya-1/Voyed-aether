@@ -102,6 +102,8 @@ class FakeSupabase:
         stateful = self._stateful(request, token)
         if stateful is not None:
             return stateful
+        if path.rsplit("/", 1)[-1] in ("claim_analysis_jobs", "heartbeat_analysis_job", "recover_expired_analysis_jobs"):
+            return httpx.Response(404, json={"code": "PGRST202", "message": "function not found (in-memory jobs: legacy worker mode)"})
         if path.startswith("/rest/v1/") and request.method == "POST":
             assert token == SERVICE_KEY
             return httpx.Response(201, json=[json.loads(request.content)])

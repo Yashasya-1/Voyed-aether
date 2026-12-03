@@ -268,8 +268,10 @@ async def list_assets(domain: Literal["terrestrial", "orbital"] | None = None, c
 @router.get("/assets/map")
 async def assets_map(west: float = Query(..., ge=-180, le=180), south: float = Query(..., ge=-90, le=90), east: float = Query(..., ge=-180, le=180),
                      north: float = Query(..., ge=-90, le=90), user: CurrentUser = Depends(get_current_user), settings: Settings = Depends(get_settings)):
-    if west >= east or south >= north or (east - west) * (north - south) > 400:
-        raise HTTPException(422, detail={"code": "invalid_bbox", "message": "bbox must be ordered and ≤ 400 square degrees"})
+    # Phase 4.6 fix: the limit was 400 deg², smaller than the 40° × 40° India view the Infrastructure overview requests, so its
+    # map always failed with 422. assets_in_bbox is an indexed query over the caller's own assets (RLS), so 3600 deg² is safe.
+    if west >= east or south >= north or (east - west) * (north - south) > 3600:
+        raise HTTPException(422, detail={"code": "invalid_bbox", "message": "bbox must be ordered and ≤ 3600 square degrees"})
     rows = await SupabaseRest(settings).rpc(user.token, "assets_in_bbox", {"west": west, "south": south, "east": east, "north": north})
     feats = [{"type": "Feature", "id": r["id"], "geometry": r["geometry_geojson"],
               "properties": {k: r[k] for k in ("name", "category", "category_label", "group_code", "status", "operational_status", "monitoring_priority")}}

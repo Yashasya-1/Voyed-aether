@@ -11,6 +11,8 @@
 
 All tables below are generated from `reanalysis.json` in the run folder. The original `metrics.json` is left unchanged.
 
+**Reproduced.** A second GitHub Actions run with the corrected code (`experiments/runs/20261203T050717Z_fld001_full`, same dataset version `0300ea7f239fbc12`, seed 42) selected logistic regression from validation data and reproduced every method's test IoU, coverage and bootstrap interval exactly.
+
 **Validation events ['Paraguay', 'Sri-Lanka']**
 
 | Method | Coverage (chips mapped) | IoU [95 % CI] | F1 | Precision | Recall | Mapped area vs reference |

@@ -14,4 +14,4 @@
 
 ## Immediate next steps
 Phase 4 (Earth AI) is implemented — see the [Phase 4 verdict](phase4/PHASE_4_FINAL_VERDICT.md). Next: the [Phase 5 execution plan](phase4/PHASE_5_EXECUTION_PLAN.md).
-First run the "Scientific demonstrations (live data)" workflow and apply `database/supabase_upgrade_to_phase4.sql` (Stage 0).
+First run the "Scientific demonstrations (live data)" workflow and apply `database/supabase_upgrade_to_v0_4_6.sql` (Stage 0; see docs/phase4_5/PHASE_5_UPDATED_EXECUTION_PLAN.md).

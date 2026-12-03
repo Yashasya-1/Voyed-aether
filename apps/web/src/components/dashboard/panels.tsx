@@ -42,7 +42,7 @@ export function DataAvailabilityPanel({ rows, error }: { rows: DataSourceRow[]; 
 export function RecentAnalysesPanel({ rows }: { rows: JobRow[] }) {
   return (
     <Panel>
-      <PanelHeader title="Recent analyses" actions={<Link href="/research/analysis-history" className="text-[11px] text-accent hover:underline">History</Link>} />
+      <PanelHeader title="Recent analyses" actions={<Link href="/analysis/history" className="text-[11px] text-accent hover:underline">History</Link>} />
       <PanelBody>
         {rows.length === 0 ? <p className="text-xs text-faint">No analysis jobs have been run for this organisation.</p> : (
           <ul className="space-y-1.5 text-xs">
@@ -62,7 +62,7 @@ export function RecentAnalysesPanel({ rows }: { rows: JobRow[] }) {
 export function InfrastructurePanel({ assetCount, located, alerts }: { assetCount: number; located: number; alerts: AlertRow[] }) {
   return (
     <Panel>
-      <PanelHeader title="Registered infrastructure & exposure alerts" actions={<Link href="/infrastructure/asset-registry" className="text-[11px] text-accent hover:underline">Registry</Link>} />
+      <PanelHeader title="Registered infrastructure & exposure alerts" actions={<Link href="/infrastructure" className="text-[11px] text-accent hover:underline">Registry</Link>} />
       <PanelBody className="space-y-3">
         <div className="flex gap-6 text-xs">
           <div><div className="num text-xl">{assetCount}</div><div className="text-faint">active assets</div></div>

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ROUTE_REDIRECTS } from "./src/lib/route-redirects";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -11,6 +12,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Phase 4.6 information architecture: old routes redirect permanently so saved links keep working.
+  async redirects() {
+    return ROUTE_REDIRECTS.map((r) => ({ ...r, permanent: true }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,0 +1,15 @@
+{
+ "stations": {},
+ "stations_failed": {
+  "VIDP": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/421810-99999-2026.gz",
+  "VABB": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/430030-99999-2026.gz",
+  "VOMM": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/432790-99999-2026.gz",
+  "VECC": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/428090-99999-2026.gz",
+  "VAAH": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/426470-99999-2026.gz",
+  "VOHS": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/431285-99999-2026.gz",
+  "VIJP": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/423480-99999-2026.gz",
+  "VOBL": "HTTPStatusError: 301 for https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2026/427056-99999-2026.gz"
+ },
+ "error": "fewer than two stations retrieved",
+ "_finished_at": "2026-12-03T05:21:21.116052+00:00"
+}

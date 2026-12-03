@@ -1,0 +1,29 @@
+{
+ "name": "atm001_postprocessing",
+ "seed": 42,
+ "started_at": "2026-12-03T05:21:13.867335+00:00",
+ "start": "2024-01-01",
+ "train_end": "2025-03-31",
+ "val_end": "2025-09-30",
+ "end": "2026-11-23",
+ "stations": [
+  "VIDP",
+  "VABB",
+  "VOMM",
+  "VECC",
+  "VAAH",
+  "VOHS",
+  "VIJP",
+  "VOBL"
+ ],
+ "test_stations": [
+  "VIJP",
+  "VOBL"
+ ],
+ "engine": {
+  "id": "AETHER-ATM-001",
+  "version": "0.1.0"
+ },
+ "forecast_source": "Open-Meteo Previous Runs API, GFS (gfs_seamless)",
+ "observation_source": "NOAA NCEI ISD-Lite"
+}

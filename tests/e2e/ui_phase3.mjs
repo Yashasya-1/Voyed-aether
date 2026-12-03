@@ -25,10 +25,10 @@ async function shot(name, path, ms = 4000) {
 await shot("p3-01-overview", "/infrastructure", 7000);
 await shot("p3-02-terrestrial-list", "/infrastructure/terrestrial", 3000);
 await shot("p3-03-asset-overview", `/infrastructure/assets/${assetId}`, 7000);
-for (const [tab, name] of [["Engineering", "p3-04-asset-engineering"], ["Thresholds", "p3-05-asset-thresholds"], ["Alerts", "p3-06-asset-alerts"], ["Exposure analysis", "p3-07-asset-exposure"]]) {
+for (const [tab, name] of [["Engineering specifications", "p3-04-asset-engineering"], ["Thresholds", "p3-05-asset-thresholds"], ["Alerts", "p3-06-asset-alerts"], ["Environmental exposure", "p3-07-asset-exposure"]]) {
   await page.evaluate((t) => [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent === t)?.click(), tab);
-  await wait(tab === "Exposure analysis" ? 300 : 1500);
-  if (tab === "Exposure analysis") { await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Run assessment"))?.click()); await wait(6000); }
+  await wait(tab === "Environmental exposure" ? 300 : 1500);
+  if (tab === "Environmental exposure") { await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Run assessment"))?.click()); await wait(6000); }
   await page.screenshot({ path: `${out}/${name}.png` });
 }
 result.exposureHonest = await page.evaluate(() => document.body.innerText.includes("Assessment failed") || document.body.innerText.includes("Threshold evaluation"));

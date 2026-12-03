@@ -11,7 +11,7 @@ export function decide(pathname: string, search: string, authenticated: boolean)
   // API route handlers perform their own authentication and answer 401 (no HTML redirect).
   if (pathname.startsWith("/api/")) return { action: "next" };
   if (isPublicPath(pathname)) {
-    if (authenticated && pathname === "/login") return { action: "redirect", to: "/dashboard" };
+    if (authenticated && pathname === "/login") return { action: "redirect", to: "/overview" };
     return { action: "next" };
   }
   if (!authenticated) {

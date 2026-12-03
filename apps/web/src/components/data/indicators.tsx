@@ -33,11 +33,16 @@ export function ProvenanceLine({ p, validTime }: { p: Provenance; validTime?: st
   );
 }
 
+const STARTING = /timed out|unreachable|Backend responded 50[234]|Request failed \(50[234]\)/i;
+
 export function Unavailable({ title = "Data unavailable", message }: { title?: string; message?: string | null }) {
+  const starting = !!message && STARTING.test(message);
   return (
-    <div className="rounded-[var(--radius-sm)] border border-alert/30 bg-alert/5 px-3 py-2 text-xs">
-      <div className="font-semibold text-alert">{title}</div>
-      {message && <div className="mt-0.5 text-muted">{message}</div>}
+    <div role="status" className={`rounded-[var(--radius-sm)] border px-3 py-2 text-xs ${starting ? "border-info/30 bg-info/5" : "border-warn/30 bg-warn/5"}`}>
+      <div className={`font-semibold ${starting ? "text-info" : "text-warn"}`}>{starting ? "The analysis service is starting" : title}</div>
+      {starting
+        ? <div className="mt-0.5 text-muted">The research deployment sleeps when idle and takes up to about a minute to wake. Reload the page shortly.</div>
+        : message && <div className="mt-0.5 text-muted">{message}</div>}
       <div className="mt-1 text-faint">No values are shown in place of missing data.</div>
     </div>
   );

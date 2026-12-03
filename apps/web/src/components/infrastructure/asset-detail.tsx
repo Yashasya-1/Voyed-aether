@@ -10,13 +10,17 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Unavailable } from "@/components/data/indicators";
 import { SeriesChart } from "@/components/data/series-chart";
+import { EmptyState, ErrorState, LoadingState } from "@/components/system/states";
 import { useAether } from "@/lib/science";
 import { formatUtc } from "@/lib/utils";
 import { api, CLASS_LABEL, CLASS_TONE, paramValue, PROVENANCE_LABEL, PROVENANCE_TONE, unit, VAR_LABEL, type AlertRow, type AssetDetail, type Catalogue } from "@/lib/infrastructure";
 import { ParamForm, ThresholdEditor, type ParamEntry, type ThrEntry } from "./registration-wizard";
 
 const AssetMap = dynamic(() => import("./asset-map"), { ssr: false });
-const TABS = ["Overview", "Engineering", "Environmental conditions", "Exposure analysis", "Thresholds", "Historical", "Monitoring", "Alerts", "Provenance", "Limitations"] as const;
+const TABS = ["Overview", "Exposure analysis", "Environmental conditions", "Engineering", "Thresholds", "Monitoring", "Alerts", "Historical", "Provenance", "Limitations"] as const;
+/** Phase 4.6 labels (the spec's asset tabs); internal ids unchanged so links (?assess=1) keep working. */
+const TAB_LABEL: Record<string, string> = { "Exposure analysis": "Environmental exposure", "Environmental conditions": "Conditions & forecasts",
+  Engineering: "Engineering specifications", Historical: "History", Provenance: "Evidence" };
 type Tab = (typeof TABS)[number];
 const SELECT = "h-9 rounded-[var(--radius-md)] border border-line-strong bg-surface px-2 text-sm";
 
@@ -74,7 +78,7 @@ export function AssetDetailView({ id, canWrite, canAck }: { id: string; canWrite
       </div>
       <div role="tablist" aria-label="Asset sections" className="flex flex-wrap gap-1 border-b border-line">
         {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-          className={`-mb-px border-b-2 px-2.5 py-1.5 text-xs ${tab === t ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"}`}>{t}</button>)}
+          className={`-mb-px border-b-2 px-2.5 py-1.5 text-xs ${tab === t ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"}`}>{TAB_LABEL[t] ?? t}</button>)}
       </div>
 
       {tab === "Overview" && <Overview x={x} canWrite={canWrite} reload={d.reload} track={exp?.exposure?.timeline} />}
@@ -392,13 +396,14 @@ function MonitoringTab({ x, canWrite, reload }: { x: AssetDetail; canWrite: bool
   );
 }
 
-export function AlertsList({ assetId, canAck }: { assetId?: string; canAck: boolean }) {
-  const [openOnly, setOpenOnly] = useState(true);
+export function AlertsList({ assetId, canAck, initialOpenOnly = true, title = "Infrastructure alerts" }: { assetId?: string; canAck: boolean; initialOpenOnly?: boolean; title?: string }) {
+  const [openOnly, setOpenOnly] = useState(initialOpenOnly);
   const q = useAether<{ items: AlertRow[] }>(`v1/infrastructure/alerts?open_only=${openOnly}${assetId ? `&asset_id=${assetId}` : ""}&limit=100`);
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <Panel><PanelHeader title="Infrastructure alerts" actions={<label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />open only</label>} />
-      {!q.data ? <PanelBody><Unavailable message={q.error} /></PanelBody> : q.data.items.length === 0 ? <PanelBody><p className="text-xs text-muted">No alerts.</p></PanelBody> : (
+    <Panel><PanelHeader title={title} actions={<label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />open only</label>} />
+      {!q.data ? <PanelBody>{q.loading && !q.kind ? <LoadingState /> : <ErrorState kind={q.kind} message={q.error} retryIn={q.retryIn} onRetry={q.reload} />}</PanelBody>
+        : q.data.items.length === 0 ? <PanelBody><EmptyState title={openOnly ? "No unacknowledged alerts" : "No alerts recorded"}>Alerts are raised when monitoring runs against an asset&apos;s thresholds — on demand or from an external scheduler, not continuously.</EmptyState></PanelBody> : (
         <ul className="divide-y divide-line">{q.data.items.map((a) => (
           <li key={a.id} className="space-y-1 px-3 py-2 text-xs">
             <div className="flex flex-wrap items-center gap-2"><Badge tone={a.severity === "warning" || a.severity === "critical" ? "alert" : "warn"}>{a.severity}</Badge>

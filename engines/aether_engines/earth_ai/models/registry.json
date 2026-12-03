@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03T04:56:30.938515+00:00",
+ "updated_at": "2026-12-03T14:40:21.451444+00:00",
  "models": [
   {
    "model_id": "atm001-indicators",
@@ -26,7 +26,8 @@
     "IMD rainfall categories"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "atm001-mos-t2m",
@@ -52,7 +53,8 @@
     "Wilks (2019)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "chg001-change",
@@ -79,7 +81,8 @@
     "Pettitt (1979)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "cyc001-ibtracs-proximity",
@@ -105,7 +108,8 @@
     "Knapp et al. (2010) IBTrACS"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "drt001-spi-spei",
@@ -133,7 +137,8 @@
     "WMO (2012) SPI User Guide"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "fir001-clustering",
@@ -159,7 +164,8 @@
     "Ester et al. (1996)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "fir001-fwi",
@@ -186,7 +192,8 @@
     "Lawson & Armitage (2008)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-optical-awei-nsh",
@@ -221,8 +228,9 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033728Z_fld001_sample"
-   ]
+    "experiments/runs/20261203T050711Z_fld001_sample"
+   ],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-optical-mndwi",
@@ -257,8 +265,9 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033728Z_fld001_sample"
-   ]
+    "experiments/runs/20261203T050711Z_fld001_sample"
+   ],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-sar-change-detection",
@@ -285,7 +294,8 @@
     "Twele et al. (2016)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-sar-gradient-boosting",
@@ -353,8 +363,22 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {
+    "preprocessing_version": "aether-s1-prep/1",
+    "accepted_sources": [
+     "s1-grd-gee-sigma0-db/1"
+    ],
+    "bands": [
+     "VV",
+     "VH"
+    ],
+    "units": "dB",
+    "feature_set": "s1-flood-features/1",
+    "max_pixel_spacing_m": 12.0,
+    "speckle_filter": "Lee 7\u00d77, ENL 4.4, inside feature computation (never applied by the caller)"
+   }
   },
   {
    "model_id": "fld001-sar-ki-vh-lee",
@@ -431,9 +455,10 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033728Z_fld001_sample",
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050711Z_fld001_sample",
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-sar-logistic",
@@ -515,8 +540,22 @@
     "bytes": 676
    },
    "evidence": [
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {
+    "preprocessing_version": "aether-s1-prep/1",
+    "accepted_sources": [
+     "s1-grd-gee-sigma0-db/1"
+    ],
+    "bands": [
+     "VV",
+     "VH"
+    ],
+    "units": "dB",
+    "feature_set": "s1-flood-features/1",
+    "max_pixel_spacing_m": 12.0,
+    "speckle_filter": "Lee 7\u00d77, ENL 4.4, inside feature computation (never applied by the caller)"
+   }
   },
   {
    "model_id": "fld001-sar-otsu-vh-lee",
@@ -594,9 +633,10 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033728Z_fld001_sample",
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050711Z_fld001_sample",
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {}
   },
   {
    "model_id": "fld001-sar-random-forest",
@@ -665,8 +705,22 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {
+    "preprocessing_version": "aether-s1-prep/1",
+    "accepted_sources": [
+     "s1-grd-gee-sigma0-db/1"
+    ],
+    "bands": [
+     "VV",
+     "VH"
+    ],
+    "units": "dB",
+    "feature_set": "s1-flood-features/1",
+    "max_pixel_spacing_m": 12.0,
+    "speckle_filter": "Lee 7\u00d77, ENL 4.4, inside feature computation (never applied by the caller)"
+   }
   },
   {
    "model_id": "fld001-sar-splitbased-otsu-vh",
@@ -752,9 +806,10 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T033728Z_fld001_sample",
-    "experiments/runs/20261203T033734Z_fld001_full"
-   ]
+    "experiments/runs/20261203T050711Z_fld001_sample",
+    "experiments/runs/20261203T050717Z_fld001_full"
+   ],
+   "input_schema": {}
   },
   {
    "model_id": "fld002-hand-screening",
@@ -783,7 +838,8 @@
     "Beven & Kirkby (1979)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "fus001-alignment",
@@ -808,7 +864,8 @@
     "\u2014"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "htw001-imd-percentile",
@@ -837,7 +894,8 @@
     "Stull (2011)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "prd001-gev",
@@ -862,7 +920,8 @@
     "Coles (2001)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   },
   {
    "model_id": "prd001-isotonic-calibration",
@@ -888,7 +947,8 @@
     "Wilks (2019)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [],
+   "input_schema": {}
   }
  ]
 }

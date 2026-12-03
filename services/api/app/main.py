@@ -20,10 +20,10 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Single-process deployment assumption (Dockerfile runs one uvicorn worker): jobs left queued/processing
-    # by a previous process can never finish, so they are marked failed instead of hanging forever.
-    await jobs.recover_interrupted()
+    # Durable job worker (Phase 4.5): recovers expired leases, then claims queued jobs from the database.
+    await jobs.WORKER.start()
     yield
+    await jobs.WORKER.stop()
 
 
 def create_app() -> FastAPI:

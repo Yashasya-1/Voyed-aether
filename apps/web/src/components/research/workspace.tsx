@@ -16,7 +16,7 @@ type JobType = "atmospheric_point" | "space_weather_history" | "sentinel2_indice
 interface Job { id: string; job_type: JobType; title: string | null; saved: boolean; status: string; queued_at: string; finished_at: string | null; error: { message?: string } | null }
 const TONE: Record<string, "ok" | "accent" | "neutral" | "alert"> = { completed: "ok", processing: "accent", queued: "neutral", failed: "alert", cancelled: "neutral" };
 const ENV_VARS = ["air_temperature_2m_max", "precipitation", "wind_speed_10m_max", "surface_pressure", "air_temperature_2m", "air_temperature_2m_min", "relative_humidity_2m"];
-const TYPE_LABEL: Record<JobType, string> = { atmospheric_point: "Environmental anomaly analysis (AETHER-ENV-001)", space_weather_history: "Historical space weather (AETHER-SW-001)",
+export const TYPE_LABEL: Record<JobType, string> = { atmospheric_point: "Environmental anomaly analysis (AETHER-ENV-001)", space_weather_history: "Historical space weather (AETHER-SW-001)",
   sentinel2_indices: "Sentinel-2 NDVI / NDWI" };
 
 export function Workspace({ organisationId }: { organisationId: string }) {
@@ -178,7 +178,7 @@ function Detections({ items }: { items: Detection[] }) {
   );
 }
 
-function AtmosResult({ r }: { r: Record<string, any> }) {
+export function AtmosResult({ r }: { r: Record<string, any> }) {
   return (
     <>
       <section><h3 className="label-caps mb-1">Detections — conditions requiring further investigation</h3><Detections items={r.detections} />
@@ -199,7 +199,7 @@ function AtmosResult({ r }: { r: Record<string, any> }) {
   );
 }
 
-function SwResult({ r }: { r: Record<string, any> }) {
+export function SwResult({ r }: { r: Record<string, any> }) {
   return (
     <>
       <section><h3 className="label-caps mb-1">Classifications</h3><Detections items={r.detections} /></section>
@@ -211,7 +211,7 @@ function SwResult({ r }: { r: Record<string, any> }) {
   );
 }
 
-function S2Result({ r, id }: { r: Record<string, any>; id: string }) {
+export function S2Result({ r, id }: { r: Record<string, any>; id: string }) {
   if (r.status === "no_scene") return <p className="text-warn">{r.message}</p>;
   return (
     <>

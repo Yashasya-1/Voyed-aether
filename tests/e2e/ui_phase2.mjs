@@ -24,7 +24,7 @@ await new Promise((r) => setTimeout(r, 1500));
 await page.click("button.w-full");
 await new Promise((r) => setTimeout(r, 4000));
 await page.screenshot({ path: `${out}/p2-04-atmospheric.png` });
-await page.goto(WEB + "/dashboard?view=earth", { waitUntil: "load" });
+await page.goto(WEB + "/overview", { waitUntil: "load" });
 await page.waitForSelector(".cesium-widget canvas", { timeout: 45000 });
 await new Promise((r) => setTimeout(r, 5000));
 await page.click('button[aria-label="Layers"]');

@@ -28,6 +28,8 @@ from aether_engines.earth_ai import fusion as FUS
 from aether_engines.earth_ai import hazard_exposure as HX
 from aether_engines.earth_ai import heatwave as HTW
 from aether_engines.earth_ai import hydrology as HYD
+from aether_engines.earth_ai import model_registry as MR
+from aether_engines.earth_ai import s1_preprocessing as PP
 from aether_engines.earth_ai import wildfire as FIR
 from aether_engines.earth_observation import raster as R
 from aether_engines.geospatial import geo001 as G
@@ -68,6 +70,32 @@ def read_decimated(href: str, bbox: tuple[float, float, float, float], band: int
             arr[arr == src.nodata] = np.nan
         t = src.window_transform(win) * src.window_transform(win).scale(win.width / shape_out[1], win.height / shape_out[0])
         return R.Raster(arr, t, src.crs.to_string()), abs(src.transform.a) * f
+
+
+# ---------------------------------------------------------------------------- model deployment (Phase 4.5)
+_DEPLOY_CACHE: dict[str, tuple[float, dict | None]] = {}
+DEPLOY_TTL_S = 60.0
+
+
+async def active_deployment(engine: str) -> dict | None:
+    """The model a super-admin activated for this engine (model_deployments), or None → built-in baseline.
+    Cached for 60 s; a database without the Phase 4.5 table means 'no deployment'."""
+    import time as _t
+    hit = _DEPLOY_CACHE.get(engine)
+    if hit and _t.monotonic() - hit[0] < DEPLOY_TTL_S:
+        return hit[1]
+    try:
+        rows = await SupabaseRest(get_settings()).admin_select("model_deployments", {"select": "model_id,version,activated_at,decision_id",
+                                                                                     "engine": f"eq.{engine}", "active": "is.true", "limit": "1"})
+        dep = rows[0] if rows else None
+    except Exception:  # noqa: BLE001 — table absent (database not upgraded) or Supabase briefly unreachable: baseline
+        dep = None
+    _DEPLOY_CACHE[engine] = (_t.monotonic(), dep)
+    return dep
+
+
+def model_registry() -> MR.Registry:
+    return MR.Registry(MR.DEFAULT_REGISTRY)
 
 
 async def _signed(pc, collection: str, href: str) -> str:
@@ -172,14 +200,55 @@ async def flood_detection(p: dict, job: dict) -> dict:
     except Exception as exc:  # noqa: BLE001 — optional reference; absence is reported
         jrc_note = f"JRC surface water unavailable: {type(exc).__name__}"
     key = "vh_db" if band == "vh" else "vv_db"
+    baseline_id = "fld001-sar-splitbased-otsu-vh" if p.get("method", "otsu") == "otsu" else "fld001-sar-ki-vh-lee"
+    model_info: dict[str, Any] = {"baseline": baseline_id, "active_deployment": None, "applied": baseline_id, "not_applied_reasons": [],
+                                  "input": {"source": "s1-rtc-pc-gamma0-linear/1", "effective_pixel_spacing_m": round(eff, 1)}}
+    dep = await active_deployment(FLD.ENGINE["id"])
+    model_water = None
+    if dep:
+        model_info["active_deployment"] = f"{dep['model_id']}@{dep['version']}"
+        card = model_registry().cards.get(f"{dep['model_id']}@{dep['version']}")
+        reasons = [] if card else ["the activated model is not in this API build's registry"]
+        if card:
+            reasons += PP.check_compatibility(card.input_schema, PP.InputDescriptor("s1-rtc-pc-gamma0-linear/1", ("VV", "VH"), eff))
+        if not reasons:
+            try:
+                other = "vv" if band == "vh" else "vh"
+                o_r, _ = await asyncio.to_thread(read_decimated, await _signed(pc, "sentinel-1-rtc", post_item["assets"][other]), bbox)
+                vv = PP.standardise(o_r.data if other == "vv" else post_r.data, "s1-grd-gee-sigma0-db/1")    # already dB here
+                vh = PP.standardise(post_r.data if other == "vv" else o_r.data, "s1-grd-gee-sigma0-db/1")
+                model_water = await asyncio.to_thread(_apply_flood_model, card, vv, vh, perm)
+            except Exception as exc:  # noqa: BLE001 — never silently fall through: the reason is reported
+                reasons.append(f"model could not be applied: {type(exc).__name__}: {str(exc)[:160]}")
+        if reasons:
+            model_info["not_applied_reasons"] = reasons
+        else:
+            model_info["applied"] = card.key
     res = await asyncio.to_thread(FLD.detect_sar, FLD.SarInput(**{key: post_r.data}, acquired=post_item["datetime"]),
                                   FLD.SarInput(**{key: pre_db}, acquired=pre_item["datetime"]) if pre_db is not None else None,
                                   band.upper(), p.get("method", "otsu"), True, True, None, perm if pre_db is None else None)
     prov = {"post_scene": {k: post_item[k] for k in ("id", "datetime", "relative_orbit", "orbit_state", "platform")},
             "pre_scene": {k: pre_item[k] for k in ("id", "datetime", "relative_orbit")} if pre_item else None, "permanent_water": jrc_note,
             "search": post["provenance"], "effective_resolution_m": round(eff, 1)}
+    if model_water is not None:
+        # learned model replaces the threshold water/non-water decision; permanence still from JRC (no change detection)
+        cls_m = np.full(model_water.shape, FLD.CLASS_EXCLUDED, np.uint8)
+        valid = np.isfinite(post_r.data)
+        cls_m[valid & ~model_water] = FLD.CLASS_NOT_WATER
+        if perm is not None:
+            cls_m[valid & model_water & ~perm] = FLD.CLASS_FLOOD
+            cls_m[valid & model_water & perm] = FLD.CLASS_PERMANENT
+        else:
+            cls_m[valid & model_water] = FLD.CLASS_WATER_UNKNOWN
+        res = {**{k: v for k, v in res.items() if k != "classes"}, "status": "ok", "classes": cls_m, "method": f"learned model {model_info['applied']}",
+               "threshold_db": None, "change_detection": {"applied": False, "reason": "learned model path: change detection not applied"}}
+        res.setdefault("bimodality", None)
+        for k in ("exclusions", "threshold_sensitivity_pixels", "uncertainty", "band", "split_based"):
+            res.setdefault(k, None)
+        pre_db = None
+    prov["model"] = model_info
     if res["status"] != "ok":
-        return {"status": "abstained", "reason": res["reason"], "provenance": prov, "engine": FLD.ENGINE,
+        return {"status": "abstained", "reason": res["reason"], "provenance": prov, "engine": FLD.ENGINE, "model": model_info,
                 "explanation": EXPL.explain("flood_detection", res)}
     cls = res.pop("classes")
     r4326 = R.reproject(R.Raster(cls.astype("float32"), post_r.transform, post_r.crs), "EPSG:4326", resampling="nearest")
@@ -197,14 +266,17 @@ async def flood_detection(p: dict, job: dict) -> dict:
     rest = SupabaseRest(get_settings())
     limits = list(FLD.LIMITATIONS) + ([] if pre_db is not None else ["No pre-event image from the same orbit was found: change detection not applied."])
     eid = await store_hazard(rest, job, hazard_type, "observed", FLD.ENGINE, {"areas": summary, "threshold_db": res["threshold_db"]}, prov, limits,
-                             fc["features"], observed_at=post_item["datetime"], model=("fld001-sar-splitbased-otsu-vh" if res.get("split_based") else "fld001-sar-otsu-vh-lee", None))
+                             fc["features"], observed_at=post_item["datetime"],
+                             model=(model_info["applied"].split("@")[0], model_info["applied"].split("@")[1]) if "@" in model_info["applied"]
+                             else ("fld001-sar-splitbased-otsu-vh" if res.get("split_based") else "fld001-sar-otsu-vh-lee", None))
     assets = await org_assets(rest, job["organisation_id"], bbox)
     hz = {"hazard_type": hazard_type, "features": fc, "observed_at": post_item["datetime"], "source": "Sentinel-1 RTC (Planetary Computer)",
           "method": res["method"], "kind": "observed"}
     exposure = [HX.footprint_exposure(a["id"], a["name"], a["geom"], hz) for a in assets]
     n_exp = await store_exposure(rest, job, exposure, eid)
     result = {"status": "ok", "engine": FLD.ENGINE, "hazard_type": hazard_type, "hazard_event_id": eid, "observed_at": post_item["datetime"],
-              "method": f"{res['method']} threshold on Lee-filtered {res['band']} ({'split-based' if res.get('split_based') else 'global'})",
+              "method": res["method"] if model_water is not None else f"{res['method']} threshold on Lee-filtered {res['band']} ({'split-based' if res.get('split_based') else 'global'})",
+              "model": model_info,
               "threshold_db": res["threshold_db"], "bimodality": res["bimodality"], "change_detection": res["change_detection"],
               "exclusions": res["exclusions"], "areas": summary, "threshold_sensitivity_pixels": res["threshold_sensitivity_pixels"],
               "uncertainty": res["uncertainty"], "polygons": fc, "exposure": exposure, "exposure_records": n_exp, "provenance": prov,
@@ -213,6 +285,24 @@ async def flood_detection(p: dict, job: dict) -> dict:
     result["explanation"] = EXPL.explain("flood_detection", result, sources=[{"provider": "ESA Copernicus via Planetary Computer", "dataset": "Sentinel-1 RTC",
                                                                               "kind": "satellite_derived", "time": post_item["datetime"]}], exposure=exposure)
     return result
+
+
+def _apply_flood_model(card: MR.ModelCard, vv_db: np.ndarray, vh_db: np.ndarray, perm: np.ndarray | None) -> np.ndarray:
+    """Features exactly as declared by the model's input schema (s1-flood-features/1 [+jrc]); probability ≥ 0.5."""
+    m = MR.load_artefact(card)
+    f = FLD.sar_features(vv_db, vh_db)
+    fs = str(card.input_schema.get("feature_set", ""))
+    if "jrc" in fs:
+        f = np.concatenate([f, (perm if perm is not None else np.zeros(vv_db.shape, bool)).astype(np.float32)[..., None]], axis=-1)
+    if "terrain" in fs or "all" in fs:
+        raise MR.UnsafeArtefact("terrain features are not available in the operational flood path")
+    X = f.reshape(-1, f.shape[-1])
+    ok = np.all(np.isfinite(X), axis=1)
+    out = np.zeros(len(X), bool)
+    if ok.any():
+        pr = np.asarray(m.predict_proba(X[ok]))
+        out[ok] = (pr[:, 1] if pr.ndim == 2 else pr) >= 0.5
+    return out.reshape(vv_db.shape)
 
 
 # ============================================================================ FLD-002

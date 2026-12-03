@@ -29,7 +29,7 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def login(client: httpx.Client, email: str, password: str, remember: bool = True) -> httpx.Response:
     """Invoke the login server action exactly as React's form submission does."""
-    files = {"_1_email": (None, email), "_1_password": (None, password), "_1_next": (None, "/dashboard")}
+    files = {"_1_email": (None, email), "_1_password": (None, password), "_1_next": (None, "/overview")}
     if remember:
         files["_1_remember"] = (None, "on")
     files["0"] = (None, '[{},"$K1"]')  # React's encodeReply appends the root model last
@@ -50,9 +50,9 @@ def phase3(c: httpx.Client, v: httpx.Client) -> None:
     import os
     b = httpx.Client(base_url=WEB, follow_redirects=False, timeout=60)
     login(b, "admin.beta@example.com", "Beta-Pass-42")
-    for path, marker in [("/infrastructure", "Infrastructure Overview"), ("/infrastructure/terrestrial", "Terrestrial Infrastructure"),
-                         ("/infrastructure/orbital", "Orbital Infrastructure"), ("/infrastructure/new", "Register Asset"), ("/infrastructure/groups", "Asset Groups"),
-                         ("/infrastructure/monitoring", "Monitoring"), ("/infrastructure/alerts", "Infrastructure Alerts"), ("/infrastructure/compare", "Compare Assets")]:
+    for path, marker in [("/infrastructure", "Your registered terrestrial and orbital assets"), ("/infrastructure/terrestrial", "Terrestrial Infrastructure"),
+                         ("/infrastructure/orbital", "Orbital Infrastructure"), ("/infrastructure/new", "Guided registration"), ("/infrastructure/groups", "Asset Groups"),
+                         ("/infrastructure/monitoring", "Monitoring"), ("/alerts", "Unacknowledged alerts"), ("/infrastructure/compare", "Side-by-side exposure")]:
         r = c.get(path)
         check(f"P3 page {path} renders", r.status_code == 200 and marker in r.text, str(r.status_code))
     r = v.get("/infrastructure/new")
@@ -117,7 +117,7 @@ def phase4(c: httpx.Client, v: httpx.Client) -> None:
     login(b, "admin.beta@example.com", "Beta-Pass-42")
     for path, marker in [("/earth/earth-ai", "Earth AI Overview"), ("/earth/flood-intelligence", "Flood Intelligence"), ("/earth/extreme-weather", "Extreme Weather"),
                          ("/earth/heatwave-intelligence", "Heatwave"), ("/earth/wildfire-intelligence", "Wildfire"), ("/earth/cyclone-intelligence", "Cyclone"),
-                         ("/earth/drought-intelligence", "Drought"), ("/earth/change-detection", "Change Detection"), ("/earth/forecast-workspace", "Forecast Workspace"),
+                         ("/earth/drought-intelligence", "Drought"), ("/earth/change-detection", "Change Detection"), ("/analysis/forecast", "Forecast Workspace"),
                          ("/earth/historical-events", "Historical Event"), ("/research/model-registry", "Model Registry"), ("/research/model-performance", "Model Performance")]:
         r = c.get(path)
         check(f"P4 page {path} renders", r.status_code == 200 and marker in r.text, str(r.status_code))
@@ -162,7 +162,7 @@ def run() -> int:
     anon = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
 
     # 1 Unauthenticated users cannot access protected pages
-    for path in ["/dashboard", "/space/space-weather", "/administration/user-management", "/infrastructure/asset-registry", "/update-password"]:
+    for path in ["/overview", "/space/space-weather", "/settings/team", "/infrastructure", "/analysis/new", "/update-password"]:
         r = anon.get(path)
         check(f"unauthenticated {path} → redirect to /login", r.status_code in (307, 308) and r.headers.get("location", "").startswith("/login"), f"{r.status_code} {r.headers.get('location')}")
     r = anon.get("/api/aether/v1/system/status")
@@ -181,12 +181,14 @@ def run() -> int:
     r = login(c, "admin.alpha@example.com", "Correct-Horse-42")
     auth_cookies = [k for k in c.cookies.keys() if k.startswith("sb-")]
     check("valid login sets Supabase session cookies", bool(auth_cookies), f"status={r.status_code} redirect={r.headers.get('x-action-redirect')} cookies={auth_cookies}")
-    check("valid login redirects to /dashboard", (r.headers.get("x-action-redirect") or "").startswith("/dashboard"), str(r.headers.get("x-action-redirect")))
+    check("valid login redirects to /overview", (r.headers.get("x-action-redirect") or "").startswith("/overview"), str(r.headers.get("x-action-redirect")))
 
     # 4 Dashboard loads; frontend ↔ backend; no fabricated measurements
-    r = c.get("/dashboard")
-    check("dashboard loads for authorised user", r.status_code == 200 and "Mission Control" in r.text, str(r.status_code))
-    check("dashboard shows role-appropriate navigation (org admin sees User Management)", "User Management" in r.text and "System Health" not in r.text)
+    r = c.get("/overview")
+    check("overview loads for authorised user", r.status_code == 200 and "What needs attention" in r.text and "Unacknowledged alerts" in r.text, str(r.status_code))
+    check("navigation is role-appropriate (org admin sees Team, not System)", "/settings/team" in r.text and "/settings/system" not in r.text)
+    check("nine workspaces in the primary navigation", all(f'href="{h}"' in r.text for h in ["/overview", "/earth", "/space", "/infrastructure", "/analysis", "/alerts", "/reports", "/research", "/settings"]))
+    r = c.get("/space/space-weather")
     kp_unavailable = "Kp index unavailable" in r.text and "No values are shown in place of missing data" in r.text
     kp_live = "Latest Kp" in r.text and "NOAA SWPC" in r.text
     check("Kp panel shows sourced data or an explicit 'unavailable' state (never invented)", kp_unavailable or kp_live, "unavailable" if kp_unavailable else "live")
@@ -201,36 +203,60 @@ def run() -> int:
     # 5 Navigation works
     for path, marker in [("/space/space-weather", "Geomagnetic activity — planetary Kp"), ("/space/orbital-monitoring", "Propagated positions"),
                          ("/infrastructure/terrestrial", "Terrestrial Infrastructure"), ("/earth/land-surface-analysis", "Not yet implemented"),
-                         ("/research/analysis-history", "Jobs"), ("/administration/user-management", "Invite a member"), ("/administration/settings", "Account")]:
+                         ("/analysis/history", "Jobs"), ("/settings/team", "Invite a member"), ("/settings", "Account")]:
         r = c.get(path)
         check(f"navigate {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
+    # 5b Phase 4.6 workspaces and permanent redirects from Phase 1–4 URLs
+    for path, marker in [("/earth", "Find a place"), ("/space", "Space weather now"), ("/analysis", "Recent"), ("/analysis/new", "What do you want to know?"),
+                         ("/alerts/history", "All alerts"), ("/alerts/events", "Hazard results from Earth engines"), ("/alerts/preferences", "How alerts are raised"),
+                         ("/reports", "Completed analyses"), ("/research", "Earth engines"), ("/research/validation", "Model deployments"),
+                         ("/research/datasets", "Training and evaluation datasets"), ("/research/methodology", "What kind of value is this?"),
+                         ("/settings/preferences", "Scientific detail")]:
+        r = c.get(path)
+        check(f"P4.6 workspace {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
+    for old, new in [("/dashboard", "/overview"), ("/administration/user-management", "/settings/team"), ("/research/scientific-workspace", "/analysis/advanced"),
+                     ("/research/analysis-history", "/analysis/history"), ("/infrastructure/alerts", "/alerts"), ("/earth/forecast-workspace", "/analysis/forecast")]:
+        r = c.get(old)
+        check(f"P4.6 legacy URL {old} redirects to {new}", r.status_code in (301, 307, 308) and r.headers.get("location", "").startswith(new), f"{r.status_code} {r.headers.get('location')}")
+    r = c.get("/analysis/46000000-0000-4000-a000-000000000001")
+    check("P4.6 results page renders a completed analysis (synthetic UI fixture)", r.status_code == 200 and "UI test fixture" in r.text, str(r.status_code))
+    r = c.get("/reports/46000000-0000-4000-a000-000000000001")
+    check("P4.6 report route renders for the organisation", r.status_code == 200, str(r.status_code))
+    rb = httpx.Client(base_url=WEB, follow_redirects=False, timeout=60)
+    login(rb, "admin.beta@example.com", "Beta-Pass-42")
+    r = rb.get("/analysis/46000000-0000-4000-a000-000000000001")
+    check("P4.6 another organisation gets 404 for the analysis (RLS)", r.status_code == 404, str(r.status_code))
+    r = c.get("/analysis/00000000-0000-0000-0000-000000000000")
+    check("P4.6 unknown analysis id → 404 (no existence leak)", r.status_code == 404, str(r.status_code))
     r = c.get("/earth/does-not-exist")
     check("unknown module → 404", r.status_code == 404, str(r.status_code))
 
     # 6 Role restrictions enforced on the server
-    r = c.get("/administration/system-health")
+    r = c.get("/settings/system")
     check("org admin blocked from super-admin page (server redirect)", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""), f"{r.status_code} {r.headers.get('location')}")
     v = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)
     login(v, "viewer.alpha@example.com", "Viewer-Pass-42")
-    r = v.get("/administration/user-management")
+    r = v.get("/settings/team")
     check("viewer blocked from user management (server redirect)", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""), f"{r.status_code}")
-    r = v.get("/research/scientific-workspace")
-    check("viewer blocked from scientific workspace", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
-    r = v.get("/dashboard")
-    check("viewer navigation hides admin modules", r.status_code == 200 and "User Management" not in r.text and "Data Sources" not in r.text)
+    r = v.get("/analysis/advanced")
+    check("viewer blocked from advanced analysis workspace", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
+    r = v.get("/overview")
+    check("viewer navigation hides admin modules", r.status_code == 200 and "/settings/team" not in r.text and "/settings/integrations" not in r.text)
+    r = v.get("/analysis/new")
+    check("viewer blocked from the analysis wizard", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
 
     # 7 Secrets are not exposed in HTML
-    html = c.get("/dashboard").text + c.get("/login").text
+    html = c.get("/overview").text + c.get("/login").text
     for needle in ["e2e-service-key", "SUPABASE_SERVICE_ROLE_KEY", "127.0.0.1:8000", "AETHER_API_URL"]:
         check(f"rendered HTML does not contain {needle!r}", needle not in html)
 
     # 7b Phase 2: pages, honest failures with blocked/absent providers, job lifecycle, privacy
     for path, marker in [("/space/solar-observatory", "Latest solar imagery"), ("/earth/atmospheric-analysis", "Location &amp; variables"),
                          ("/earth/satellite-observations", "Sentinel-2 L2A scene search"), ("/earth/wildfire-intelligence", "FIRMS"),
-                         ("/research/scientific-workspace", "New analysis"), ("/space/space-weather", "Official NOAA space weather scales")]:
+                         ("/analysis/advanced", "New analysis"), ("/space/space-weather", "Official NOAA space weather scales")]:
         r = c.get(path)
         check(f"phase 2 page {path}", r.status_code == 200 and marker in r.text, str(r.status_code))
-    r = c.get("/administration/data-sources")
+    r = c.get("/settings/integrations")
     check("org admin blocked from data-source monitor", r.status_code in (307, 308) and "/forbidden" in r.headers.get("location", ""))
     r = c.get("/api/aether/v1/space-weather/solar-wind")
     d = r.json().get("detail", {})
@@ -285,8 +311,8 @@ def run() -> int:
     check("sign-out clears auth cookies", not any(k.startswith("sb-") and c.cookies.get(k) for k in c.cookies.keys()))
     log = httpx.get(f"{FAKE}/__log").json()["log"]
     check("sign-out revoked the session at the auth server", "logout:admin.alpha@example.com" in log, str(log))
-    r = c.get("/dashboard")
-    check("after sign-out, dashboard redirects to login", r.status_code in (307, 308) and "/login" in r.headers.get("location", ""))
+    r = c.get("/overview")
+    check("after sign-out, overview redirects to login", r.status_code in (307, 308) and "/login" in r.headers.get("location", ""))
 
     # 9 Remember-me off ⇒ session cookies without Max-Age
     s = httpx.Client(base_url=WEB, follow_redirects=False, timeout=30)

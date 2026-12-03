@@ -1,0 +1,71 @@
+{
+ "method": "Sum of JS chunks referenced by each route's client-reference manifest plus root main files; gzip -6. next build (Turbopack), identical dependencies. Cesium is loaded lazily on both versions and is excluded.",
+ "before_v0.4.5-core": {
+  "root": {
+   "raw_kb": 433,
+   "gzip_kb": 129
+  },
+  "(app)/dashboard": {
+   "raw_kb": 1139,
+   "gzip_kb": 366
+  },
+  "(app)/research/scientific-workspace": {
+   "raw_kb": 1128,
+   "gzip_kb": 361
+  },
+  "login": {
+   "raw_kb": 498,
+   "gzip_kb": 150
+  },
+  "(app)/earth/flood-intelligence": {
+   "raw_kb": 551,
+   "gzip_kb": 167
+  },
+  "(app)/infrastructure": {
+   "raw_kb": 547,
+   "gzip_kb": 165
+  }
+ },
+ "after_v0.4.6": {
+  "root": {
+   "raw_kb": 433,
+   "gzip_kb": 129
+  },
+  "(app)/overview": {
+   "raw_kb": 566,
+   "gzip_kb": 173
+  },
+  "(app)/analysis/advanced": {
+   "raw_kb": 1162,
+   "gzip_kb": 371
+  },
+  "login": {
+   "raw_kb": 498,
+   "gzip_kb": 150
+  },
+  "(app)/earth/flood-intelligence": {
+   "raw_kb": 585,
+   "gzip_kb": 178
+  },
+  "(app)/infrastructure": {
+   "raw_kb": 580,
+   "gzip_kb": 176
+  },
+  "(app)/earth": {
+   "raw_kb": 572,
+   "gzip_kb": 175
+  },
+  "(app)/analysis/new": {
+   "raw_kb": 578,
+   "gzip_kb": 177
+  },
+  "(app)/reports/[id]": {
+   "raw_kb": 1182,
+   "gzip_kb": 378
+  },
+  "(app)/research": {
+   "raw_kb": 566,
+   "gzip_kb": 172
+  }
+ }
+}

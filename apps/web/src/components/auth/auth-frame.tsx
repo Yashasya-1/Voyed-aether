@@ -23,15 +23,20 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
           <div className="max-w-md">
             <p className="label-caps">Earth &amp; space infrastructure intelligence</p>
             <p className="mt-3 text-2xl font-light leading-snug text-fg">
-              Observations, forecasts and orbital estimates — each labelled with its source, time and uncertainty.
+              Know which of your assets are exposed to floods, heat, fire, storms and space weather — and how sure the science is.
             </p>
+            <ul className="mt-6 space-y-3 text-sm text-muted">
+              <li><span className="text-fg">Earth hazards.</span> Satellite radar flood mapping, wildfire detections, heatwave and drought indices, weather-model forecasts.</li>
+              <li><span className="text-fg">Space weather and orbits.</span> Official NOAA scales, geomagnetic indices and public satellite element sets.</li>
+              <li><span className="text-fg">Your infrastructure.</span> Register assets and thresholds; see exposure with every value labelled observed, forecast or derived.</li>
+            </ul>
           </div>
           <p className="text-[11px] text-faint">Authorised users only. Activity is logged.</p>
         </div>
       </aside>
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-          <div className="mb-8 lg:hidden"><VoyedWordmark /></div>
+          <div className="mb-8 lg:hidden"><VoyedWordmark /><p className="mt-3 text-xs text-muted">Earth and space hazard intelligence for infrastructure, with every value labelled by source and uncertainty.</p></div>
           <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
           <div className="mt-8">{children}</div>

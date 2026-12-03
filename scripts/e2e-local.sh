@@ -40,9 +40,13 @@ AETHER_API_URL=http://127.0.0.1:8000 SITE_URL=http://127.0.0.1:3000 npx next sta
 for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/login >/dev/null && break; sleep 1; done
 "$PY" "$ROOT/tests/e2e/run_e2e.py"
 if [[ -n "${CHROME_PATH:-}" ]]; then
-  (cd "$ROOT/tests/e2e" && npm install --no-audit --no-fund >/dev/null && mkdir -p "$ROOT/docs/screenshots" && node ui_check.mjs "$ROOT/docs/screenshots")
+  # Phase 1–4 UI scripts are regression checks; their screenshots go to an ignored folder so the screenshots kept in
+  # each phase's docs remain a record of that phase. Phase 4.6 screenshots are the current UI and live in docs/phase4_6.
+  SHOTS="${E2E_SHOTS:-$ROOT/.e2e-screens}"
+  (cd "$ROOT/tests/e2e" && npm install --no-audit --no-fund >/dev/null && mkdir -p "$SHOTS/p1" && node ui_check.mjs "$SHOTS/p1")
   if [[ -f "$ROOT/tests/e2e/.e2e_asset_id" ]]; then
-    (cd "$ROOT/tests/e2e" && mkdir -p "$ROOT/docs/phase3/screenshots" && node ui_phase3.mjs "$ROOT/docs/phase3/screenshots" "$ROOT/tests/e2e/.e2e_asset_id")
+    (cd "$ROOT/tests/e2e" && mkdir -p "$SHOTS/p3" && node ui_phase3.mjs "$SHOTS/p3" "$ROOT/tests/e2e/.e2e_asset_id")
   fi
-  (cd "$ROOT/tests/e2e" && mkdir -p "$ROOT/docs/phase4/screenshots" && node ui_phase4.mjs "$ROOT/docs/phase4/screenshots")
+  (cd "$ROOT/tests/e2e" && mkdir -p "$SHOTS/p4" && node ui_phase4.mjs "$SHOTS/p4")
+  (cd "$ROOT/tests/e2e" && node ui_phase46.mjs "$ROOT/docs/phase4_6/screenshots/after")
 fi

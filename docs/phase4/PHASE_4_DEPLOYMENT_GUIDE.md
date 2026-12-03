@@ -4,6 +4,8 @@ Nothing was deployed by the build session.
 
 ## 1. Database (existing Supabase project)
 
+> **Superseded (v0.4.6):** use `database/supabase_upgrade_to_v0_4_6.sql` — see `docs/phase4_5/PHASE_4_5_DEPLOYMENT_GUIDE.md`.
+
 Supabase → SQL Editor → New query → paste all of **`database/supabase_upgrade_to_phase4.sql`** → Run. It contains the Phase 2, 3 and 4 upgrades and is idempotent (verified from v0.3.0 and from the Phase 1 schema). Check:
 
 ```sql

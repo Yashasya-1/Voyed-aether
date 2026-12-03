@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     # Phase 2: scientific data & compute limits (sized for an 8 GB laptop / free-tier host)
     firms_map_key: SecretStr | None = Field(None, alias="FIRMS_MAP_KEY")
     max_concurrent_jobs: int = Field(2, alias="MAX_CONCURRENT_JOBS")
+    worker_max_rss_mb: int = Field(380, alias="WORKER_MAX_RSS_MB")   # stop claiming new jobs above this process memory
     max_active_jobs_per_user: int = Field(2, alias="MAX_ACTIVE_JOBS_PER_USER")
     job_timeout_s: int = Field(180, alias="JOB_TIMEOUT_SECONDS")
     raster_cache_dir: str = Field(default_factory=lambda: os.path.join(tempfile.gettempdir(), "voyed-aether-rasters"), alias="RASTER_CACHE_DIR")

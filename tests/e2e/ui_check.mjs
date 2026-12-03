@@ -29,15 +29,15 @@ const globe = await page.evaluate(() => {
   return { canvas: !!c, w: c?.width ?? 0, h: c?.height ?? 0, fallback: document.body.innerText.includes("3D globe unavailable"),
     legend: document.body.innerText.match(/Satellites unavailable[^\n]*|SGP4 from CelesTrak[^\n]*/)?.[0] ?? null };
 });
-await page.screenshot({ path: `${out}/03-dashboard-desktop.png` });
+await page.screenshot({ path: `${out}/03-overview-desktop.png` });
 await page.goto(`${WEB}/space/space-weather`, { waitUntil: "load" });
 await page.screenshot({ path: `${out}/04-space-weather.png` });
 await page.goto(`${WEB}/earth/flood-intelligence`, { waitUntil: "load" });
 await page.screenshot({ path: `${out}/05-module-status.png` });
 await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-await page.goto(`${WEB}/dashboard`, { waitUntil: "load" });
+await page.goto(`${WEB}/overview`, { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 4000));
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-await page.screenshot({ path: `${out}/06-dashboard-mobile.png` });
+await page.screenshot({ path: `${out}/06-overview-mobile.png` });
 console.log(JSON.stringify({ alertText, urlAfterLogin: url, globe, mobileHorizontalOverflowPx: overflow, errors: errors.slice(0, 12) }, null, 2));
 await browser.close();

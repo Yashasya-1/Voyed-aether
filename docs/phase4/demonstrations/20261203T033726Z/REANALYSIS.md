@@ -10,6 +10,6 @@ The selection rule has since been corrected. A method may be the default only if
 
 See `docs/phase4/PHASE_4_EVENT_HOLDOUT_RESULTS.md` and `experiments/runs/20261203T033734Z_fld001_full/reanalysis.json` (figures in `plots/reanalysis/`; the original figures are unchanged).
 
-**Demo B.** The demo was blocked because NOAA retired direct ISD-Lite downloads from www.ncei.noaa.gov (HTTP 301 to the NOAA Open Data Dissemination bucket on AWS). The downloader now reads `noaa-isd-pds.s3.amazonaws.com/isd-lite/data/…`, with NCEI kept as a fallback. Demo B needs to be re-run.
+**Demo B.** (Third run `20261203T050710Z`: the NODD download worked, but the run asked for 2026 files that do not exist because ISD stopped in Aug 2025; periods now end on 23 Aug 2025.) The demo was blocked because NOAA retired direct ISD-Lite downloads from www.ncei.noaa.gov (HTTP 301 to the NOAA Open Data Dissemination bucket on AWS). The downloader now reads `noaa-isd-pds.s3.amazonaws.com/isd-lite/data/…`, with NCEI kept as a fallback. Demo B needs to be re-run.
 
 **connectivity.json** is empty because the workflow passed `--json` with no path. This is fixed in the workflow.

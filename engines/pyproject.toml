@@ -17,3 +17,7 @@ experiments = ["matplotlib>=3.8"]
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["aether_engines*", "aether_ingest*"]
+
+[tool.setuptools.package-data]
+# model registry and verified artefacts must ship with non-editable installs (the API container)
+aether_engines = ["earth_ai/models/*.json", "earth_ai/models/artefacts/*.json", "earth_ai/models/artefacts/*.skops"]

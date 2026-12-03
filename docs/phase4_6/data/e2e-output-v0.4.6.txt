@@ -1,0 +1,145 @@
+PASS  unauthenticated /overview → redirect to /login                                                    
+PASS  unauthenticated /space/space-weather → redirect to /login                                         
+PASS  unauthenticated /settings/team → redirect to /login                                               
+PASS  unauthenticated /infrastructure → redirect to /login                                              
+PASS  unauthenticated /analysis/new → redirect to /login                                                
+PASS  unauthenticated /update-password → redirect to /login                                             
+PASS  unauthenticated API bridge → 401                                                                  
+PASS  login page renders with Voyed branding                                                            
+PASS  invalid credentials → generic error, no session                                                   
+PASS  unknown account → same generic error (no enumeration)                                             
+PASS  valid login sets Supabase session cookies                                                         
+PASS  valid login redirects to /overview                                                                
+PASS  overview loads for authorised user                                                                
+PASS  navigation is role-appropriate (org admin sees Team, not System)                                  
+PASS  nine workspaces in the primary navigation                                                         
+PASS  Kp panel shows sourced data or an explicit 'unavailable' state (never invented)                   
+PASS  frontend → backend bridge returns backend status                                                  
+PASS  science endpoint failure returns envelope with data=null                                          
+PASS  API bridge refuses non-whitelisted endpoints                                                      
+PASS  navigate /space/space-weather                                                                     
+PASS  navigate /space/orbital-monitoring                                                                
+PASS  navigate /infrastructure/terrestrial                                                              
+PASS  navigate /earth/land-surface-analysis                                                             
+PASS  navigate /analysis/history                                                                        
+PASS  navigate /settings/team                                                                           
+PASS  navigate /settings                                                                                
+PASS  P4.6 workspace /earth                                                                             
+PASS  P4.6 workspace /space                                                                             
+PASS  P4.6 workspace /analysis                                                                          
+PASS  P4.6 workspace /analysis/new                                                                      
+PASS  P4.6 workspace /alerts/history                                                                    
+PASS  P4.6 workspace /alerts/events                                                                     
+PASS  P4.6 workspace /alerts/preferences                                                                
+PASS  P4.6 workspace /reports                                                                           
+PASS  P4.6 workspace /research                                                                          
+PASS  P4.6 workspace /research/validation                                                               
+PASS  P4.6 workspace /research/datasets                                                                 
+PASS  P4.6 workspace /research/methodology                                                              
+PASS  P4.6 workspace /settings/preferences                                                              
+PASS  P4.6 legacy URL /dashboard redirects to /overview                                                 
+PASS  P4.6 legacy URL /administration/user-management redirects to /settings/team                       
+PASS  P4.6 legacy URL /research/scientific-workspace redirects to /analysis/advanced                    
+PASS  P4.6 legacy URL /research/analysis-history redirects to /analysis/history                         
+PASS  P4.6 legacy URL /infrastructure/alerts redirects to /alerts                                       
+PASS  P4.6 legacy URL /earth/forecast-workspace redirects to /analysis/forecast                         
+PASS  P4.6 results page renders a completed analysis (synthetic UI fixture)                             
+PASS  P4.6 report route renders for the organisation                                                    
+PASS  P4.6 another organisation gets 404 for the analysis (RLS)                                         
+PASS  P4.6 unknown analysis id → 404 (no existence leak)                                                
+PASS  unknown module → 404                                                                              
+PASS  org admin blocked from super-admin page (server redirect)                                         
+PASS  viewer blocked from user management (server redirect)                                             
+PASS  viewer blocked from advanced analysis workspace                                                   
+PASS  viewer navigation hides admin modules                                                             
+PASS  viewer blocked from the analysis wizard                                                           
+PASS  rendered HTML does not contain 'e2e-service-key'                                                  
+PASS  rendered HTML does not contain 'SUPABASE_SERVICE_ROLE_KEY'                                        
+PASS  rendered HTML does not contain '127.0.0.1:8000'                                                   
+PASS  rendered HTML does not contain 'AETHER_API_URL'                                                   
+PASS  phase 2 page /space/solar-observatory                                                             
+PASS  phase 2 page /earth/atmospheric-analysis                                                          
+PASS  phase 2 page /earth/satellite-observations                                                        
+PASS  phase 2 page /earth/wildfire-intelligence                                                         
+PASS  phase 2 page /analysis/advanced                                                                   
+PASS  phase 2 page /space/space-weather                                                                 
+PASS  org admin blocked from data-source monitor                                                        
+PASS  blocked provider → 503 'unavailable', no data                                                     
+PASS  missing FIRMS key → credentials_missing, no data                                                  
+PASS  solar image failure is an error, not a placeholder image                                          
+PASS  sources never shown operational without a verified retrieval                                      
+PASS  failed providers reported as failing with error                                                   
+PASS  bridge rejects path traversal                                                                     
+PASS  analyst/admin can submit analysis via bridge                                                      
+PASS  job with unreachable provider fails explicitly (no fabricated result)                             
+PASS  failed job has no results rows                                                                    
+PASS  analysis saved and retrieved                                                                      
+PASS  viewer cannot modify analysis                                                                     
+PASS  unbounded analysis rejected with explanation                                                      
+PASS  viewer cannot submit analyses                                                                     
+PASS  P3 page /infrastructure renders                                                                   
+PASS  P3 page /infrastructure/terrestrial renders                                                       
+PASS  P3 page /infrastructure/orbital renders                                                           
+PASS  P3 page /infrastructure/new renders                                                               
+PASS  P3 page /infrastructure/groups renders                                                            
+PASS  P3 page /infrastructure/monitoring renders                                                        
+PASS  P3 page /alerts renders                                                                           
+PASS  P3 page /infrastructure/compare renders                                                           
+PASS  P3 viewer cannot open the registration wizard                                                     
+PASS  P3 Phase 1 registry URL redirects to the new registry                                             
+PASS  P3 categories via bridge (39 types)                                                               
+PASS  P3 register polygon asset with provenance + threshold + monitoring (real DB, RLS)                 
+PASS  P3 registration report lists missing parameters                                                   
+PASS  P3 asset page renders                                                                             
+PASS  P3 viewer reads asset (same org)                                                                  
+PASS  P3 viewer cannot register (403)                                                                   
+PASS  P3 other organisation gets 404 for the asset                                                      
+PASS  P3 other organisation cannot export or assess it                                                  
+PASS  P3 other organisation's list is empty                                                             
+PASS  P3 other organisation cannot register into org A                                                  
+PASS  P3 multipart CSV import through the bridge (1 created, 1 reported)                                
+PASS  P3 exposure with unreachable provider fails explicitly (no substitute data)                       
+PASS  P3 monitoring execution recorded (success or explicit failure)                                    
+PASS  P3 failed execution stores the error; configuration marked error                                  
+PASS  P3 service role can create alerts (test fixture)                                                  
+PASS  P3 alert visible to the organisation via the bridge                                               
+PASS  P3 other organisation cannot see the alert                                                        
+PASS  P3 viewer cannot acknowledge                                                                      
+PASS  P3 org admin acknowledges alert                                                                   
+PASS  P3 audit history records the registration                                                         
+PASS  P3 archive then restore                                                                           
+PASS  P3 scheduler endpoint is not exposed through the web bridge                                       
+PASS  P3 catalogue lookup: live data or explicit unavailability                                         
+PASS  P4 page /earth/earth-ai renders                                                                   
+PASS  P4 page /earth/flood-intelligence renders                                                         
+PASS  P4 page /earth/extreme-weather renders                                                            
+PASS  P4 page /earth/heatwave-intelligence renders                                                      
+PASS  P4 page /earth/wildfire-intelligence renders                                                      
+PASS  P4 page /earth/cyclone-intelligence renders                                                       
+PASS  P4 page /earth/drought-intelligence renders                                                       
+PASS  P4 page /earth/change-detection renders                                                           
+PASS  P4 page /analysis/forecast renders                                                                
+PASS  P4 page /earth/historical-events renders                                                          
+PASS  P4 page /research/model-registry renders                                                          
+PASS  P4 page /research/model-performance renders                                                       
+PASS  P4 viewer can open the model registry (read-only)                                                 
+PASS  P4 engines via bridge (10, with evidence)                                                         
+PASS  P4 model registry served from the real database (≥ 21 Phase 4 models)                             
+PASS  P4 real-data evaluation (Sen1Floods11 chip) visible                                               
+PASS  P4 case studies listed                                                                            
+PASS  P4 oversized flood area rejected (422)                                                            
+PASS  P4 viewer cannot run Earth AI analyses (403)                                                      
+PASS  P4 other organisation cannot submit for org A (403)                                               
+PASS  P4 flood detection job accepted through the web bridge (202)                                      
+PASS  P4 flood job ends honestly (explicit failure when Sentinel-1 is unreachable; no substitute data)  
+PASS  P4 save analysis configuration (RLS)                                                              
+PASS  P4 other organisation cannot see the configuration                                                
+PASS  P4 delete configuration                                                                           
+PASS  P4 unknown hazard export → 404                                                                    
+PASS  cross-origin sign-out rejected                                                                    
+PASS  sign-out redirects to login                                                                       
+PASS  sign-out clears auth cookies                                                                      
+PASS  sign-out revoked the session at the auth server                                                   
+PASS  after sign-out, overview redirects to login                                                       
+PASS  remember-me off ⇒ auth cookies are session cookies                                                
+144/144 end-to-end checks passed

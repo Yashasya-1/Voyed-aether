@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  const next = safeNextPath(url.searchParams.get("next"), type === "recovery" || type === "invite" ? "/update-password" : "/dashboard");
+  const next = safeNextPath(url.searchParams.get("next"), type === "recovery" || type === "invite" ? "/update-password" : "/overview");
   const fail = NextResponse.redirect(new URL("/login?notice=link-invalid", request.url));
   if (!tokenHash || !type || !ALLOWED_TYPES.includes(type)) return fail;
   const supabase = await createSupabaseServerClient();

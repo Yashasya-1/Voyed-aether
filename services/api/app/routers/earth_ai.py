@@ -23,35 +23,35 @@ from .. import earth_ai_service as svc
 from .. import jobs
 from ..config import Settings, get_settings
 from ..errors import ConfigurationError, forbidden
-from ..security import CurrentUser, get_current_user
+from ..security import CurrentUser, get_current_user, require_super_admin
 from ..supabase_rest import SupabaseRest
 
 router = APIRouter(prefix="/v1/earth-ai", tags=["earth-ai"])
 UUID = r"^[0-9a-fA-F-]{36}$"
 
 ENGINES = [
-    {"id": "AETHER-FLD-001", "name": "Flood detection", "job_type": "flood_detection", "priority": 1, "status": "implemented",
-     "evidence": "Real-data evaluation on 1 Sen1Floods11 chip; full event-holdout experiment runs in GitHub Actions",
+    {"id": "AETHER-FLD-001", "name": "Flood detection", "job_type": "flood_detection", "priority": 1, "scientific_status": "evaluated", "operational_status": "available_baseline", "status": "implemented",
+     "evidence": "Event-holdout evaluation on Sen1Floods11 (446 chips, 11 events): the production split-based baseline scored flood IoU 0.30 and over-maps water; a learned logistic model scored 0.57 but is not compatible with the radiometric-terrain-corrected input used in production, so it is not deployed.",
      "inputs": ["Sentinel-1 RTC (Planetary Computer)", "JRC Global Surface Water"], "limits": {"bbox_deg2": svc.LIMITS["flood_bbox_deg2"], "post_days": 12, "pre_days": 48}},
     {"id": "AETHER-FLD-002", "name": "Flood susceptibility (static) and river-discharge context", "job_type": "flood_susceptibility", "priority": 2,
-     "status": "implemented (screening)", "evidence": "Software tests only", "inputs": ["Copernicus DEM GLO-30", "GloFAS via Open-Meteo"],
+     "scientific_status": "not_validated", "operational_status": "available", "status": "implemented (screening)", "evidence": "Software tests only", "inputs": ["Copernicus DEM GLO-30", "GloFAS via Open-Meteo"],
      "limits": {"bbox_deg2": svc.LIMITS["dem_bbox_deg2"]}},
     {"id": "AETHER-ATM-001", "name": "Extreme weather indicators and forecast exposure", "job_type": "atmospheric_forecast", "priority": 1,
-     "status": "implemented (indicators); post-processing blocked pending real-data validation", "evidence": "Software tests; experiment script ready",
+     "scientific_status": "validation_pending", "operational_status": "available", "status": "implemented (indicators); post-processing blocked pending real-data validation", "evidence": "Indicators come from established weather models. Station-based evaluation of statistical post-processing is in the Phase 4.5 experiment run; no post-processed forecast is issued.",
      "inputs": ["Open-Meteo GFS/ECMWF/best-match"], "limits": {"forecast_days": 7}},
-    {"id": "AETHER-HTW-001", "name": "Heatwave intelligence", "job_type": "heatwave", "priority": 3, "status": "implemented", "evidence": "Software tests; reference formulas checked",
+    {"id": "AETHER-HTW-001", "name": "Heatwave intelligence", "job_type": "heatwave", "priority": 3, "scientific_status": "validation_pending", "operational_status": "available", "status": "implemented", "evidence": "Validation against India Meteorological Department 2024 observed heatwave spells is in the Phase 4.5 experiment run.",
      "inputs": ["NASA POWER 1991–2020", "Open-Meteo forecast"], "limits": {"forecast_days": 10}},
-    {"id": "AETHER-FIR-001", "name": "Wildfire intelligence", "job_type": "wildfire", "priority": 3, "status": "implemented", "evidence": "Software tests; FWI first standard record reproduced",
+    {"id": "AETHER-FIR-001", "name": "Wildfire intelligence", "job_type": "wildfire", "priority": 3, "scientific_status": "validation_pending", "operational_status": "requires_key", "status": "implemented", "evidence": "Comparison of MODIS active fires with MODIS burned area (Uttarakhand 2024) is in the Phase 4.5 experiment run. Requires a NASA FIRMS key on the server.",
      "inputs": ["NASA FIRMS (key required)", "Open-Meteo"], "limits": {"bbox_deg2": svc.LIMITS["fire_bbox_deg2"], "days": 10}},
-    {"id": "AETHER-DRT-001", "name": "Drought intelligence", "job_type": "drought", "priority": 3, "status": "implemented (SPI/SPEI); VCI/TCI not wired to data",
+    {"id": "AETHER-DRT-001", "name": "Drought intelligence", "job_type": "drought", "priority": 3, "scientific_status": "not_validated", "operational_status": "available", "status": "implemented (SPI/SPEI); VCI/TCI not wired to data",
      "evidence": "Software tests", "inputs": ["NASA POWER 1981–present"], "limits": {"scale_months": [1, 24]}},
-    {"id": "AETHER-CYC-001", "name": "Cyclone intelligence", "job_type": "cyclone", "priority": 3, "status": "implemented (historical tracks); official forecast feed not integrated",
+    {"id": "AETHER-CYC-001", "name": "Cyclone intelligence", "job_type": "cyclone", "priority": 3, "scientific_status": "not_validated", "operational_status": "available", "status": "implemented (historical tracks); official forecast feed not integrated",
      "evidence": "Software tests", "inputs": ["IBTrACS v04r01"], "limits": {"max_storms": 50}},
-    {"id": "AETHER-CHG-001", "name": "Environmental change detection", "job_type": "change_detection", "priority": 3, "status": "experimental",
+    {"id": "AETHER-CHG-001", "name": "Environmental change detection", "job_type": "change_detection", "priority": 3, "scientific_status": "not_validated", "operational_status": "experimental", "status": "experimental",
      "evidence": "Software tests", "inputs": ["Sentinel-2 L2A (Earth Search)"], "limits": {"bbox_deg2": svc.LIMITS["change_bbox_deg2"]}},
-    {"id": "AETHER-FUS-001", "name": "Multimodal data fusion", "job_type": "data_fusion", "priority": 1, "status": "implemented", "evidence": "Software tests",
+    {"id": "AETHER-FUS-001", "name": "Multimodal data fusion", "job_type": "data_fusion", "priority": 1, "scientific_status": "not_validated", "operational_status": "available", "status": "implemented", "evidence": "Software tests",
      "inputs": ["Sentinel-1 RTC", "Copernicus DEM", "Open-Meteo GFS"], "limits": {"bbox_deg2": 0.05}},
-    {"id": "AETHER-PRD-001", "name": "Probabilistic forecasting framework", "job_type": None, "priority": 1, "status": "implemented (framework); no calibrated probabilities issued",
+    {"id": "AETHER-PRD-001", "name": "Probabilistic forecasting framework", "job_type": None, "priority": 1, "scientific_status": "not_validated", "operational_status": "framework_only", "status": "implemented (framework); no calibrated probabilities issued",
      "evidence": "Software tests", "inputs": [], "limits": {}},
 ]
 
@@ -303,7 +303,7 @@ async def submit(body: Submission, user: CurrentUser = Depends(get_current_user)
     if not (user.is_super_admin or user.org_role(body.organisation_id) in ("org_admin", "analyst")):
         raise forbidden("Your role in this organisation cannot run analyses.")
     rest = _service(settings)
-    if jobs.active_for(user.id) >= settings.max_active_jobs_per_user:
+    if await jobs.active_count(rest, user.token, user.id) >= settings.max_active_jobs_per_user:
         raise HTTPException(429, detail={"code": "too_many_active_jobs", "message": f"At most {settings.max_active_jobs_per_user} active analyses per user."})
     if body.request.type == "atmospheric_forecast" and body.request.asset_id:
         if not await rest.select_one(user.token, "infrastructure_assets", {"select": "id", "id": f"eq.{body.request.asset_id}",
@@ -312,9 +312,9 @@ async def submit(body: Submission, user: CurrentUser = Depends(get_current_user)
     params = body.request.model_dump(mode="json")
     row = {"organisation_id": body.organisation_id, "user_id": user.id, "job_type": body.request.type, "input_parameters": params,
            "selected_datasets": svc.DATASETS[body.request.type], "title": body.title}
-    job = (await rest.insert(user.token, "analysis_jobs", row))[0]
+    job = await jobs.insert_job(rest, user.token, row)
     jobs.submit(job, user.id)
-    return {"job": job, "message": "Queued. Earth AI analyses run in the API process with bounded memory and a time limit."}
+    return {"job": job, "message": "Queued. Earth AI analyses run in the API process with bounded memory and a time limit; interrupted jobs are retried once."}
 
 
 @router.post("/analyses/{job_id}/cancel")
@@ -428,3 +428,52 @@ async def delete_configuration(config_id: str, user: CurrentUser = Depends(get_c
     if not rows:
         raise HTTPException(404, detail={"code": "not_found", "message": "Configuration not found"})
     return {"deleted": config_id}
+
+
+# ============================================================================= model deployment (Phase 4.5)
+class Activation(BaseModel):
+    model_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,80}$")
+    version: str = Field(pattern=r"^[0-9][0-9A-Za-z.+-]{0,40}$")
+    reason: str = Field(min_length=10, max_length=500)
+
+
+class Rollback(BaseModel):
+    reason: str = Field(min_length=10, max_length=500)
+
+
+ENGINE_IDS = re.compile(r"^AETHER-[A-Z]{3}-\d{3}$")
+
+
+@router.get("/deployments")
+async def deployments(user: CurrentUser = Depends(get_current_user), settings: Settings = Depends(get_settings)):
+    """Which model each engine runs (active and historical). An engine with no active deployment runs its built-in baseline."""
+    rest = SupabaseRest(settings)
+    try:
+        rows = await rest.select(user.token, "model_deployments", {"select": "*", "order": "activated_at.desc", "limit": "200"})
+        decisions = await rest.select(user.token, "model_promotion_decisions", {"select": "id,model_id,version,decision,rule,evidence,decided_at",
+                                                                               "order": "decided_at.desc", "limit": "200"})
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            return {"status": "not_available", "message": "The database has not been upgraded to Phase 4.5 (model_deployments missing).",
+                    "deployments": [], "decisions": []}
+        raise
+    return {"status": "ok", "deployments": rows, "decisions": decisions,
+            "note": "Activation requires a recorded 'promoted' decision whose pre-registered criteria all passed."}
+
+
+@router.post("/deployments/{engine}/activate")
+async def activate(engine: str, body: Activation, user: CurrentUser = Depends(require_super_admin), settings: Settings = Depends(get_settings)):
+    if not ENGINE_IDS.match(engine):
+        raise HTTPException(400, detail={"code": "invalid_engine", "message": "unknown engine identifier"})
+    r = await SupabaseRest(settings).rpc(user.token, "activate_model", {"eng": engine, "mid": body.model_id, "ver": body.version, "why": body.reason})
+    svc._DEPLOY_CACHE.pop(engine, None)
+    return {"deployment": r}
+
+
+@router.post("/deployments/{engine}/rollback")
+async def rollback(engine: str, body: Rollback, user: CurrentUser = Depends(require_super_admin), settings: Settings = Depends(get_settings)):
+    if not ENGINE_IDS.match(engine):
+        raise HTTPException(400, detail={"code": "invalid_engine", "message": "unknown engine identifier"})
+    r = await SupabaseRest(settings).rpc(user.token, "rollback_model", {"eng": engine, "why": body.reason})
+    svc._DEPLOY_CACHE.pop(engine, None)
+    return r

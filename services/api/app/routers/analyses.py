@@ -103,22 +103,21 @@ async def submit(body: Submission, user: CurrentUser = Depends(get_current_user)
     if not (user.is_super_admin or user.org_role(body.organisation_id) in ("org_admin", "analyst")):
         raise forbidden("Your role in this organisation cannot run analyses.")
     rest = _rest(settings)
-    if jobs.active_for(user.id) >= settings.max_active_jobs_per_user:
+    if await jobs.active_count(rest, user.token, user.id) >= settings.max_active_jobs_per_user:
         raise HTTPException(429, detail={"code": "too_many_active_jobs", "message": f"At most {settings.max_active_jobs_per_user} active analyses per user."})
     params = body.request.model_dump(mode="json")
     row = {"organisation_id": body.organisation_id, "user_id": user.id, "job_type": body.request.type, "input_parameters": params,
            "selected_datasets": {"atmospheric_point": ["nasa-power"], "space_weather_history": ["gfz-kp", "wdc-kyoto-dst"],
                                  "sentinel2_indices": ["earth-search-s2"]}[body.request.type], "title": body.title}
-    created = await rest.insert(user.token, "analysis_jobs", row)   # RLS: analyses.run in this org, status queued
-    job = created[0]
+    job = await jobs.insert_job(rest, user.token, row)   # RLS: analyses.run in this org, status queued; 409 if duplicate
     jobs.submit(job, user.id)
-    return {"job": job, "message": "Queued. Analyses run only while the API process is running (no always-on worker on the free tier)."}
+    return {"job": job, "message": "Queued. Analyses run while the API process is running; if it restarts, the job is retried once, then fails explicitly."}
 
 
 @router.get("")
 async def list_jobs(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=10_000), saved: bool | None = None,
                     user: CurrentUser = Depends(get_current_user), settings: Settings = Depends(get_settings)):
-    params = {"select": "id,organisation_id,job_type,title,saved,status,queued_at,started_at,finished_at,error,input_parameters",
+    params = {"select": "*",   # includes Phase 4.5 attempts/checkpoint when the database has them
               "order": "queued_at.desc", "limit": str(limit), "offset": str(offset)}
     if saved is not None:
         params["saved"] = f"eq.{str(saved).lower()}"

@@ -78,7 +78,7 @@ update public.infrastructure_assets set criticality = 4 where id = 'a3000000-000
 insert into _r select 'Q13 audit log records insert + update diff', count(*) >= 2
   and bool_or(action = 'update' and changes ? 'criticality') from public.asset_audit_log where asset_id = 'a3000000-0000-4000-a000-0000000000a1';
 insert into _r select 'Q14 bbox query returns only own assets', count(*) = 1 from public.assets_in_bbox(70, 20, 80, 30);
-insert into _r select 'Q15 oversized bbox refused', pg_temp.raises($$select * from public.assets_in_bbox(0, 0, 30, 30)$$, array['22023']);
+insert into _r select 'Q15 oversized bbox refused (limit 3600 deg² since v0.4.6)', pg_temp.raises($$select * from public.assets_in_bbox(0, 0, 80, 50)$$, array['22023']);
 
 select public.register_asset('{"organisation_id": "a3aaaaaa-0000-4000-a000-000000000001", "name": "Ref solar farm (TEST)", "category": "solar_farm",
    "geometry_ewkt": "SRID=4326;POLYGON((71.9 27,72 27,72 27.1,71.9 27))"}'::jsonb,

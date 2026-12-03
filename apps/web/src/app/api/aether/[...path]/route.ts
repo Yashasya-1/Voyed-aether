@@ -9,6 +9,8 @@ import { backendUrl } from "@/lib/server-env";
  * GeoTIFF/PNG rasters, CSV downloads) are streamed through unchanged.
  */
 const RULES: { method: string; re: RegExp }[] = [
+  { method: "GET", re: /^health$/ },   // Phase 4.6: cold-start / availability indicator (public liveness endpoint, no data)
+  { method: "GET", re: /^v1\/earth-ai\/deployments$/ },   // Phase 4.5: which model each engine runs (read-only; activation is not bridged)
   { method: "GET", re: /^v1\/(space-weather|solar|atmosphere|eo|orbital|system)(\/[\w.\-]+)*$/ },
   { method: "GET", re: /^v1\/geocode$/ },   // Phase 2 globe place search (was missing from the bridge allow-list — fixed in Phase 3)
   { method: "GET", re: /^v1\/sources(\/limits)?$/ },

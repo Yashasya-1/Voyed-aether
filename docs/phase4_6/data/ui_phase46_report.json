@@ -1,0 +1,540 @@
+{
+  "loginRedirect": "http://127.0.0.1:3000/overview",
+  "loginMs": 139,
+  "pages": {
+    "/overview": {
+      "desktop_status": 200,
+      "desktop_loadMs": 124,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Overview"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 416,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 257,
+      "mobile_overflowPx": 0
+    },
+    "/earth": {
+      "desktop_status": 200,
+      "desktop_loadMs": 320,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Earth Intelligence"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 103,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 322,
+      "mobile_overflowPx": 0
+    },
+    "/space": {
+      "desktop_status": 200,
+      "desktop_loadMs": 275,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Space Intelligence"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 223,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 56,
+      "mobile_overflowPx": 0
+    },
+    "/infrastructure": {
+      "desktop_status": 200,
+      "desktop_loadMs": 82,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Infrastructure"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 176,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 192,
+      "mobile_overflowPx": 0
+    },
+    "/analysis": {
+      "desktop_status": 200,
+      "desktop_loadMs": 230,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Analysis"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 131,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 68,
+      "mobile_overflowPx": 0
+    },
+    "/analysis/new": {
+      "desktop_status": 200,
+      "desktop_loadMs": 153,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "New analysis"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 160,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 81,
+      "mobile_overflowPx": 0
+    },
+    "/alerts": {
+      "desktop_status": 200,
+      "desktop_loadMs": 145,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Alerts"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 182,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 62,
+      "mobile_overflowPx": 0
+    },
+    "/alerts/events": {
+      "desktop_status": 200,
+      "desktop_loadMs": 182,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Environmental events"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 106,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 63,
+      "mobile_overflowPx": 0
+    },
+    "/reports": {
+      "desktop_status": 200,
+      "desktop_loadMs": 115,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Reports"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 145,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 64,
+      "mobile_overflowPx": 0
+    },
+    "/research": {
+      "desktop_status": 200,
+      "desktop_loadMs": 143,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Research"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 170,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 94,
+      "mobile_overflowPx": 0
+    },
+    "/research/validation": {
+      "desktop_status": 200,
+      "desktop_loadMs": 172,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Validation & experiments"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 151,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 78,
+      "mobile_overflowPx": 0
+    },
+    "/research/methodology": {
+      "desktop_status": 200,
+      "desktop_loadMs": 230,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Methodology"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 168,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 62,
+      "mobile_overflowPx": 0
+    },
+    "/settings": {
+      "desktop_status": 200,
+      "desktop_loadMs": 102,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Account"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 104,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 50,
+      "mobile_overflowPx": 0
+    },
+    "/settings/preferences": {
+      "desktop_status": 200,
+      "desktop_loadMs": 178,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Preferences"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 126,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 80,
+      "mobile_overflowPx": 0
+    },
+    "/earth/flood-intelligence": {
+      "desktop_status": 200,
+      "desktop_loadMs": 223,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Flood"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 109,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 239,
+      "mobile_overflowPx": 0
+    },
+    "/space/space-weather": {
+      "desktop_status": 200,
+      "desktop_loadMs": 399,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "Space weather"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 408,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 134,
+      "mobile_overflowPx": 0
+    },
+    "/analysis/46000000-0000-4000-a000-000000000001": {
+      "desktop_status": 200,
+      "desktop_loadMs": 197,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "UI test fixture (synthetic values)"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 58,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 63,
+      "mobile_overflowPx": 0
+    },
+    "/reports/46000000-0000-4000-a000-000000000001": {
+      "desktop_status": 200,
+      "desktop_loadMs": 197,
+      "desktop_overflowPx": 0,
+      "axe": [],
+      "h1": [
+        "UI test fixture (synthetic values)"
+      ],
+      "tablet_status": 200,
+      "tablet_loadMs": 62,
+      "tablet_overflowPx": 0,
+      "mobile_status": 200,
+      "mobile_loadMs": 87,
+      "mobile_overflowPx": 0
+    }
+  },
+  "keyboard": {
+    "firstFocus": "Skip to content",
+    "afterSkip": "main",
+    "paletteOpen": true,
+    "paletteResults": [
+      "FloodEarth Intelligence · AETHER-FLD-001 AETHER-FLD-002 sentinel-1 inundation",
+      "DatasetsResearch · dataset explorer sen1floods11"
+    ],
+    "paletteClosedByEscape": true
+  },
+  "theme": {
+    "afterReload": "light",
+    "lightAxe": []
+  },
+  "errors": [
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/earth",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/space/space-weather",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview#main",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview#main",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview#main",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview#main",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "url": "http://127.0.0.1:3000/overview",
+      "msg": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "results": [
+    [
+      "What we found",
+      true
+    ],
+    [
+      "Read with these limitations",
+      true
+    ],
+    [
+      "Evidence",
+      true
+    ],
+    [
+      "Infrastructure implications",
+      true
+    ],
+    [
+      "Suggested next steps",
+      true
+    ],
+    [
+      "Advanced details",
+      true
+    ]
+  ],
+  "report": [
+    [
+      "Scientific analysis report",
+      true
+    ],
+    [
+      "Summary",
+      true
+    ],
+    [
+      "Inputs",
+      true
+    ],
+    [
+      "Results and evidence",
+      true
+    ],
+    [
+      "Limitations",
+      true
+    ],
+    [
+      "Use of this report",
+      true
+    ]
+  ]
+}

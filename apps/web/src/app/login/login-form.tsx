@@ -24,7 +24,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string | nu
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password">Password</Label>
-          <Link href="/forgot-password" className="text-xs text-accent hover:underline">Forgot password?</Link>
+          <Link href="/forgot-password" className="inline-flex min-h-6 items-center text-xs text-accent hover:underline">Forgot password?</Link>
         </div>
         <div className="relative">
           <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required

@@ -222,7 +222,7 @@ def test_list_filters_and_bbox_map(client, solar):
     assert [a["id"] for a in r["items"]] == [solar["id"]]
     m = client.get("/v1/infrastructure/assets/map", params={"west": 70, "south": 25, "east": 78, "north": 29}, headers=tok("viewer_a")).json()
     assert {f["properties"]["category"] for f in m["features"]} >= {"solar_farm", "highway"}
-    assert client.get("/v1/infrastructure/assets/map", params={"west": 0, "south": 0, "east": 40, "north": 40}, headers=tok("viewer_a")).status_code == 422
+    assert client.get("/v1/infrastructure/assets/map", params={"west": 0, "south": 0, "east": 80, "north": 50}, headers=tok("viewer_a")).status_code == 422
 
 
 def test_edit_archive_history_export(client, solar):

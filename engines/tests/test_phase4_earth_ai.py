@@ -563,6 +563,11 @@ def test_isd_lite_reads_noaa_nodd_and_falls_back():
         assert len(rd.isd_lite("421810", "99999", 2024)) == 1 and seen == ["noaa-isd-pds.s3.amazonaws.com", "www.ncei.noaa.gov"]
         mode = {"s3": 404, "ncei": 404}
         assert rd.isd_lite("421810", "99999", 2024) == []
+        mode = {"s3": 404, "ncei": 301}                 # year after ISD ended: absent on NODD, NCEI path retired
+        assert rd.isd_lite("421810", "99999", 2026) == []
+        mode = {"s3": 301, "ncei": 301}                 # only redirects -> moved again: explicit error
+        with pytest.raises(httpx.HTTPStatusError):
+            rd.isd_lite("421810", "99999", 2024)
         mode = {"s3": 503, "ncei": 301}                 # every mirror fails -> explicit error, never empty data
         with pytest.raises(httpx.HTTPStatusError):
             rd.isd_lite("421810", "99999", 2024)

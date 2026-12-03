@@ -47,6 +47,7 @@ jobs:
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase2.sql
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase3.sql
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase4.sql
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/rls_tests_phase45.sql
       - run: ./scripts/db-apply.sh   # idempotency
 
   web:

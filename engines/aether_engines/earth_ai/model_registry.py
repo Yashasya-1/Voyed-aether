@@ -130,13 +130,31 @@ def save_skops(path: str | Path, model: Any) -> dict[str, Any]:
     return {"path": str(p), "format": "skops", "sha256": sha256_file(p), "bytes": p.stat().st_size}
 
 
+PACKAGE_DIR = Path(__file__).resolve().parents[1]          # .../aether_engines
+DEFAULT_REGISTRY = Path(__file__).resolve().parent / "models" / "registry.json"
+
+
+def resolve_artefact_path(path: str | Path, root: str | Path | None = None) -> Path:
+    """Registry paths are repository-relative ("engines/aether_engines/…"). In an installed package (API container)
+    the same file lives under the package directory; both layouts resolve to the same verified file."""
+    p = Path(path)
+    if p.is_absolute():
+        return p
+    if root is not None and (Path(root) / p).exists():
+        return Path(root) / p
+    parts = p.parts
+    if "aether_engines" in parts:
+        q = PACKAGE_DIR.joinpath(*parts[parts.index("aether_engines") + 1:])
+        if q.exists():
+            return q
+    return Path(root) / p if root is not None else p
+
+
 def load_artefact(card: ModelCard, root: str | Path | None = None) -> Any:
     """Verify hash and format, then load. Raises UnsafeArtefact on any mismatch."""
     if not card.artefact:
         raise UnsafeArtefact(f"{card.key} has no registered artefact")
-    p = Path(card.artefact["path"])
-    if root is not None and not p.is_absolute():
-        p = Path(root) / p
+    p = resolve_artefact_path(card.artefact["path"], root)
     if p.suffix.lower() in REFUSED_SUFFIXES:
         raise UnsafeArtefact(f"refusing executable artefact format {p.suffix}")
     if not p.exists():

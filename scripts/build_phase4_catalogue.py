@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engines"))
 
 from aether_engines.earth_ai import catalogue  # noqa: E402
+from aether_engines.earth_ai import s1_preprocessing as s1pp  # noqa: E402
 from aether_engines.earth_ai.model_registry import Registry  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
@@ -165,6 +166,9 @@ def main():
             c.geographic_validation_scope = f"Sen1Floods11 event holdout — validation {fsplit['validation']}, test {fsplit['test']} (446 GRD chips, 11 events)"
             c.temporal_validation_scope = "2016–2019 flood events"
             c.evidence.append(fexp_ok["run_path"])
+        if c.model_id in ("fld001-sar-logistic", "fld001-sar-random-forest", "fld001-sar-gradient-boosting"):
+            # trained on Sen1Floods11 GRD σ° chips: the declared schema is what keeps them off operational RTC input
+            c.input_schema = s1pp.model_input_schema(["s1-grd-gee-sigma0-db/1"])
         upd = full_run_cards().get(c.model_id)
         if upd:
             for k in ("status", "validation_metrics", "geographic_validation_scope", "temporal_validation_scope", "artefact", "training_dataset",
@@ -182,13 +186,13 @@ def main():
                    "references_ = excluded.references_, objective = excluded.objective, algorithm = excluded.algorithm, phase = 4;")
         card = reg.cards[c.key]
         out.append(f"insert into public.model_versions (model_id, version, configuration, status, hyperparameters, validation_metrics, "
-                   f"geographic_validation_scope, temporal_validation_scope, computational_requirements, known_limitations, evidence) values "
+                   f"geographic_validation_scope, temporal_validation_scope, computational_requirements, known_limitations, evidence, input_schema) values "
                    f"({q(c.model_id)}, {q(c.version)}, '{{}}'::jsonb, {q(card.status)}, {j(card.hyperparameters)}, {j(card.validation_metrics)}, "
-                   f"{q(card.geographic_validation_scope)}, {q(card.temporal_validation_scope)}, {q(c.computational_requirements)}, {arr(c.known_limitations)}, {arr(card.evidence)}) "
+                   f"{q(card.geographic_validation_scope)}, {q(card.temporal_validation_scope)}, {q(c.computational_requirements)}, {arr(c.known_limitations)}, {arr(card.evidence)}, {j(card.input_schema)}) "
                    "on conflict (model_id, version) do update set status = excluded.status, hyperparameters = excluded.hyperparameters, "
                    "validation_metrics = excluded.validation_metrics, known_limitations = excluded.known_limitations, evidence = excluded.evidence, "
                    "geographic_validation_scope = excluded.geographic_validation_scope, temporal_validation_scope = excluded.temporal_validation_scope, "
-                   "computational_requirements = excluded.computational_requirements, updated_at = now();")
+                   "computational_requirements = excluded.computational_requirements, input_schema = excluded.input_schema, updated_at = now();")
     out.append("")
     for d in catalogue.DATASETS:
         out.append(f"insert into public.training_datasets (id, name, source, licence, citation, commercial_use, real_data) values "

@@ -11,7 +11,7 @@ export default async function Page() {
   await requireModuleAccess(item);
   return (
     <div>
-      <PageHeader item={item} />
+      <PageHeader item={item} title="Infrastructure" description="Your registered terrestrial and orbital assets, their exposure, thresholds and monitoring." />
       <div className="p-4 lg:p-6">
         <InfrastructureOverview />
       </div>

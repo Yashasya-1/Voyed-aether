@@ -271,14 +271,27 @@ class Shim:
     def _rpc(self, cur, token: str, fn: str, args: dict) -> tuple[int, Any]:
         ident(fn)
         cur.execute("reset role")
-        cur.execute("""select p.proretset, t.typname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        cur.execute("""select p.proretset, t.typname, p.proargnames,
+                              array(select format_type(x, null) from unnest(p.proargtypes) x)
+                       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                        join pg_type t on t.oid = p.prorettype where n.nspname = 'public' and p.proname = %s limit 1""", (fn,))
         meta = cur.fetchone()
         if not meta:
             raise ShimError(404, "PGRST202", f"function {fn} not found")
+        ptype = dict(zip(meta[2] or [], meta[3] or [], strict=False))
         self._auth(cur, token)
         named = sql.SQL(", ").join(sql.SQL("{} => {}").format(ident(k), sql.Placeholder()) for k in args)
-        vals = [Jsonb(v) if isinstance(v, (dict, list)) else v for v in args.values()]   # JSON null → SQL NULL (PostgREST semantics)
+
+        def conv(k, v):
+            # As PostgREST: the argument's declared type decides. JSON null → SQL NULL; json/jsonb parameters get JSON;
+            # array parameters (e.g. text[]) get SQL arrays.
+            if v is None:
+                return None
+            t = ptype.get(k, "")
+            if t in ("jsonb", "json") or isinstance(v, dict):
+                return Jsonb(v)
+            return v
+        vals = [conv(k, v) for k, v in args.items()]
         if meta[0]:
             cur.execute(sql.SQL("select to_json(r) from public.{}({}) r").format(ident(fn), named), vals)
             return 200, [r[0] for r in cur.fetchall()]

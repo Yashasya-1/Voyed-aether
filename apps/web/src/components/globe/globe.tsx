@@ -31,7 +31,14 @@ async function getJson<T>(path: string): Promise<{ data: T | null; error: string
   } catch { return { data: null, error: "Network error" }; }
 }
 
-export default function Globe({ assets, mode }: { assets: AssetGeo[]; mode: "earth" | "space" }) {
+export interface GlobeProps {
+  assets: AssetGeo[]; mode: "earth" | "space";
+  /** Phase 4.6 map workspace: report the picked location to the inspector, and accept an external fly-to target. */
+  onPick?: (lat: number, lon: number) => void;
+  focus?: { lat: number; lon: number; key: number } | null;
+}
+
+export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
   const cesiumRef = useRef<CesiumNS | null>(null);
@@ -258,6 +265,15 @@ export default function Globe({ assets, mode }: { assets: AssetGeo[]; mode: "ear
     ...(tracks?.data?.objects ?? []).map((o) => ({ id: `sat-${o.norad_id}`, name: `${o.name} ${o.norad_id}`, src: "satellites" })),
   ], [assets, tracks]);
 
+  const onPickRef = useRef(onPick);
+  useEffect(() => { onPickRef.current = onPick; }, [onPick]);
+  useEffect(() => { if (picked) onPickRef.current?.(picked.lat, picked.lon); }, [picked]);
+  useEffect(() => {
+    if (!focus || phase !== "ready") return;
+    const Cesium = cesiumRef.current, viewer = viewerRef.current;
+    if (Cesium && viewer) viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(focus.lon, focus.lat, 4e5), duration: 1.2 });
+  }, [focus, phase]);
+
   function flyTo(lat: number, lon: number, h = 1.5e6) {
     const Cesium = cesiumRef.current, viewer = viewerRef.current;
     if (Cesium && viewer) viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, h), duration: 1.2 });
@@ -310,8 +326,8 @@ export default function Globe({ assets, mode }: { assets: AssetGeo[]; mode: "ear
             <Search className="size-3.5 text-faint" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="place · lat, lon · asset · satellite" aria-label="Search places, coordinates, assets or satellites"
               className="h-8 flex-1 bg-transparent text-xs text-fg placeholder:text-faint focus:outline-none" />
-            <button type="button" onClick={() => setRegionPick(regionPick ? null : [])} aria-pressed={!!regionPick} title="Select a region (two clicks)" className={regionPick ? "text-accent" : "text-muted hover:text-fg"}><SquareDashed className="size-4" /></button>
-            <button type="button" onClick={() => setShowLayers((s) => !s)} aria-expanded={showLayers} aria-label="Layers" className="text-muted hover:text-fg"><Layers className="size-4" /></button>
+            <button type="button" onClick={() => setRegionPick(regionPick ? null : [])} aria-pressed={!!regionPick} title="Select a region (two clicks)" aria-label="Select a region (two clicks)" className={`rounded p-1 ${regionPick ? "text-accent" : "text-muted hover:text-fg"}`}><SquareDashed className="size-4" /></button>
+            <button type="button" onClick={() => setShowLayers((s) => !s)} aria-expanded={showLayers} aria-label="Layers" className="rounded p-1 text-muted hover:text-fg"><Layers className="size-4" /></button>
           </form>
           {geoResults.length > 0 && (
             <ul className="absolute left-3 top-12 z-20 w-[min(360px,calc(100%-112px))] rounded border border-line-strong bg-surface text-xs">{geoResults.map((g) => (

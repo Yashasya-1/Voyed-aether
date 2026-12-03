@@ -1,0 +1,524 @@
+{
+ "dataset": {
+  "dataset_id": "sen1floods11-sample",
+  "name": "Sen1Floods11 official sample chip Spain_7370579",
+  "source": "github.com/cloudtostreet/Sen1Floods11 (sample/)",
+  "licence": "CC BY 4.0",
+  "citation": "Bonafilia, D., Tellman, B., Anderson, T., Issenberg, E. (2020). Sen1Floods11: a georeferenced dataset to train and test deep learning flood algorithms for Sentinel-1. CVPR Workshops, 210\u2013211.",
+  "files": [
+   {
+    "path": "Spain_7370579_S1Hand.tif",
+    "sha256": "6c24bf791372da5e93450195eac8d676a7ef917884dfb479dafe4a565543b19a",
+    "bytes": 1507705,
+    "role": "data",
+    "group": "Spain"
+   },
+   {
+    "path": "Spain_7370579_S2Hand.tif",
+    "sha256": "16e997e6a7159fa11160faf00591da763eb37ac82faf806f7fe733991944a048",
+    "bytes": 2320690,
+    "role": "data",
+    "group": "Spain"
+   },
+   {
+    "path": "Spain_7370579_LabelHand.tif",
+    "sha256": "b81224e01540b262faffd82cb42762c3c77df2ba084a5fb82d49bae421dd12d4",
+    "bytes": 14901,
+    "role": "label",
+    "group": "Spain"
+   }
+  ],
+  "spatial_extent": [
+   -0.7819,
+   38.0828,
+   -0.7359,
+   38.1288
+  ],
+  "temporal_extent": [
+   "2019-09-17"
+  ],
+  "crs": "EPSG:4326",
+  "resolution": "10 m (resampled grid 8.98e-5\u00b0)",
+  "variables": [
+   "S1 VV dB",
+   "S1 VH dB",
+   "S2 L1C B1\u2013B12",
+   "hand label"
+  ],
+  "label_definition": "-1 no data, 0 not water, 1 water (hand-labelled from Sentinel-2; includes permanent water)",
+  "quality_notes": [
+   "Single chip, single event (Spain, Sept 2019 DANA floods): no generalisation can be inferred.",
+   "S2 is Level-1C top-of-atmosphere reflectance without a QA band."
+  ],
+  "provenance": {
+   "retrieved_from": "https://raw.githubusercontent.com/cloudtostreet/Sen1Floods11/master",
+   "sha256": {
+    "s1": "6c24bf791372da5e93450195eac8d676a7ef917884dfb479dafe4a565543b19a",
+    "s2": "16e997e6a7159fa11160faf00591da763eb37ac82faf806f7fe733991944a048",
+    "label": "b81224e01540b262faffd82cb42762c3c77df2ba084a5fb82d49bae421dd12d4"
+   }
+  },
+  "created_at": "2026-12-03T05:07:12.764117+00:00",
+  "real_data": true,
+  "version": "e7f040d39ee93788",
+  "n_files": 3,
+  "total_bytes": 3843296
+ },
+ "results": {
+  "sar_otsu_vh_raw": {
+   "status": "abstained",
+   "threshold_db": -21.455078125,
+   "bimodality": {
+    "ashman_d": 1.3240647315979004,
+    "low_mean_db": -23.339174270629883,
+    "high_mean_db": -16.4783935546875,
+    "low_sd": 6.797411918640137,
+    "high_sd": 2.737381935119629,
+    "low_fraction": 0.38498198986053467,
+    "bimodal": false,
+    "method": "2-component Gaussian mixture",
+    "fraction_below_threshold": 0.26772308349609375
+   },
+   "split_based": {},
+   "runtime_s": 0.153,
+   "reason": "backscatter not bimodal (Ashman D=1.3240647315979004); a global threshold would be arbitrary"
+  },
+  "sar_otsu_vh_lee": {
+   "status": "ok",
+   "threshold_db": -20.927734375,
+   "bimodality": {
+    "ashman_d": 2.9381234645843506,
+    "low_mean_db": -25.373737335205078,
+    "high_mean_db": -16.312984466552734,
+    "low_sd": 3.5191409587860107,
+    "high_sd": 2.576042413711548,
+    "low_fraction": 0.2297821044921875,
+    "bimodal": true,
+    "method": "2-component Gaussian mixture",
+    "fraction_below_threshold": 0.2346954345703125
+   },
+   "split_based": {},
+   "runtime_s": 0.031,
+   "scores": {
+    "tp": 49015,
+    "fp": 12508,
+    "fn": 21020,
+    "tn": 179502,
+    "n": 262045,
+    "precision": 0.796693919347236,
+    "recall": 0.699864353537517,
+    "pod": 0.699864353537517,
+    "f1": 0.7451466273430731,
+    "iou": 0.5938117102601068,
+    "csi": 0.5938117102601068,
+    "far": 0.203306080652764,
+    "pofd": 0.06514244049789074,
+    "accuracy": 0.8720525100650651,
+    "frequency_bias": 0.8784607696151924,
+    "positive_rate_reference": 0.26726325631093895,
+    "hss": 0.6602086767862405,
+    "reference_area_km2": 5.498087005563587,
+    "detected_area_km2": 4.829839553136583,
+    "area_error_km2": -0.6682474524270036,
+    "area_error_relative": -0.12154181113372617
+   },
+   "threshold_sensitivity_pixels": {
+    "-1.0": 52926,
+    "+1.0": 72356
+   }
+  },
+  "sar_ki_vh_lee": {
+   "status": "ok",
+   "threshold_db": -22.861328125,
+   "bimodality": {
+    "ashman_d": 2.9381234645843506,
+    "low_mean_db": -25.373737335205078,
+    "high_mean_db": -16.312984466552734,
+    "low_sd": 3.5191409587860107,
+    "high_sd": 2.576042413711548,
+    "low_fraction": 0.2297821044921875,
+    "bimodal": true,
+    "method": "2-component Gaussian mixture",
+    "fraction_below_threshold": 0.17614364624023438
+   },
+   "split_based": {},
+   "runtime_s": 0.028,
+   "scores": {
+    "tp": 40362,
+    "fp": 5812,
+    "fn": 29673,
+    "tn": 186198,
+    "n": 262045,
+    "precision": 0.8741282973101746,
+    "recall": 0.576311844077961,
+    "pod": 0.576311844077961,
+    "f1": 0.6946449930728257,
+    "iou": 0.5321502498450829,
+    "csi": 0.5321502498450829,
+    "far": 0.12587170268982545,
+    "pofd": 0.030269256809541168,
+    "accuracy": 0.8645843271193879,
+    "frequency_bias": 0.6592989219675877,
+    "positive_rate_reference": 0.26726325631093895,
+    "hss": 0.6123034690777782,
+    "reference_area_km2": 5.498087005563587,
+    "detected_area_km2": 3.624818960891206,
+    "area_error_km2": -1.873268044672381,
+    "area_error_relative": -0.3407126956661101
+   },
+   "threshold_sensitivity_pixels": {
+    "-1.0": 39414,
+    "+1.0": 53476
+   }
+  },
+  "sar_otsu_vv_lee": {
+   "status": "ok",
+   "threshold_db": -13.369140625,
+   "bimodality": {
+    "ashman_d": 3.4097166061401367,
+    "low_mean_db": -20.095766067504883,
+    "high_mean_db": -9.360274314880371,
+    "low_sd": 2.3925211429595947,
+    "high_sd": 3.755255937576294,
+    "low_fraction": 0.12286917120218277,
+    "bimodal": true,
+    "method": "2-component Gaussian mixture",
+    "fraction_below_threshold": 0.22284317016601562
+   },
+   "split_based": {},
+   "runtime_s": 0.051,
+   "scores": {
+    "tp": 47659,
+    "fp": 10758,
+    "fn": 22376,
+    "tn": 181252,
+    "n": 262045,
+    "precision": 0.8158412790797199,
+    "recall": 0.6805026058399372,
+    "pod": 0.6805026058399372,
+    "f1": 0.7420515056207766,
+    "iou": 0.5898902132610498,
+    "csi": 0.5898902132610498,
+    "far": 0.18415872092028004,
+    "pofd": 0.056028331857715746,
+    "accuracy": 0.8735560686141693,
+    "frequency_bias": 0.834111515670736,
+    "positive_rate_reference": 0.26726325631093895,
+    "hss": 0.6592083645237202,
+    "reference_area_km2": 5.498087005563587,
+    "detected_area_km2": 4.58601435194364,
+    "area_error_km2": -0.9120726536199469,
+    "area_error_relative": -0.16588909064134644
+   },
+   "threshold_sensitivity_pixels": {
+    "-1.0": 50154,
+    "+1.0": 69991
+   }
+  },
+  "sar_splitbased_otsu_vh_lee": {
+   "status": "ok",
+   "threshold_db": -21.455078125,
+   "bimodality": {
+    "ashman_d": 2.9381234645843506,
+    "low_mean_db": -25.373737335205078,
+    "high_mean_db": -16.312984466552734,
+    "low_sd": 3.5191409587860107,
+    "high_sd": 2.576042413711548,
+    "low_fraction": 0.2297821044921875,
+    "bimodal": true,
+    "method": "2-component Gaussian mixture",
+    "fraction_below_threshold": 0.21642303466796875
+   },
+   "split_based": {
+    "threshold_db": -21.455078125,
+    "tiles_total": 64,
+    "tiles_selected": 35
+   },
+   "runtime_s": 0.384,
+   "scores": {
+    "tp": 46667,
+    "fp": 10066,
+    "fn": 23368,
+    "tn": 181944,
+    "n": 262045,
+    "precision": 0.8225724005428939,
+    "recall": 0.6663382594417078,
+    "pod": 0.6663382594417078,
+    "f1": 0.7362583617316673,
+    "iou": 0.5826019650191633,
+    "csi": 0.5826019650191633,
+    "far": 0.1774275994571061,
+    "pofd": 0.05242435289828655,
+    "accuracy": 0.8724112270793184,
+    "frequency_bias": 0.8100663953737417,
+    "positive_rate_reference": 0.26726325631093895,
+    "hss": 0.6533278573837826,
+    "reference_area_km2": 5.498087005563587,
+    "detected_area_km2": 4.4537859706429375,
+    "area_error_km2": -1.0443010349206496,
+    "area_error_relative": -0.1899389794784818
+   },
+   "threshold_sensitivity_pixels": {
+    "-1.0": 49017,
+    "+1.0": 66312
+   }
+  },
+  "optical_ndwi_toa": {
+   "status": "ok",
+   "threshold": 0.0,
+   "cloud_screened_fraction": 0.013347625732421875,
+   "scores": {
+    "tp": 50701,
+    "fp": 4684,
+    "fn": 19326,
+    "tn": 183934,
+    "n": 258645,
+    "precision": 0.9154283650807981,
+    "recall": 0.7240207348594113,
+    "pod": 0.7240207348594113,
+    "f1": 0.8085510158517526,
+    "iou": 0.6786283144383023,
+    "csi": 0.6786283144383023,
+    "far": 0.08457163491920194,
+    "pofd": 0.024833260876480506,
+    "accuracy": 0.9071700593477546,
+    "frequency_bias": 0.7909092207291474,
+    "positive_rate_reference": 0.27074561657870827,
+    "hss": 0.7483795792975488,
+    "reference_area_km2": 5.497458875914492,
+    "detected_area_km2": 4.347922729562484,
+    "area_error_km2": -1.149536146352008,
+    "area_error_relative": -0.20910318245187143
+   }
+  },
+  "optical_mndwi_toa": {
+   "status": "ok",
+   "threshold": 0.0,
+   "cloud_screened_fraction": 0.013347625732421875,
+   "scores": {
+    "tp": 69114,
+    "fp": 42430,
+    "fn": 913,
+    "tn": 146188,
+    "n": 258645,
+    "precision": 0.6196119916804131,
+    "recall": 0.9869621717337599,
+    "pod": 0.9869621717337599,
+    "f1": 0.7612889723579206,
+    "iou": 0.614581573401389,
+    "csi": 0.614581573401389,
+    "far": 0.3803880083195869,
+    "pofd": 0.22495201942550552,
+    "accuracy": 0.832422818921688,
+    "frequency_bias": 1.5928713210618761,
+    "positive_rate_reference": 0.27074561657870827,
+    "hss": 0.6422986102734792,
+    "reference_area_km2": 5.497458875914492,
+    "detected_area_km2": 8.756972634107079,
+    "area_error_km2": 3.2595137581925875,
+    "area_error_relative": 0.5929128042181805
+   }
+  },
+  "optical_awei_nsh_toa": {
+   "status": "ok",
+   "threshold": 0.0,
+   "cloud_screened_fraction": 0.013347625732421875,
+   "scores": {
+    "tp": 59648,
+    "fp": 13124,
+    "fn": 10379,
+    "tn": 175494,
+    "n": 258645,
+    "precision": 0.8196559116143571,
+    "recall": 0.8517857397860825,
+    "pod": 0.8517857397860825,
+    "f1": 0.8354120126891645,
+    "iou": 0.7173455520679246,
+    "csi": 0.7173455520679246,
+    "far": 0.18034408838564284,
+    "pofd": 0.06957978559840525,
+    "accuracy": 0.9091302750874751,
+    "frequency_bias": 1.0391991660359576,
+    "positive_rate_reference": 0.27074561657870827,
+    "hss": 0.77268418930771,
+    "reference_area_km2": 5.497458875914492,
+    "detected_area_km2": 5.7129526807280335,
+    "area_error_km2": 0.21549380481354147,
+    "area_error_relative": 0.039198802515406625
+   }
+  },
+  "optical_awei_sh_toa": {
+   "status": "ok",
+   "threshold": 0.0,
+   "cloud_screened_fraction": 0.013347625732421875,
+   "scores": {
+    "tp": 67562,
+    "fp": 24888,
+    "fn": 2465,
+    "tn": 163730,
+    "n": 258645,
+    "precision": 0.7307950243374797,
+    "recall": 0.9647992917017721,
+    "pod": 0.9647992917017721,
+    "f1": 0.8316500181564159,
+    "iou": 0.7118158352209872,
+    "csi": 0.7118158352209872,
+    "far": 0.2692049756625203,
+    "pofd": 0.1319492307202918,
+    "accuracy": 0.8942450076359489,
+    "frequency_bias": 1.3202050637611207,
+    "positive_rate_reference": 0.27074561657870827,
+    "hss": 0.756680836966552,
+    "reference_area_km2": 5.497458875914492,
+    "detected_area_km2": 7.257834682852989,
+    "area_error_km2": 1.7603758069384974,
+    "area_error_relative": 0.3202162756780354
+   }
+  },
+  "_within_scene_block_test": {
+   "WARNING": "Train and test blocks come from the same scene (buffer 8 px). This is a pipeline demonstration, NOT an independent test.",
+   "test_pixels": 34674,
+   "results": {
+    "logistic": {
+     "scores": {
+      "tp": 7597,
+      "fp": 2832,
+      "fn": 1582,
+      "tn": 22663,
+      "n": 34674,
+      "precision": 0.7284495157733244,
+      "recall": 0.8276500708138141,
+      "pod": 0.8276500708138141,
+      "f1": 0.7748878008975929,
+      "iou": 0.6325035384231121,
+      "csi": 0.6325035384231121,
+      "far": 0.2715504842266756,
+      "pofd": 0.11108060404000784,
+      "accuracy": 0.8727000057680107,
+      "frequency_bias": 1.1361804118095653,
+      "positive_rate_reference": 0.2647228470900386,
+      "hss": 0.6866483559714459,
+      "reference_area_km2": 0.7205485359365262,
+      "detected_area_km2": 0.8186705974198994,
+      "area_error_km2": 0.09812206148337317,
+      "area_error_relative": 0.13617689383802567
+     },
+     "pr_auc": 0.8462219400427525,
+     "train_pixels": 8000,
+     "fit_s": 0.02,
+     "predict_s": 0.0
+    },
+    "random_forest": {
+     "scores": {
+      "tp": 7827,
+      "fp": 3373,
+      "fn": 1352,
+      "tn": 22122,
+      "n": 34674,
+      "precision": 0.6988392857142857,
+      "recall": 0.8527072665867742,
+      "pod": 0.8527072665867742,
+      "f1": 0.768143677314883,
+      "iou": 0.623565965583174,
+      "csi": 0.623565965583174,
+      "far": 0.3011607142857143,
+      "pofd": 0.13230045106883703,
+      "accuracy": 0.8637307492645786,
+      "frequency_bias": 1.2201764898137053,
+      "positive_rate_reference": 0.2647228470900386,
+      "hss": 0.6729924625375026,
+      "reference_area_km2": 0.7205485359365262,
+      "detected_area_km2": 0.8792003212301289,
+      "area_error_km2": 0.1586517852936026,
+      "area_error_relative": 0.22018195497045379
+     },
+     "pr_auc": 0.8446164688814696,
+     "train_pixels": 8000,
+     "fit_s": 0.83,
+     "predict_s": 0.13
+    },
+    "gradient_boosting": {
+     "scores": {
+      "tp": 7737,
+      "fp": 3596,
+      "fn": 1442,
+      "tn": 21899,
+      "n": 34674,
+      "precision": 0.6826965498985265,
+      "recall": 0.8429022769364855,
+      "pod": 0.8429022769364855,
+      "f1": 0.7543876755070202,
+      "iou": 0.6056360078277887,
+      "csi": 0.6056360078277887,
+      "far": 0.3173034501014736,
+      "pofd": 0.141047264169445,
+      "accuracy": 0.8547038126550153,
+      "frequency_bias": 1.234666085630243,
+      "positive_rate_reference": 0.2647228470900386,
+      "hss": 0.6528340526034132,
+      "reference_area_km2": 0.7205485359365262,
+      "detected_area_km2": 0.8896433907426547,
+      "area_error_km2": 0.16909485480612854,
+      "area_error_relative": 0.2346751764422768
+     },
+     "pr_auc": 0.8357907668294696,
+     "train_pixels": 8000,
+     "fit_s": 0.3,
+     "predict_s": 0.13
+    },
+    "sar_otsu_vh_lee": {
+     "scores": {
+      "tp": 6532,
+      "fp": 1484,
+      "fn": 2647,
+      "tn": 24011,
+      "n": 34674,
+      "precision": 0.814870259481038,
+      "recall": 0.7116243599520645,
+      "pod": 0.7116243599520645,
+      "f1": 0.7597557429485315,
+      "iou": 0.6125855762918503,
+      "csi": 0.6125855762918503,
+      "far": 0.18512974051896208,
+      "pofd": 0.05820749166503236,
+      "accuracy": 0.8808617407856031,
+      "frequency_bias": 0.8732977448523804,
+      "positive_rate_reference": 0.2647228470900386,
+      "hss": 0.681027588498295,
+      "reference_area_km2": 0.7205485359365262,
+      "detected_area_km2": 0.6292408857609162,
+      "area_error_km2": -0.09130765017561009,
+      "area_error_relative": -0.12671963874985023
+     }
+    },
+    "sar_splitbased_otsu_vh_lee": {
+     "scores": {
+      "tp": 6195,
+      "fp": 1218,
+      "fn": 2984,
+      "tn": 24277,
+      "n": 34674,
+      "precision": 0.8356940509915014,
+      "recall": 0.6749101209282057,
+      "pod": 0.6749101209282057,
+      "f1": 0.7467454194792671,
+      "iou": 0.5958449552755603,
+      "csi": 0.5958449552755603,
+      "far": 0.1643059490084986,
+      "pofd": 0.04777407334771524,
+      "accuracy": 0.8788140970179386,
+      "frequency_bias": 0.8076043141954461,
+      "positive_rate_reference": 0.2647228470900386,
+      "hss": 0.6682776245443564,
+      "reference_area_km2": 0.7205485359365262,
+      "detected_area_km2": 0.5819013157327064,
+      "area_error_km2": -0.1386472202038198,
+      "area_error_relative": -0.19241898815825692
+     }
+    }
+   }
+  }
+ },
+ "peak_rss_mb": 361.0,
+ "_finished_at": "2026-12-03T05:07:16.574410+00:00"
+}

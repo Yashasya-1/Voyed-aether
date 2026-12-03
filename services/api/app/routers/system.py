@@ -9,13 +9,13 @@ from aether_engines import ENGINE_REGISTRY
 from aether_engines import __version__ as engines_version
 from fastapi import APIRouter, Depends
 
-from .. import supabase_rest
+from .. import jobs, supabase_rest
 from ..config import Settings, get_settings
 from ..security import CurrentUser, get_current_user, require_super_admin
 from ..upstream import upstream
 
 router = APIRouter(tags=["system"])
-API_VERSION = "0.4.1"
+API_VERSION = "0.4.6"
 
 
 @router.get("/health")
@@ -43,6 +43,7 @@ async def status(_: CurrentUser = Depends(get_current_user), settings: Settings 
         "api": {"status": "operational", "version": API_VERSION, "environment": settings.environment},
         "auth": {"status": "operational" if settings.auth_configured else "not_configured"},
         "upstream_sources": upstream.last_status,
+        "jobs": jobs.WORKER.status(),
         "checked_at": datetime.now(UTC).isoformat(),
     }
 
