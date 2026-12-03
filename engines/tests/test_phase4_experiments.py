@@ -110,10 +110,26 @@ def test_atm001_pipeline_offline(tmp_path):
         for k, d in mod.LEADS.items():
             noise = rng.normal(0, 0.8 + 0.4 * d, t.size)
             fc.update({(k, ti): v + 1.5 + noise[j] for j, (ti, v) in enumerate(zip(t, truth, strict=True)) if j % 3 == 0})
-        data[st] = {"station": {"icao": st}, "obs": obs, "fc": fc}
+        data[st] = {"station": {"icao": st}, "obs": {"temperature": obs}, "fc": {"temperature": fc}}
     exp = mod.Experiment(tmp_path, "atm_offline", {}, 0)
-    out = mod.run(exp, data, mod.date(2024, 12, 31), mod.date(2025, 6, 30), ["S3"])
+    out = mod.run_variable(exp, data, "temperature", mod.date(2024, 12, 31), mod.date(2025, 6, 30), ["S3"])
+    mod.figures(exp, "temperature", out)
     assert set(out["by_lead"]) == set(mod.LEADS)
     assert "d1" in out["supported_leads"]["bias_corrected"]["supported"]
-    assert out["by_lead"]["d1"]["test_unseen_stations"]["n"] > 0
+    un = out["by_lead"]["d1"]["test_unseen_stations"]
+    # regression (Phase 4.5): station climatology is undefined at an unseen station; that must not empty the comparison
+    assert un["n_common"] > 1000 and "climatology" in un["not_applicable"] and un["linear_mos"]["mae"] < un["raw"]["mae"]
+    for m in ("ridge_mos", "rf_mos", "gbm_mos"):
+        assert out["by_lead"]["d1"]["test_same_stations_later_period"][m]["mae"] < out["by_lead"]["d1"]["test_same_stations_later_period"]["raw"]["mae"]
+    assert out["by_lead"]["d1"]["test_extremes_above_training_p95"]["n"] > 0
+    assert out["by_lead"]["d1"]["test_same_stations_by_station_mae"]["S1"]["n"] > 0
     assert any((exp.dir / "plots").iterdir())
+
+
+def test_atm001_rh_and_units():
+    spec = importlib.util.spec_from_file_location("atm001_exp2", ROOT / "scripts" / "experiments" / "atm001_postprocessing.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.rh_magnus(30.0, 30.0) == 100.0
+    assert 40 < mod.rh_magnus(30.0, 15.0) < 45          # ≈ 40.0 % (psychrometric tables: 40 %)
+    assert mod.VARIABLES["wind"]["unit"] == "m/s"

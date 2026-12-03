@@ -65,6 +65,8 @@ CHECKS = [
     ("Open-Meteo", "Previous Runs (archived forecasts, ATM-001)", "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=28.6&longitude=77.2&start_date=2024-05-25&end_date=2024-05-25&hourly=temperature_2m,temperature_2m_previous_day1", "GET", None, is_json_obj, True, None),
     ("NOAA NODD (AWS)", "ISD-Lite station observations (ATM-001)", "https://noaa-isd-pds.s3.amazonaws.com/?list-type=2&prefix=isd-lite/data/2024/421810&max-keys=1", "GET", None, has("421810-99999-2024.gz"), True, None),
     ("Google Cloud Storage", "Sen1Floods11 bucket (FLD-001)", "https://storage.googleapis.com/storage/v1/b/sen1floods11/o?prefix=v1.1/catalog&maxResults=1", "GET", None, is_json_obj, True, None),
+    ("Planetary Computer", "SAS token: sentinel-1-rtc (FLD-001 operational input)", "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-1-rtc", "GET", None, has("token"), True, None),
+    ("Planetary Computer", "STAC: MODIS active fire / burned area (FIR-001 validation)", "https://planetarycomputer.microsoft.com/api/stac/v1/collections/modis-64A1-061", "GET", None, is_json_obj, True, None),
     ("NASA FIRMS", "Active fire area API", None, "GET", None, has("latitude"), False, "FIRMS_MAP_KEY"),
     ("NASA Earthdata", "Login service (GPM/MODIS)", "https://urs.earthdata.nasa.gov/", "GET", None, lambda r: r.status_code < 500, False, None),
 ]

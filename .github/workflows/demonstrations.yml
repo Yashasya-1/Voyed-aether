@@ -1,50 +1,96 @@
 name: Scientific demonstrations (live data)
 
-# Runs the Phase 2 (A–F), Phase 3 (A–H) and Phase 4 (A–J) demonstrations against the REAL scientific providers from a GitHub-hosted
-# runner (which has internet access), with a throwaway PostgreSQL+PostGIS database. No Supabase project or secrets are
-# needed; FIRMS is used only if the optional FIRMS_MAP_KEY repository secret exists. Reports are uploaded as artifacts.
+# Runs the scientific demonstrations and experiments against the REAL providers from a GitHub-hosted runner (which has
+# internet access). No Supabase project or secrets are needed; FIRMS is used only if the optional FIRMS_MAP_KEY
+# repository secret exists. Only runs and reports CREATED BY THIS JOB are uploaded (artifact "scientific-demonstrations").
+#
+# suite = phase45  (default)  Phase 4.5 experiments: FLD-001 v2 (reproduction, RTC domain, leave-one-event-out,
+#                             pre-registered promotion criteria), ATM-001 (4 variables), HTW-001 vs IMD, FIR-001 vs MCD64A1
+# suite = phase2-4            the earlier Phase 2, 3 and 4 demonstrations
+# suite = all                 both
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which experiments to run"
+        type: choice
+        options: [phase45, phase2-4, all]
+        default: phase45
   schedule:
-    - cron: "23 4 * * 1"   # weekly, Monday 04:23 UTC
+    - cron: "23 4 * * 1"   # weekly, Monday 04:23 UTC (runs suite "all")
 
 permissions: { contents: read }
 
 jobs:
   demonstrations:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 340
+    env:
+      SUITE: ${{ github.event.inputs.suite || 'all' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: services/api/requirements-dev.txt }
       - run: ./scripts/ci-install-system-deps.sh
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
+      - name: Cache downloaded research data (Sen1Floods11, RTC/DEM/WorldCover per chip)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/aether
+          key: aether-research-data-v2-${{ github.run_id }}
+          restore-keys: aether-research-data-v2-
+      - name: Mark start
+        run: touch /tmp/job_start && sleep 1
       - name: Connectivity diagnostic
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
         run: python scripts/check_connectivity.py --json connectivity.json || true
       - name: Phase 2 demonstrations
+        if: env.SUITE != 'phase45'
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
         run: python scripts/run_demonstrations.py || echo "::warning::Phase 2 demonstrations did not all pass — see the report artifact"
       - name: Phase 3 demonstrations
+        if: env.SUITE != 'phase45'
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
         run: python scripts/run_phase3_demonstrations.py || echo "::warning::Phase 3 demonstrations did not all pass — see the report artifact"
-      - name: Phase 4 demonstrations and experiments (Sen1Floods11 event holdout, ATM-001 post-processing)
+      - name: Phase 4 demonstrations and experiments
+        if: env.SUITE != 'phase45'
         env: { FIRMS_MAP_KEY: "${{ secrets.FIRMS_MAP_KEY }}" }
         run: python scripts/run_phase4_demonstrations.py || echo "::warning::Phase 4 demonstrations did not all pass — see the report artifact"
+      - name: "Phase 4.5: ATM-001 forecast post-processing (temperature, wind, RH, 6-h precipitation)"
+        if: env.SUITE != 'phase2-4'
+        timeout-minutes: 60
+        run: python scripts/experiments/atm001_postprocessing.py || echo "::warning::ATM-001 experiment did not complete — see its run folder"
+      - name: "Phase 4.5: HTW-001 heatwave detection vs IMD-documented 2024 spells"
+        if: env.SUITE != 'phase2-4'
+        timeout-minutes: 45
+        run: python scripts/experiments/htw001_validation.py || echo "::warning::HTW-001 validation did not complete — see its run folder"
+      - name: "Phase 4.5: FIR-001 thermal-anomaly clustering vs MODIS burned area"
+        if: env.SUITE != 'phase2-4'
+        timeout-minutes: 45
+        run: python scripts/experiments/fir001_validation.py || echo "::warning::FIR-001 validation did not complete — see its run folder"
+      - name: "Phase 4.5: FLD-001 v2 (reproduction, RTC domain, leave-one-event-out, promotion criteria)"
+        if: env.SUITE != 'phase2-4'
+        timeout-minutes: 200
+        run: python scripts/experiments/fld001_v2.py || echo "::warning::FLD-001 v2 did not complete — see its run folder"
+      - name: Collect outputs created by this job
+        if: always()
+        run: |
+          mkdir -p artifact
+          cp connectivity.json artifact/ 2>/dev/null || true
+          find experiments/runs docs/phase2/demonstrations docs/phase3/demonstrations docs/phase4/demonstrations -mindepth 1 -maxdepth 1 -type d -newer /tmp/job_start 2>/dev/null \
+            | while read -r d; do mkdir -p "artifact/$(dirname "$d")"; cp -r "$d" "artifact/$d"; done
+          find artifact -maxdepth 4 -type d | sort
       - name: Summary
         if: always()
         run: |
-          for f in docs/phase2/demonstrations/*/report.md docs/phase3/demonstrations/*/report.md docs/phase4/demonstrations/*/report.md; do
+          for f in artifact/docs/*/demonstrations/*/report.md; do
             [ -f "$f" ] && { echo "## $f"; sed -n '1,14p' "$f"; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          for f in artifact/experiments/runs/*/metrics.json; do
+            echo "- $(dirname "$f" | xargs basename): $(python -c "import json,sys;d=json.load(open('$f'));print('ERROR '+d['error'][:150] if 'error' in d else 'completed')")" >> "$GITHUB_STEP_SUMMARY"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: scientific-demonstrations
-          path: |
-            connectivity.json
-            docs/phase2/demonstrations/
-            docs/phase3/demonstrations/
-            docs/phase4/demonstrations/
-            experiments/runs/
+          path: artifact/

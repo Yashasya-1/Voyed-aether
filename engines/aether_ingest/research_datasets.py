@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import numpy as np
 
 S1F11_REPO_RAW = "https://raw.githubusercontent.com/cloudtostreet/Sen1Floods11/master"
 S1F11_SAMPLE = {
@@ -112,24 +113,33 @@ ISD_LITE_URLS = ("https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/{year}/{us
                  "https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/{year}/{usaf}-{wban}-{year}.gz")
 ISD_HISTORY = ISD_HISTORY_URLS[0]
 ISD_LITE = ISD_LITE_URLS[0]
+ISD_LITE_LAST_DATE = "2025-08-24"   # ISD superseded: NOAA states no update beyond 24 Aug 2025
 
 
 def _get_first(c: httpx.Client, urls: tuple[str, ...]) -> httpx.Response | None:
-    """GET the first URL that answers 200; None if every mirror says 404. Other errors are raised from the last mirror."""
-    last: Exception | None = None
+    """GET the first mirror that answers 200. Returns None when the file is absent: at least one mirror answered 404
+    and the others only 404 or a redirect (a retired path). Any other failure is raised, never turned into 'no data'."""
+    errors: list[Exception] = []
+    saw_404 = False
     for u in urls:
         try:
             r = c.get(u)
         except httpx.HTTPError as e:
-            last = e
+            errors.append(e)
             continue
         if r.status_code == 200:
             return r
         if r.status_code == 404:
+            saw_404 = True
             continue
-        last = httpx.HTTPStatusError(f"{r.status_code} for {u}", request=r.request, response=r)
-    if last:
-        raise last
+        err = httpx.HTTPStatusError(f"{r.status_code} for {u}", request=r.request, response=r)
+        err.redirect = 300 <= r.status_code < 400  # type: ignore[attr-defined]
+        errors.append(err)
+    real = [e for e in errors if not getattr(e, "redirect", False)]
+    if real:
+        raise real[0]
+    if errors and not saw_404:          # only redirects: the data moved somewhere this code does not know
+        raise errors[-1]
     return None
 
 
@@ -175,12 +185,15 @@ def isd_lite(usaf: str, wban: str, year: int, timeout: float = 60.0) -> list[dic
 OM_PREVIOUS_RUNS = "https://previous-runs-api.open-meteo.com/v1/forecast"
 
 
-def om_previous_runs(lat: float, lon: float, start: str, end: str, variable: str = "temperature_2m", days: tuple[int, ...] = (1, 2, 3),
+def om_previous_runs(lat: float, lon: float, start: str, end: str, variable: str | tuple[str, ...] = "temperature_2m", days: tuple[int, ...] = (1, 2, 3),
                      model: str = "gfs_seamless", timeout: float = 120.0) -> dict[str, Any]:
     """Archived NWP forecasts by lead day: ``<var>`` (most recent run, lead 0–23 h) and ``<var>_previous_dayN``
-    (run issued N days earlier). Only information available at issue time is contained in each column."""
-    cols = [variable] + [f"{variable}_previous_day{d}" for d in days]
-    params = {"latitude": lat, "longitude": lon, "start_date": start, "end_date": end, "hourly": ",".join(cols), "models": model, "timezone": "GMT"}
+    (run issued N days earlier). Only information available at issue time is contained in each column.
+    Wind speed is requested in m/s (Open-Meteo's default is km/h) to match station observations."""
+    variables = (variable,) if isinstance(variable, str) else tuple(variable)
+    cols = [c for v in variables for c in [v] + [f"{v}_previous_day{d}" for d in days]]
+    params = {"latitude": lat, "longitude": lon, "start_date": start, "end_date": end, "hourly": ",".join(cols), "models": model, "timezone": "GMT",
+              "wind_speed_unit": "ms", "precipitation_unit": "mm", "temperature_unit": "celsius"}
     with httpx.Client(timeout=timeout, headers=UA) as c:
         r = c.get(OM_PREVIOUS_RUNS, params=params)
         r.raise_for_status()
@@ -191,3 +204,91 @@ def om_previous_runs(lat: float, lon: float, start: str, end: str, variable: str
     return {"time": h["time"], "columns": {k: h.get(k) for k in cols}, "model": model, "grid_lat": body.get("latitude"), "grid_lon": body.get("longitude"),
             "grid_elevation": body.get("elevation"), "url": OM_PREVIOUS_RUNS, "params": params,
             "licence": "Open-Meteo data CC BY 4.0; free API non-commercial"}
+
+
+# ============================================================================ Sen1Floods11 event metadata
+S1F11_METADATA = "v1.1/Sen1Floods11_Metadata.geojson"
+
+
+def fetch_metadata(dest: str | Path, timeout: float = 60.0) -> dict[str, Any]:
+    """Event-level metadata (s1_date, rel_orbit_num, orbit, …) published with Sen1Floods11 v1.1."""
+    import json as _json
+    p = Path(dest) / Path(S1F11_METADATA).name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not p.exists():
+        with httpx.Client(timeout=timeout, headers=UA) as c:
+            r = c.get(GCS_OBJ + S1F11_METADATA)
+            r.raise_for_status()
+            p.write_bytes(r.content)
+    return _json.loads(p.read_text())
+
+
+# ============================================================================ Planetary Computer (synchronous, for experiments)
+PC_STAC_SEARCH = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+PC_SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/{collection}"  # noqa: S105 — public endpoint URL
+_PC_TOKENS: dict[str, tuple[str, float]] = {}
+
+
+def _pc_request(c: httpx.Client, method: str, url: str, retries: int = 5, **kw) -> httpx.Response:
+    """Anonymous Planetary Computer access is rate-limited (HTTP 429): back off and retry, then fail explicitly."""
+    import time as _time
+    delay = 2.0
+    for attempt in range(retries):
+        r = c.request(method, url, **kw)
+        if r.status_code not in (429, 500, 502, 503, 504):
+            r.raise_for_status()
+            return r
+        if attempt == retries - 1:
+            r.raise_for_status()
+        _time.sleep(float(r.headers.get("retry-after", delay)))
+        delay = min(delay * 2, 60)
+    raise RuntimeError("unreachable")
+
+
+def pc_token(collection: str, timeout: float = 30.0) -> str:
+    import time as _time
+    tok = _PC_TOKENS.get(collection)
+    if tok and tok[1] > _time.time() + 300:
+        return tok[0]
+    with httpx.Client(timeout=timeout, headers=UA) as c:
+        body = _pc_request(c, "GET", PC_SAS.format(collection=collection)).json()
+    if not body.get("token"):
+        raise IntegrityError(f"Planetary Computer issued no SAS token for {collection}")
+    _PC_TOKENS[collection] = (body["token"], _time.time() + 3000)
+    return body["token"]
+
+
+def pc_search(collection: str, bbox: tuple[float, float, float, float], start: str, end: str, limit: int = 50,
+              timeout: float = 60.0) -> list[dict[str, Any]]:
+    body = {"collections": [collection], "bbox": list(bbox), "datetime": f"{start}/{end}", "limit": limit}
+    with httpx.Client(timeout=timeout, headers=UA) as c:
+        return _pc_request(c, "POST", PC_STAC_SEARCH, json=body).json().get("features", [])
+
+
+def pc_signed(href: str, collection: str) -> str:
+    return f"{href}{'&' if '?' in href else '?'}{pc_token(collection)}"
+
+
+def band_count(href: str) -> int:
+    import rasterio
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), rasterio.open(href) as src:
+        return src.count
+
+
+def read_onto_grid(href: str, dst_transform, dst_shape: tuple[int, int], dst_crs: str = "EPSG:4326", resampling: str = "bilinear",
+                   src_nodata: float | None = None, band: int = 1) -> np.ndarray:
+    """Read a (signed) COG and warp it onto a target grid (window read through a VRT; never the whole scene).
+    Pixels without source data are NaN."""
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.vrt import WarpedVRT
+    env = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "4", "GDAL_HTTP_RETRY_DELAY": "2"}
+    with rasterio.Env(**env), rasterio.open(href) as src:
+        nod = src_nodata if src_nodata is not None else src.nodata
+        with WarpedVRT(src, crs=dst_crs, transform=dst_transform, width=dst_shape[1], height=dst_shape[0],
+                       resampling=getattr(Resampling, resampling), src_nodata=nod, nodata=np.nan, dtype="float32") as vrt:
+            a = vrt.read(band).astype(np.float32)
+    a[~np.isfinite(a)] = np.nan
+    if nod is not None:
+        a[a == nod] = np.nan
+    return a

@@ -170,6 +170,12 @@ class PostProcessor:
         X = design(tr)
         Xa = np.c_[np.ones(len(X)), X]
         self.ols, *_ = np.linalg.lstsq(Xa, tr.observed, rcond=None)
+        from sklearn.ensemble import RandomForestRegressor
+        from sklearn.linear_model import Ridge
+        self.mu, self.sd = X.mean(axis=0), X.std(axis=0) + 1e-9
+        self.ridge = Ridge(alpha=10.0).fit((X - self.mu) / self.sd, tr.observed)
+        sub = np.random.default_rng(self.seed).permutation(len(X))[:60_000]          # bounded memory/time on CPU
+        self.rf = RandomForestRegressor(n_estimators=100, max_depth=12, min_samples_leaf=20, n_jobs=-1, random_state=self.seed).fit(X[sub], tr.observed[sub])
         kw = dict(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.0, random_state=self.seed)
         self.gbm = HistGradientBoostingRegressor(**kw).fit(X, tr.observed)
         self.q10 = HistGradientBoostingRegressor(loss="quantile", quantile=0.1, **kw).fit(X, tr.observed)
@@ -185,13 +191,21 @@ class PostProcessor:
         ood = (ps.forecast < self.fc_range[0] - 5) | (ps.forecast > self.fc_range[1] + 5)
         return {"raw": ps.forecast.astype(float), "persistence": ps.persistence.astype(float), "climatology": clim,
                 "bias_corrected": ps.forecast - self.bias, "linear_mos": np.c_[np.ones(len(X)), X] @ self.ols,
+                "ridge_mos": self.ridge.predict((X - self.mu) / self.sd), "rf_mos": self.rf.predict(X),
                 "gbm_mos": self.gbm.predict(X), "q10": self.q10.predict(X), "q90": self.q90.predict(X), "out_of_range": ood}
 
 
+ALL_METHODS = ("raw", "persistence", "climatology", "bias_corrected", "linear_mos", "ridge_mos", "rf_mos", "gbm_mos")
+POSTPROCESSORS = ("bias_corrected", "linear_mos", "ridge_mos", "rf_mos", "gbm_mos")
+
+
 def evaluate(pred: dict[str, np.ndarray], ps: PairedSet, block_days: bool = True, seed: int = 0) -> dict[str, Any]:
+    """Scores every method on the SAME pairs. A method that is undefined for the whole subset (e.g. station
+    climatology at a station never seen in training) is reported as not applicable instead of emptying the
+    comparison for all other methods."""
     obs = ps.observed
-    methods = ("raw", "persistence", "climatology", "bias_corrected", "linear_mos", "gbm_mos")
-    out: dict[str, Any] = {"n": int(np.isfinite(obs).sum())}
+    methods = tuple(k for k in ALL_METHODS if k in pred and np.isfinite(pred[k]).any())
+    out: dict[str, Any] = {"n": int(np.isfinite(obs).sum()), "not_applicable": [k for k in ALL_METHODS if k not in methods]}
     common = np.isfinite(obs) & np.all([np.isfinite(pred[k]) for k in methods], axis=0)
     out["n_common"] = int(common.sum())
     for k in methods:
@@ -206,7 +220,7 @@ def evaluate(pred: dict[str, np.ndarray], ps: PairedSet, block_days: bool = True
         uniq = np.unique(days)
         err = {k: np.abs(pred[k][common] - obs[common]) for k in methods}
         by_day = {k: np.array([err[k][days == d].mean() for d in uniq]) for k in methods}
-        for k in ("linear_mos", "gbm_mos", "bias_corrected"):
+        for k in (m for m in POSTPROCESSORS if m in methods):
             diff = by_day["raw"] - by_day[k]          # positive = method better than raw
             diffp = by_day["persistence"] - by_day[k]
             b = mt.block_bootstrap(lambda idx, diff=diff: float(diff[idx].mean()), list(range(len(uniq))), 500, seed)

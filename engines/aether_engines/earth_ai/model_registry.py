@@ -64,6 +64,7 @@ class ModelCard:
     references: list[str] = field(default_factory=list)
     artefact: dict[str, Any] | None = None          # {"path", "format", "sha256", "bytes"}
     evidence: list[str] = field(default_factory=list)  # paths to experiment runs / reports
+    input_schema: dict[str, Any] = field(default_factory=dict)  # s1_preprocessing.model_input_schema(); empty = not declared
 
     def __post_init__(self):
         if self.status not in STATUSES:
