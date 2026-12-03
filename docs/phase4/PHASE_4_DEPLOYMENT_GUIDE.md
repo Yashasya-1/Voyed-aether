@@ -15,7 +15,7 @@ select status, count(*) from public.model_versions group by status;
 
 `pip install -r services/api/requirements.txt` now includes `skops` (safe model artefacts). No new environment variables are required. `SUPABASE_SERVICE_ROLE_KEY` must be set (engines write results). `FIRMS_MAP_KEY` remains optional (wildfire detections). Memory: keep `MAX_CONCURRENT_JOBS=1` on 512 MB instances.
 
-Network egress the API needs (in addition to Phase 2/3 hosts): `planetarycomputer.microsoft.com`, `*.blob.core.windows.net` (Sentinel-1 RTC, JRC, DEM), `flood-api.open-meteo.com`, `www.ncei.noaa.gov` (IBTrACS).
+Network egress the API needs (in addition to Phase 2/3 hosts): `planetarycomputer.microsoft.com`, `*.blob.core.windows.net` (Sentinel-1 RTC, JRC, DEM), `flood-api.open-meteo.com`, `www.ncei.noaa.gov` (IBTrACS), `noaa-isd-pds.s3.amazonaws.com` (ISD-Lite station observations for ATM-001 experiments).
 
 ## 3. Web (Vercel)
 

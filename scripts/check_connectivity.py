@@ -62,6 +62,9 @@ CHECKS = [
     ("NASA POWER", "Daily point", "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=RE&longitude=77.2&latitude=28.6&start=20240525&end=20240526&format=JSON", "GET", None, is_json_obj, True, None),
     ("Element 84", "Sentinel-2 STAC collection", "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a", "GET", None, is_json_obj, True, None),
     ("AWS Open Data", "Sentinel-2 COG bucket", "https://sentinel-cogs.s3.us-west-2.amazonaws.com/", "GET", None, lambda r: r.status_code < 500, True, None),
+    ("Open-Meteo", "Previous Runs (archived forecasts, ATM-001)", "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=28.6&longitude=77.2&start_date=2024-05-25&end_date=2024-05-25&hourly=temperature_2m,temperature_2m_previous_day1", "GET", None, is_json_obj, True, None),
+    ("NOAA NODD (AWS)", "ISD-Lite station observations (ATM-001)", "https://noaa-isd-pds.s3.amazonaws.com/?list-type=2&prefix=isd-lite/data/2024/421810&max-keys=1", "GET", None, has("421810-99999-2024.gz"), True, None),
+    ("Google Cloud Storage", "Sen1Floods11 bucket (FLD-001)", "https://storage.googleapis.com/storage/v1/b/sen1floods11/o?prefix=v1.1/catalog&maxResults=1", "GET", None, is_json_obj, True, None),
     ("NASA FIRMS", "Active fire area API", None, "GET", None, has("latitude"), False, "FIRMS_MAP_KEY"),
     ("NASA Earthdata", "Login service (GPM/MODIS)", "https://urs.earthdata.nasa.gov/", "GET", None, lambda r: r.status_code < 500, False, None),
 ]

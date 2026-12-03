@@ -1,8 +1,8 @@
 # Phase 4 — Known Limitations
 
 ## Validation
-1. Real-data evaluation covers **one** Sen1Floods11 chip (one event, Spain 2019). No generalisation across regions, seasons or intensities has been measured.
-2. The Sen1Floods11 event-holdout experiment and the ATM-001 post-processing experiment are implemented and tested offline but **not executed on real data** (network blocked); they run in GitHub Actions.
+1. Flood-mapping evaluation covers Sen1Floods11 (446 GRD chips, 11 events, 2016–2019); the test score is dominated by one event (India). Whole-scene RTC performance — how the API runs — is not measured.
+2. **The API's default FLD-001 method (split-based Otsu) scored test IoU 0.30 and over-mapped water 2.6× in the event holdout.** The better logistic model is bundled but not wired into the API until the GRD→RTC domain shift is checked. The ATM-001 experiment has not executed on real data (ISD-Lite source moved; fixed, re-run pending).
 3. No forecast skill is claimed at any lead time; the ATM-001 MOS model is `blocked` and not applied.
 4. No probabilities are issued anywhere (no calibration record exists).
 5. Heatwave, wildfire, drought, cyclone and change-detection engines are software-tested only.

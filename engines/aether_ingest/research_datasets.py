@@ -105,8 +105,32 @@ def download(objects: list[dict[str, Any]], dest: str | Path, timeout: float = 1
 
 
 # ============================================================================ NOAA ISD-Lite station observations
-ISD_HISTORY = "https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv"
-ISD_LITE = "https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/{year}/{usaf}-{wban}-{year}.gz"
+# NCEI retired direct ISD-Lite downloads in 2025 (301 → NOAA Open Data Dissemination on AWS); ISD is superseded with no
+# update after 2025-08-24. The NODD bucket is tried first, the historic NCEI path is kept as a fallback.
+ISD_HISTORY_URLS = ("https://noaa-isd-pds.s3.amazonaws.com/isd-history.csv", "https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv")
+ISD_LITE_URLS = ("https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/{year}/{usaf}-{wban}-{year}.gz",
+                 "https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/{year}/{usaf}-{wban}-{year}.gz")
+ISD_HISTORY = ISD_HISTORY_URLS[0]
+ISD_LITE = ISD_LITE_URLS[0]
+
+
+def _get_first(c: httpx.Client, urls: tuple[str, ...]) -> httpx.Response | None:
+    """GET the first URL that answers 200; None if every mirror says 404. Other errors are raised from the last mirror."""
+    last: Exception | None = None
+    for u in urls:
+        try:
+            r = c.get(u)
+        except httpx.HTTPError as e:
+            last = e
+            continue
+        if r.status_code == 200:
+            return r
+        if r.status_code == 404:
+            continue
+        last = httpx.HTTPStatusError(f"{r.status_code} for {u}", request=r.request, response=r)
+    if last:
+        raise last
+    return None
 
 
 def isd_station(icao: str, timeout: float = 60.0) -> dict[str, Any]:
@@ -114,8 +138,9 @@ def isd_station(icao: str, timeout: float = 60.0) -> dict[str, Any]:
     import csv as _csv
     import io as _io
     with httpx.Client(timeout=timeout, headers=UA) as c:
-        r = c.get(ISD_HISTORY)
-        r.raise_for_status()
+        r = _get_first(c, ISD_HISTORY_URLS)
+    if r is None:
+        raise LookupError("ISD station history not found on any mirror")
     rows = [x for x in _csv.DictReader(_io.StringIO(r.text)) if x.get("ICAO", "").strip() == icao]
     if not rows:
         raise LookupError(f"ICAO {icao} not in ISD history")
@@ -130,10 +155,9 @@ def isd_lite(usaf: str, wban: str, year: int, timeout: float = 60.0) -> list[dic
     import gzip
     from datetime import UTC, datetime
     with httpx.Client(timeout=timeout, headers=UA) as c:
-        r = c.get(ISD_LITE.format(year=year, usaf=usaf, wban=wban))
-        if r.status_code == 404:
-            return []
-        r.raise_for_status()
+        r = _get_first(c, tuple(u.format(year=year, usaf=usaf, wban=wban) for u in ISD_LITE_URLS))
+    if r is None:
+        return []
     out = []
     for line in gzip.decompress(r.content).decode().splitlines():
         f = line.split()

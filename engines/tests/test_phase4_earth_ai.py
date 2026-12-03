@@ -531,3 +531,40 @@ def test_explanation_abstained_and_ok():
     e2 = ex.explain("forecast_exposure", {"overall": "threshold_exceeded", "engine": {"id": "AETHER-EXP-H01", "version": "0.1.0"}},
                     exposure=[{"asset_name": "DC-1", "overall": "threshold_exceeded"}])
     assert "DC-1" in e2["sections"]["exposed_assets"][0] and json.dumps(e2)
+
+
+def test_isd_lite_reads_noaa_nodd_and_falls_back():
+    """NCEI retired direct ISD-Lite downloads (301 to AWS) in 2025: the NODD bucket is read first, NCEI only as a fallback."""
+    import gzip
+
+    import httpx
+    from aether_ingest import research_datasets as rd
+
+    line = b"2024 01 01 00   150    80 10132   270    31     4     0 -9999\n"
+    seen = []
+
+    def handler(req):
+        seen.append(req.url.host)
+        if req.url.host == "noaa-isd-pds.s3.amazonaws.com" and mode["s3"] == 200:
+            return httpx.Response(200, content=gzip.compress(line))
+        if req.url.host == "noaa-isd-pds.s3.amazonaws.com":
+            return httpx.Response(mode["s3"])
+        return httpx.Response(mode["ncei"], content=gzip.compress(line), headers={"location": "https://noaa-isd-pds.s3.amazonaws.com/index.html"})
+
+    real = httpx.Client
+    mp = pytest.MonkeyPatch()
+    mp.setattr(rd.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    try:
+        mode = {"s3": 200, "ncei": 301}
+        recs = rd.isd_lite("421810", "99999", 2024)
+        assert seen == ["noaa-isd-pds.s3.amazonaws.com"] and recs[0]["air_temperature_c"] == 15.0 and recs[0]["precip_1h_mm"] == 0.0
+        seen.clear()
+        mode = {"s3": 404, "ncei": 200}                 # not on the mirror -> historic path
+        assert len(rd.isd_lite("421810", "99999", 2024)) == 1 and seen == ["noaa-isd-pds.s3.amazonaws.com", "www.ncei.noaa.gov"]
+        mode = {"s3": 404, "ncei": 404}
+        assert rd.isd_lite("421810", "99999", 2024) == []
+        mode = {"s3": 503, "ncei": 301}                 # every mirror fails -> explicit error, never empty data
+        with pytest.raises(httpx.HTTPStatusError):
+            rd.isd_lite("421810", "99999", 2024)
+    finally:
+        mp.undo()

@@ -1,6 +1,6 @@
 # Phase 4 — Model Comparison Results
 
-All numbers below are from real data, copied from `experiments/runs/20261203T021409Z_fld001_sample/metrics.json`. Negative and inconclusive results are reported as found.
+All numbers below are from real data, copied from `experiments/runs/20261203T021409Z_fld001_sample/metrics.json` and (event holdout) `experiments/runs/20261203T033734Z_fld001_full/reanalysis.json`. Negative and inconclusive results are reported as found.
 
 ## FLD-001, whole chip (Sen1Floods11 Spain_7370579; independent hand label)
 
@@ -30,7 +30,19 @@ Why optical wins here: the reference was drawn from Sentinel-2 one day after the
 
 The simplest learned model (logistic regression) did best and the more complex gradient boosting did worst; all differences are ≤ 0.04 IoU and come from one scene. No conclusion about ML superiority is drawn.
 
-## Pending (blocked in the build environment, automated in GitHub Actions)
+## FLD-001, Sen1Floods11 event holdout (independent events; 446 chips)
 
-* FLD-001 event-holdout comparison over 446 chips / 11 events (thresholds vs LR/RF/GB, selection on validation events, bootstrap intervals).
-* ATM-001 post-processing vs raw NWP and persistence by lead day, plus unseen-station test.
+Full tables: [PHASE_4_EVENT_HOLDOUT_RESULTS.md](PHASE_4_EVENT_HOLDOUT_RESULTS.md). Test events Bolivia + India, methods that map every chip:
+
+| Method | Test IoU [95 % CI] | Mapped area vs reference |
+|---|---|---|
+| Logistic regression (selected on validation) | 0.566 [0.48–0.63] | +5 % |
+| Gradient boosting | 0.540 [0.46–0.61] | +22 % |
+| Random forest | 0.539 [0.46–0.61] | +23 % |
+| Split-based Otsu, Lee VH (API default) | 0.300 [0.22–0.39] | +163 % |
+
+Global thresholds abstained on 60–83 % of test chips; on the chips they did map, logistic regression was 0.04–0.26 IoU better. The within-scene result above (logistic best, small margins) held up on independent events; the sample-chip result (split-based close to global Otsu) did not.
+
+## Pending
+
+* ATM-001 post-processing vs raw NWP and persistence by lead day, plus unseen-station test — the GitHub run failed because NOAA ISD-Lite moved to AWS; fixed, awaiting re-run.

@@ -93,8 +93,16 @@ export function ModelRegistry() {
               <div><div className="text-muted">References</div><ul className="list-inside list-disc">{(m.scientific_models?.references_ ?? m.references ?? []).map((l: string) => <li key={l}>{l}</li>)}</ul></div>
               <div><div className="text-muted">Evidence</div>{(m.evidence ?? []).length ? <ul className="list-inside list-disc font-mono">{m.evidence.map((l: string) => <li key={l}>{l}</li>)}</ul> : <span>none recorded</span>}</div>
               <div><div className="text-muted">Evaluations</div>{ev.loading ? "Loading…" : !(ev.data?.evaluations ?? []).length ? <span>No evaluations recorded.</span> : (
-                <table className="w-full font-mono"><tbody>{ev.data!.evaluations.map((e, i) => <tr key={i}><td>{e.metric}</td><td>{Number(e.value).toFixed(3)}</td><td>{e.split}</td>
-                  <td>{e.real_data ? "real" : "synthetic"}</td><td className="font-sans">{e.geographic_scope}</td></tr>)}</tbody></table>)}</div>
+                <div className="overflow-x-auto"><table className="w-full border-separate border-spacing-x-2 border-spacing-y-1 text-left">
+                  <thead className="text-muted"><tr><th className="font-normal">Metric</th><th className="font-normal">Value [95 % CI]</th><th className="font-normal">Split</th><th className="font-normal">Data</th></tr></thead>
+                  <tbody>{[...ev.data!.evaluations].sort((a, b) => String(a.geographic_scope ?? "").localeCompare(String(b.geographic_scope ?? ""))).flatMap((e, i, all) => {
+                    const row = <tr key={i} className="align-top">
+                      <td className="whitespace-nowrap font-mono">{e.metric}</td>
+                      <td className="whitespace-nowrap font-mono">{Number(e.value).toFixed(3)}{Array.isArray(e.interval_95) && e.interval_95.length === 2 ? ` [${Number(e.interval_95[0]).toFixed(2)}–${Number(e.interval_95[1]).toFixed(2)}]` : ""}</td>
+                      <td className="whitespace-nowrap">{e.split ?? "—"}</td><td>{e.real_data ? "real" : "synthetic"}</td></tr>;
+                    return i === 0 || all[i - 1].geographic_scope !== e.geographic_scope
+                      ? [<tr key={`s${i}`}><td colSpan={4} className="pt-2 text-xs text-muted">{e.geographic_scope}</td></tr>, row] : [row];
+                  })}</tbody></table></div>)}</div>
             </>);
           })()}
         </PanelBody>
@@ -102,6 +110,9 @@ export function ModelRegistry() {
     </div>
   );
 }
+
+// bounded skill scores drawn as bars; raw counts and areas are not bars
+const SCORE_KEYS = ["iou", "f1", "precision", "recall", "far", "coverage", "pod", "csi"] as const;
 
 export function ModelPerformance() {
   const ex = useAether<{ experiments: any[] }>("v1/earth-ai/experiments");
@@ -116,10 +127,11 @@ export function ModelPerformance() {
             const metrics = Object.entries(m.validation_metrics).filter(([k]) => k !== "note");
             return (<div key={m.model_id} className="rounded border border-line p-2">
               <div className="flex items-center justify-between"><span className="font-mono">{m.model_id}</span><Badge tone={MODEL_STATUS_TONE[m.status] ?? "neutral"}>{MODEL_STATUS_LABEL[m.status]}</Badge></div>
-              {metrics.map(([scope, vals]: [string, any]) => (<div key={scope} className="mt-1"><div className="text-muted">{scope.replace(/_/g, " ")}</div>
-                {Object.entries(vals ?? {}).map(([k, v]: [string, any]) => typeof v === "number" ? (
+              {metrics.map(([scope, vals]: [string, any]) => (<div key={scope} className="mt-1"><div className="text-muted">{scope.replace(/_/g, " ")}
+                {typeof vals?.n_chips === "number" && ` — ${vals.n_chips} chips scored, ${vals.abstained_chips ?? 0} abstained`}{typeof vals?.selected === "string" && `: ${vals.selected} (${vals.criterion})`}</div>
+                {SCORE_KEYS.filter((k) => typeof vals?.[k] === "number").map((k) => { const v = vals[k] as number; const ci = k === "iou" ? vals.iou_95ci_chip_bootstrap : null; return (
                   <div key={k} className="flex items-center gap-2"><span className="w-20">{k}</span><div className="h-2 flex-1 rounded bg-surface-2"><div className="h-2 rounded bg-accent" style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%` }} /></div>
-                    <span className="w-14 text-right font-mono">{v.toFixed(3)}</span></div>) : null)}</div>))}
+                    <span className="w-32 text-right font-mono">{v.toFixed(3)}{Array.isArray(ci) && ci.length === 2 ? ` [${Number(ci[0]).toFixed(2)}–${Number(ci[1]).toFixed(2)}]` : ""}</span></div>); })}</div>))}
               {m.validation_metrics.note && <p className="mt-1 text-warn">{m.validation_metrics.note}</p>}
             </div>);
           })}
@@ -132,7 +144,7 @@ export function ModelPerformance() {
             <table className="w-full"><thead className="text-left text-muted"><tr><th>Run</th><th>Engine</th><th>Data</th><th>Status</th><th>Peak RSS</th></tr></thead>
               <tbody>{(ex.data?.experiments ?? []).map((e) => <tr key={e.id} className="border-t border-line"><td className="font-mono">{e.name}</td><td>{e.engine}</td>
                 <td>{e.real_data ? "real" : "synthetic"}</td><td>{e.status}</td><td className="font-mono">{Math.max(0, ...Object.values(e.resources ?? {}).map((r: any) => r.peak_rss_mb_process ?? 0)).toFixed(0)} MB</td></tr>)}</tbody></table>)}
-          <p className="mt-2 text-muted">Pending: full Sen1Floods11 event-holdout experiment and the ATM-001 post-processing experiment run in the “Scientific demonstrations (live data)” GitHub workflow; their results are added here when committed.</p>
+          <p className="mt-2 text-muted">Pending: the ATM-001 post-processing experiment (runs in the “Scientific demonstrations (live data)” GitHub workflow); its results are added here when committed.</p>
         </PanelBody>
       </Panel>
     </div>

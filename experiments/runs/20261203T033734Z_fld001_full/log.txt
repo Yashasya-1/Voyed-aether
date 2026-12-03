@@ -1,0 +1,18 @@
+2026-12-03T03:37:34.647408+00:00 experiment fld001_full started (seed 42)
+2026-12-03T03:37:34.647462+00:00 stage list start
+2026-12-03T03:37:35.292099+00:00 stage list done {'wall_s': 0.645, 'cpu_s': 0.07, 'peak_rss_mb_process': 236.0}
+2026-12-03T03:37:35.292374+00:00 446 hand-labelled chips with S1 + label
+2026-12-03T03:37:35.292402+00:00 stage download start
+2026-12-03T03:40:42.311873+00:00 stage download done {'wall_s': 187.019, 'cpu_s': 4.73, 'peak_rss_mb_process': 315.5}
+2026-12-03T03:40:42.821202+00:00 stage threshold_methods_and_sampling start
+2026-12-03T03:44:33.045620+00:00 stage threshold_methods_and_sampling done {'wall_s': 230.224, 'cpu_s': 344.094, 'peak_rss_mb_process': 339.2}
+2026-12-03T03:44:33.047862+00:00 stage ml_training start
+2026-12-03T03:44:33.415824+00:00 trained logistic in 0.4s
+2026-12-03T03:45:46.608104+00:00 trained random_forest in 73.2s
+2026-12-03T03:45:48.597440+00:00 trained gradient_boosting in 2.0s
+2026-12-03T03:45:48.597541+00:00 stage ml_training done {'wall_s': 75.55, 'cpu_s': 78.605, 'peak_rss_mb_process': 451.3}
+2026-12-03T03:45:48.597766+00:00 stage ml_inference start
+2026-12-03T03:51:36.232079+00:00 stage ml_inference done {'wall_s': 347.634, 'cpu_s': 481.076, 'peak_rss_mb_process': 451.3}
+2026-12-03T03:51:36.556765+00:00 stage figures start
+2026-12-03T03:51:36.811485+00:00 stage figures done {'wall_s': 0.255, 'cpu_s': 0.255, 'peak_rss_mb_process': 451.3}
+2026-12-03T03:51:36.854768+00:00 experiment finished

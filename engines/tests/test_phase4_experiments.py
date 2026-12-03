@@ -60,6 +60,38 @@ def test_full_mode_pipeline_offline(tmp_path, monkeypatch):
     m = json.loads((exp.dir / "metrics.json").read_text())
     assert m["split"]["test"] == ["Echo"] and m["model_card"]["artefact"]["format"] in ("json", "skops")
     assert (exp.dir / "dataset_card.md").exists() and any((exp.dir / "plots").iterdir())
+    assert all(v["test"]["coverage"] is not None for k, v in summary.items() if not k.startswith("_"))
+    # the offline re-analysis reproduces the stored selection and leaves metrics.json untouched
+    before = (exp.dir / "metrics.json").read_text()
+    ra = mod.resummarise(exp.dir)
+    assert ra["summary"]["_selection"]["selected"] == summary["_selection"]["selected"]
+    assert (exp.dir / "metrics.json").read_text() == before and (exp.dir / "reanalysis.json").exists()
+
+
+def _row(chip, event, abstained=False, tp=0, fp=0, fn=0):
+    if abstained:
+        return {"chip": chip, "event": event, "abstained": True, "reason": "not bimodal"}
+    return {"chip": chip, "event": event, "abstained": False, "tp": tp, "fp": fp, "fn": fn, "tn": 100, "area_error_km2": 0.0, "reference_area_km2": 1.0}
+
+
+def test_selection_requires_coverage_and_compares_on_same_chips():
+    """A method that abstains on hard chips must not win by being scored only on easy ones (the flaw found in the first live run)."""
+    mod = _load_script()
+    role = {"V": "validation", "T": "test"}.get
+    chips = [f"c{i}" for i in range(10)]
+    easy = chips[:2]
+    selective = [_row(c, "V", tp=90, fp=5, fn=5) if c in easy else _row(c, "V", abstained=True) for c in chips]          # IoU 0.90 on 2/10
+    full = [_row(c, "V", tp=95, fp=2, fn=3) if c in easy else _row(c, "V", tp=50, fp=30, fn=20) for c in chips]          # 0.5 overall
+    per_chip = {"sar_selective": selective, "ml_full": full}
+    s = mod.summarise(per_chip, role, ["V"])
+    assert s["sar_selective"]["validation"]["coverage"] == 0.2 and s["sar_selective"]["validation"]["iou"] > s["ml_full"]["validation"]["iou"]
+    sel = s["_selection"]
+    assert sel["selected"] == "ml_full" and "coverage" in sel["criterion"]
+    paired = sel["selective_methods_paired"]["sar_selective"]["validation"]
+    assert paired["common_chips"] == 2 and paired["iou_default_same_chips"] > paired["iou_selective"]
+    # nobody reaches the coverage bar -> no default is chosen
+    s2 = mod.summarise({"sar_selective": selective}, role, ["V"])
+    assert s2["_selection"]["selected"] is None
 
 
 def test_atm001_pipeline_offline(tmp_path):

@@ -91,9 +91,12 @@ def demo_a_f_g(skip_network: bool) -> None:
         frun = latest_run("*_fld001_full")
         if code2 == 0 and frun:
             fm = json.loads((frun / "metrics.json").read_text())
-            sel = fm["summary"]["_selection"]["selected"]
-            full = {"run": str(frun.relative_to(ROOT)), "selected_on_validation": sel, "test": fm["summary"][sel]["test"],
-                    "test_all_methods_iou": {k: v["test"].get("iou") for k, v in fm["summary"].items() if not k.startswith("_")}}
+            summ = fm["summary"]
+            sel = summ["_selection"]["selected"]
+            full = {"run": str(frun.relative_to(ROOT)), "selected_on_validation": sel, "selection_criterion": summ["_selection"].get("criterion"),
+                    "test": summ[sel]["test"] if sel else None,
+                    "test_all_methods": {k: {"iou": v["test"].get("iou"), "coverage": v["test"].get("coverage")} for k, v in summ.items() if not k.startswith("_")},
+                    "selective_methods_paired": summ["_selection"].get("selective_methods_paired")}
         else:
             full = {"status": "blocked", "reason": log2.strip().splitlines()[-1] if log2.strip() else f"exit {code2}"}
     if code == 0 and sb:
@@ -125,7 +128,7 @@ def demo_b(skip_network: bool) -> None:
     run = latest_run("*_atm001_postprocessing")
     if code != 0 or not run:
         return record("B", "Atmospheric forecast post-processing vs observations", "BLOCKED", {"exit_code": code, "log_tail": log[-600:]},
-                      ["Needs previous-runs-api.open-meteo.com and www.ncei.noaa.gov."])
+                      ["Needs previous-runs-api.open-meteo.com and noaa-isd-pds.s3.amazonaws.com (ISD-Lite on NOAA NODD)."])
     m = json.loads((run / "metrics.json").read_text())["results"]
     summary = {lead: {k: (v.get("test_same_stations_later_period") or {}).get(k, {}).get("mae") for k in ("raw", "persistence", "bias_corrected", "linear_mos", "gbm_mos")}
                for lead, v in m["by_lead"].items() if isinstance(v, dict) and v.get("test_same_stations_later_period")}

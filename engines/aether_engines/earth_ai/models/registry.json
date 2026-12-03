@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03T02:23:02.271706+00:00",
+ "updated_at": "2026-12-03T04:56:30.938515+00:00",
  "models": [
   {
    "model_id": "atm001-indicators",
@@ -221,7 +221,7 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T021409Z_fld001_sample"
+    "experiments/runs/20261203T033728Z_fld001_sample"
    ]
   },
   {
@@ -257,7 +257,7 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T021409Z_fld001_sample"
+    "experiments/runs/20261203T033728Z_fld001_sample"
    ]
   },
   {
@@ -294,23 +294,67 @@
    "engine": "AETHER-FLD-001",
    "objective": "Per-pixel water classification",
    "algorithm": "HistGradientBoosting 200 iterations",
-   "status": "experimental",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
    "hyperparameters": {},
    "training_dataset": null,
    "training_date": null,
-   "validation_metrics": {},
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 83,
+     "abstained_chips": 0,
+     "coverage": 1.0,
+     "tp": 1791509,
+     "fp": 1016013,
+     "fn": 510004,
+     "tn": 14459323,
+     "iou": 0.5400135522675632,
+     "precision": 0.6381104048338713,
+     "recall": 0.7784049014713365,
+     "far": 0.36188959516612873,
+     "area_error_km2": 45.661883231785694,
+     "reference_area_km2": 208.88222166730904,
+     "f1": 0.7013101299951947,
+     "iou_95ci_chip_bootstrap": [
+      0.4586284446611775,
+      0.6090285033595338
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 108,
+     "abstained_chips": 1,
+     "coverage": 0.9908256880733946,
+     "tp": 2201727,
+     "fp": 1969668,
+     "fn": 322488,
+     "tn": 22095809,
+     "iou": 0.48993865661389047,
+     "precision": 0.5278155149536307,
+     "recall": 0.8722422614555416,
+     "far": 0.4721844850463694,
+     "area_error_km2": 153.01269668824514,
+     "reference_area_km2": 238.8422347776942,
+     "f1": 0.6576628567076039,
+     "iou_95ci_chip_bootstrap": [
+      0.3765910696652385,
+      0.5820948314624663
+     ]
+    },
+    "note": "event holdout: whole events held out; IoU pooled over scored chips (see coverage)"
+   },
+   "geographic_validation_scope": "Sen1Floods11 event holdout \u2014 validation ['Paraguay', 'Sri-Lanka'], test ['Bolivia', 'India'] (446 GRD chips, 11 events)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; ~1 min training",
    "known_limitations": [
-    "As above."
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): test IoU 0.54 (95 % CI 0.46\u20130.61) \u2014 no better than logistic regression; artefact not bundled."
    ],
    "references": [
     "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [
+    "experiments/runs/20261203T033734Z_fld001_full"
+   ]
   },
   {
    "model_id": "fld001-sar-ki-vh-lee",
@@ -319,12 +363,52 @@
    "engine": "AETHER-FLD-001",
    "objective": "Open surface-water mapping",
    "algorithm": "Lee 7\u00d77 \u2192 minimum-error threshold",
-   "status": "software_tested",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
    "hyperparameters": {},
    "training_dataset": null,
    "training_date": null,
    "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 33,
+     "abstained_chips": 50,
+     "coverage": 0.39759036144578314,
+     "tp": 1373811,
+     "fp": 1585088,
+     "fn": 326184,
+     "tn": 3191873,
+     "iou": 0.4181967396257568,
+     "precision": 0.46429803788503765,
+     "recall": 0.8081264944896897,
+     "far": 0.5357019621149623,
+     "area_error_km2": 113.46101822147493,
+     "reference_area_km2": 155.04281031118057,
+     "f1": 0.5897584276439858,
+     "iou_95ci_chip_bootstrap": [
+      0.26017055916639886,
+      0.5770929153502097
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 54,
+     "abstained_chips": 55,
+     "coverage": 0.4954128440366973,
+     "tp": 1418191,
+     "fp": 1217759,
+     "fn": 590763,
+     "tn": 10392266,
+     "iou": 0.43951569290482295,
+     "precision": 0.5380189305563459,
+     "recall": 0.7059350288757233,
+     "far": 0.4619810694436541,
+     "area_error_km2": 62.853091284930784,
+     "reference_area_km2": 188.36917223049485,
+     "f1": 0.6106438367725145,
+     "iou_95ci_chip_bootstrap": [
+      0.3039551295269747,
+      0.595166379678881
+     ]
+    },
     "sen1floods11_sample_chip": {
      "iou": 0.5321502498450829,
      "f1": 0.6946449930728257,
@@ -332,21 +416,23 @@
      "recall": 0.576311844077961,
      "far": 0.12587170268982545
     },
-    "note": "n = 1 real chip; not a generalisation estimate"
+    "note": "event holdout: whole events held out; IoU pooled over scored chips (see coverage)"
    },
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "geographic_validation_scope": "Sen1Floods11 event holdout \u2014 validation ['Paraguay', 'Sri-Lanka'], test ['Bolivia', 'India'] (446 GRD chips, 11 events)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; < 1 s per chip",
    "known_limitations": [
     "Open water only; flooded vegetation and urban flooding are frequently missed.",
-    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image.",
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): abstained on 60 % of test chips; IoU 0.42 on the chips it mapped (logistic regression 0.68 on the same chips)."
    ],
    "references": [
     "Kittler & Illingworth (1986)"
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T021409Z_fld001_sample"
+    "experiments/runs/20261203T033728Z_fld001_sample",
+    "experiments/runs/20261203T033734Z_fld001_full"
    ]
   },
   {
@@ -356,23 +442,81 @@
    "engine": "AETHER-FLD-001",
    "objective": "Per-pixel water probability",
    "algorithm": "Standardised logistic regression on VV, VH, VV\u2212VH, Lee VV/VH, VH local SD",
-   "status": "experimental",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
-   "hyperparameters": {},
-   "training_dataset": null,
-   "training_date": null,
-   "validation_metrics": {},
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "hyperparameters": {
+    "C": 1.0
+   },
+   "training_dataset": "sen1floods11-handlabeled@0300ea7f239fbc12",
+   "training_date": "2026-12-03",
+   "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 83,
+     "abstained_chips": 0,
+     "coverage": 1.0,
+     "tp": 1703332,
+     "fp": 709207,
+     "fn": 598181,
+     "tn": 14766129,
+     "iou": 0.5657556996333103,
+     "precision": 0.7060329387421301,
+     "recall": 0.7400922784272781,
+     "far": 0.2939670612578698,
+     "area_error_km2": 10.096996086626886,
+     "reference_area_km2": 208.88222166730904,
+     "f1": 0.7226615234621935,
+     "iou_95ci_chip_bootstrap": [
+      0.48229140069027177,
+      0.6341138240427046
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 108,
+     "abstained_chips": 1,
+     "coverage": 0.9908256880733946,
+     "tp": 2021254,
+     "fp": 1317340,
+     "fn": 502961,
+     "tn": 22748137,
+     "iou": 0.5261551637292711,
+     "precision": 0.6054207250117865,
+     "recall": 0.800745578328312,
+     "far": 0.3945792749882136,
+     "area_error_km2": 75.79476442885263,
+     "reference_area_km2": 238.8422347776942,
+     "f1": 0.6895172604122017,
+     "iou_95ci_chip_bootstrap": [
+      0.4088511660292671,
+      0.6243495867281315
+     ]
+    },
+    "selection": {
+     "criterion": "highest pooled IoU on validation events among methods with validation coverage >= 90% (test events never used for selection)",
+     "selected": "ml_logistic"
+    }
+   },
+   "geographic_validation_scope": "Sen1Floods11 test events ['Bolivia', 'India'] (event holdout)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; seconds",
    "known_limitations": [
-    "Trained artefact produced only by the event-holdout experiment (GitHub Actions); none bundled."
+    "Open water only; flooded vegetation and urban flooding are frequently missed.",
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image.",
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): test IoU 0.57 (95 % CI 0.48\u20130.63), area error +5 %; best full-coverage method, but modest skill.",
+    "Trained on Sen1Floods11 GRD \u03c3\u00b0 (dB); the API reads Planetary Computer RTC \u03b3\u00b0 \u2014 apply only after checking that domain shift.",
+    "Labels include permanent water; flood-only skill not measured. 11 events; generalisation elsewhere unknown."
    ],
    "references": [
     "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211"
    ],
-   "artefact": null,
-   "evidence": []
+   "artefact": {
+    "path": "engines/aether_engines/earth_ai/models/artefacts/fld001_logistic.json",
+    "format": "json",
+    "sha256": "f8f84bbbd5e7070f2a9135c9d543a1e3b95bc2c925628160809ef96da045a6cb",
+    "bytes": 676
+   },
+   "evidence": [
+    "experiments/runs/20261203T033734Z_fld001_full"
+   ]
   },
   {
    "model_id": "fld001-sar-otsu-vh-lee",
@@ -381,12 +525,52 @@
    "engine": "AETHER-FLD-001",
    "objective": "Open surface-water mapping",
    "algorithm": "Lee 7\u00d77 \u2192 Otsu",
-   "status": "software_tested",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
    "hyperparameters": {},
    "training_dataset": null,
    "training_date": null,
    "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 33,
+     "abstained_chips": 50,
+     "coverage": 0.39759036144578314,
+     "tp": 1497210,
+     "fp": 1109803,
+     "fn": 202785,
+     "tn": 3667158,
+     "iou": 0.5328532513725186,
+     "precision": 0.5743009336739019,
+     "recall": 0.8807143550422207,
+     "far": 0.4256990663260981,
+     "area_error_km2": 81.54733383643185,
+     "reference_area_km2": 155.04281031118057,
+     "f1": 0.6952436587069261,
+     "iou_95ci_chip_bootstrap": [
+      0.3917302348152244,
+      0.6710492140246606
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 54,
+     "abstained_chips": 55,
+     "coverage": 0.4954128440366973,
+     "tp": 1739910,
+     "fp": 1816908,
+     "fn": 269044,
+     "tn": 9793117,
+     "iou": 0.4547759433037574,
+     "precision": 0.48917599944669643,
+     "recall": 0.8660775707159049,
+     "far": 0.5108240005533036,
+     "area_error_km2": 145.3306519612753,
+     "reference_area_km2": 188.36917223049485,
+     "f1": 0.6252178493836973,
+     "iou_95ci_chip_bootstrap": [
+      0.3431969660829522,
+      0.5726750755265794
+     ]
+    },
     "sen1floods11_sample_chip": {
      "iou": 0.5938117102601068,
      "f1": 0.7451466273430731,
@@ -394,14 +578,15 @@
      "recall": 0.699864353537517,
      "far": 0.203306080652764
     },
-    "note": "n = 1 real chip; not a generalisation estimate"
+    "note": "event holdout: whole events held out; IoU pooled over scored chips (see coverage)"
    },
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "geographic_validation_scope": "Sen1Floods11 event holdout \u2014 validation ['Paraguay', 'Sri-Lanka'], test ['Bolivia', 'India'] (446 GRD chips, 11 events)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; < 1 s per chip",
    "known_limitations": [
     "Open water only; flooded vegetation and urban flooding are frequently missed.",
-    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image.",
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): abstained on 60 % of test chips (not bimodal); IoU 0.53 on the chips it mapped, where logistic regression scored 0.68."
    ],
    "references": [
     "Otsu (1979)",
@@ -409,7 +594,8 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T021409Z_fld001_sample"
+    "experiments/runs/20261203T033728Z_fld001_sample",
+    "experiments/runs/20261203T033734Z_fld001_full"
    ]
   },
   {
@@ -419,24 +605,68 @@
    "engine": "AETHER-FLD-001",
    "objective": "Per-pixel water classification",
    "algorithm": "RandomForest 100 trees, depth 14",
-   "status": "experimental",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
    "hyperparameters": {},
    "training_dataset": null,
    "training_date": null,
-   "validation_metrics": {},
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 83,
+     "abstained_chips": 0,
+     "coverage": 1.0,
+     "tp": 1794564,
+     "fp": 1030690,
+     "fn": 506949,
+     "tn": 14444646,
+     "iou": 0.5385518229231533,
+     "precision": 0.6351867832060409,
+     "recall": 0.7797322891506587,
+     "far": 0.36481321679395906,
+     "area_error_km2": 47.253136807620876,
+     "reference_area_km2": 208.88222166730904,
+     "f1": 0.7000762858932346,
+     "iou_95ci_chip_bootstrap": [
+      0.4572956771766948,
+      0.6076452188861788
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 108,
+     "abstained_chips": 1,
+     "coverage": 0.9908256880733946,
+     "tp": 2190140,
+     "fp": 1950224,
+     "fn": 334075,
+     "tn": 22115253,
+     "iou": 0.4894781222852742,
+     "precision": 0.5289728149505696,
+     "recall": 0.8676519234692766,
+     "far": 0.4710271850494304,
+     "area_error_km2": 150.25500324288038,
+     "reference_area_km2": 238.8422347776942,
+     "f1": 0.6572478171539418,
+     "iou_95ci_chip_bootstrap": [
+      0.3759080391692157,
+      0.5818603767832062
+     ]
+    },
+    "note": "event holdout: whole events held out; IoU pooled over scored chips (see coverage)"
+   },
+   "geographic_validation_scope": "Sen1Floods11 event holdout \u2014 validation ['Paraguay', 'Sri-Lanka'], test ['Bolivia', 'India'] (446 GRD chips, 11 events)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; ~1 min training",
    "known_limitations": [
-    "As above."
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): test IoU 0.54 (95 % CI 0.46\u20130.61) \u2014 no better than logistic regression; artefact not bundled."
    ],
    "references": [
     "Bonafilia et al. (2020) Sen1Floods11, CVPR Workshops 210\u2013211",
     "Breiman (2001)"
    ],
    "artefact": null,
-   "evidence": []
+   "evidence": [
+    "experiments/runs/20261203T033734Z_fld001_full"
+   ]
   },
   {
    "model_id": "fld001-sar-splitbased-otsu-vh",
@@ -445,7 +675,7 @@
    "engine": "AETHER-FLD-001",
    "objective": "Open surface-water mapping from Sentinel-1 VH backscatter",
    "algorithm": "Lee 7\u00d77 \u2192 bimodal tiles (GMM Ashman D > 2) \u2192 Otsu threshold",
-   "status": "software_tested",
+   "status": "scientifically_evaluated",
    "feature_definitions": {},
    "hyperparameters": {
     "tile": 64,
@@ -456,6 +686,46 @@
    "training_dataset": null,
    "training_date": null,
    "validation_metrics": {
+    "event_holdout_test": {
+     "n_chips": 83,
+     "abstained_chips": 0,
+     "coverage": 1.0,
+     "tp": 1933175,
+     "fp": 4145705,
+     "fn": 368338,
+     "tn": 11329631,
+     "iou": 0.2998463833548051,
+     "precision": 0.3180149961835075,
+     "recall": 0.8399583230683467,
+     "far": 0.6819850038164925,
+     "area_error_km2": 339.57096439403796,
+     "reference_area_km2": 208.88222166730904,
+     "f1": 0.4613566452074503,
+     "iou_95ci_chip_bootstrap": [
+      0.22112931278846037,
+      0.3849502354285624
+     ]
+    },
+    "event_holdout_validation": {
+     "n_chips": 106,
+     "abstained_chips": 3,
+     "coverage": 0.9724770642201835,
+     "tp": 2158685,
+     "fp": 4865180,
+     "fn": 365530,
+     "tn": 18894190,
+     "iou": 0.29213284714107174,
+     "precision": 0.3073357759581085,
+     "recall": 0.8551906236196204,
+     "far": 0.6926642240418914,
+     "area_error_km2": 425.2064429673951,
+     "reference_area_km2": 238.8422347776942,
+     "f1": 0.45217153605751104,
+     "iou_95ci_chip_bootstrap": [
+      0.2100421360175606,
+      0.38627059201731084
+     ]
+    },
     "sen1floods11_sample_chip": {
      "iou": 0.5826019650191633,
      "f1": 0.7362583617316673,
@@ -463,14 +733,15 @@
      "recall": 0.6663382594417078,
      "far": 0.1774275994571061
     },
-    "note": "n = 1 real chip; not a generalisation estimate"
+    "note": "event holdout: whole events held out; IoU pooled over scored chips (see coverage)"
    },
-   "geographic_validation_scope": "not validated",
-   "temporal_validation_scope": "not validated",
+   "geographic_validation_scope": "Sen1Floods11 event holdout \u2014 validation ['Paraguay', 'Sri-Lanka'], test ['Bolivia', 'India'] (446 GRD chips, 11 events)",
+   "temporal_validation_scope": "2016\u20132019 flood events",
    "computational_requirements": "CPU; < 1 s per 512\u00d7512 chip",
    "known_limitations": [
     "Open water only; flooded vegetation and urban flooding are frequently missed.",
-    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image."
+    "Smooth dry surfaces and radar shadow can appear as water without a pre-event image.",
+    "Sen1Floods11 event holdout (test: Bolivia, India; run 20261203T033734Z): test IoU 0.30 (95 % CI 0.22\u20130.38) with water area over-estimated ~2.6\u00d7; on 512\u00d7512 chips the tile selection often finds no water/land contrast and the threshold rises into land backscatter. Worst full-coverage method evaluated; not yet re-tested on whole Sentinel-1 RTC scenes, which is how the API uses it."
    ],
    "references": [
     "Otsu (1979)",
@@ -481,7 +752,8 @@
    ],
    "artefact": null,
    "evidence": [
-    "experiments/runs/20261203T021409Z_fld001_sample"
+    "experiments/runs/20261203T033728Z_fld001_sample",
+    "experiments/runs/20261203T033734Z_fld001_full"
    ]
   },
   {

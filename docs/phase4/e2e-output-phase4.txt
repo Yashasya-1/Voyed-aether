@@ -1,17 +1,18 @@
 → real database for Phase 3 checks: postgresql://postgres@localhost:55460/postgres
 ▲ Next.js 16.4.6 (Turbopack)
-✓ Running next.config.ts took 45ms
+✓ Running next.config.ts took 24ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 1284ms
+2026-12-03 10:27:17,815 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?status=in.%28queued%2Cprocessing%29&job_type=in.%28atmospheric_point%2Cspace_weather_history%2Csentinel2_indices%2Cflood_detection%2Cflood_susceptibility%2Criver_discharge%2Catmospheric_forecast%2Cheatwave%2Cwildfire%2Cdrought%2Ccyclone%2Cchange_detection%2Cdata_fusion%29 "HTTP/1.1 200 OK"
+✓ Compiled successfully in 985ms
   Running TypeScript ...
-  Finished TypeScript in 2.6s ...
+  Finished TypeScript in 3.0s ...
   Collecting page data using 1 worker ...
   Generating static pages using 1 worker (0/10) ...
   Generating static pages using 1 worker (2/10) 
   Generating static pages using 1 worker (4/10) 
   Generating static pages using 1 worker (7/10) 
-✓ Generating static pages using 1 worker (10/10) in 206ms
+✓ Generating static pages using 1 worker (10/10) in 209ms
   Finalizing page optimization ...
 
 Route (app)
@@ -73,8 +74,8 @@ Route (app)
 ▲ Next.js 16.4.6
 - Local:         http://localhost:3000
 - Network:       http://192.0.2.2:3000
-✓ Ready in 92ms
-✓ Running next.config.ts took 33ms
+✓ Ready in 91ms
+✓ Running next.config.ts took 30ms
 [auth] sign-in failed {
   code: 'invalid_credentials',
   status: 400,
@@ -85,7 +86,60 @@ Route (app)
   status: 400,
   message: 'Invalid login credentials'
 }
-2026-12-03 07:54:50,911 ERROR aether.jobs job 73513ba7-e42d-4f0f-9114-5630f74d9f9e failed
+2026-12-03 10:27:23,637 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,638 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,682 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,683 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,706 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:23,792 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,792 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,836 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,836 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,860 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:23,938 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,959 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:23,998 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,019 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,040 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:24,099 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,121 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,142 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:24,225 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,248 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,269 WARNING aether.upstream upstream celestrak:stations failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:24,557 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,557 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,601 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,604 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,625 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:24,747 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,747 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,790 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,790 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,815 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:24,894 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,895 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,947 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,948 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:24,980 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:25,154 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,176 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,197 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:25,348 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,369 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,412 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:25,444 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,465 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,500 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,520 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,563 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:25,591 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,611 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,657 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,687 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,709 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/analysis_jobs "HTTP/1.1 201 Created"
+2026-12-03 10:27:25,730 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,754 ERROR aether.jobs job 8b604b61-3c44-40ee-83b9-c8344471a07d failed
 Traceback (most recent call last):
   File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
     result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
@@ -101,8 +155,155 @@ Traceback (most recent call last):
                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
     raise err_cls(f"{source_id}: {last_error}")
-aether_ingest.net.UpstreamUnavailable: gfz-kp: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
-2026-12-03 07:54:56,294 ERROR aether.jobs job 90aea860-a279-4a7f-931a-ac7630737692 failed
+aether_ingest.net.UpstreamUnavailable: gfz-kp: ConnectError: All connection attempts failed
+2026-12-03 10:27:25,814 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,814 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,820 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:25,844 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,865 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,885 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_results?select=result%2Cdata_class%2Cprovenance%2Ccreated_at&job_id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,919 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,940 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,960 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:25,982 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_results?select=result%2Cdata_class%2Cprovenance%2Ccreated_at&job_id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,018 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,040 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,061 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,083 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,117 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,139 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,161 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=id%2Corganisation_id%2Cjob_type%2Ctitle%2Csaved%2Cstatus%2Cqueued_at%2Cstarted_at%2Cfinished_at%2Cerror%2Cinput_parameters&order=queued_at.desc&limit=20&offset=0&saved=eq.true "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,194 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,216 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,238 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,260 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.8b604b61-3c44-40ee-83b9-c8344471a07d "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,318 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,339 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,374 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,396 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,480 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,480 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,523 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,523 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,547 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:26,812 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,834 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,893 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,916 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,953 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/rpc/register_asset "HTTP/1.1 200 OK"
+2026-12-03 10:27:26,978 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,036 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,059 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,083 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,107 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,131 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,153 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,175 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,196 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,218 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,248 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_group_members?select=group_id%2Casset_groups%28name%29&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,270 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/exposure_records?select=id%2Cmode%2Cengine%2Cengine_version%2Csummary%2Coverall_class%2Ccreated_at&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at.desc&limit=10 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,308 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,329 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,364 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,385 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,409 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,444 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,464 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,487 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,589 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,609 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,631 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,663 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,684 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,707 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=50&offset=0&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,740 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,759 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,797 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,817 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,842 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/rpc/register_asset "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,877 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,898 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,923 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,946 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,970 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:27:27,993 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,015 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,037 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,078 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,124 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:28,161 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,182 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,205 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,229 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,253 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,275 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,298 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,321 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,343 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,371 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/monitoring_executions "HTTP/1.1 201 Created"
+2026-12-03 10:27:28,436 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/monitoring_executions?id=eq.9fccfd69-ebdb-4bc4-82e4-f28757a28b46 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,436 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:28,467 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/monitoring_configurations?id=eq.0ab184f8-e821-468c-ab6c-c921dd31dfd8 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,505 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,525 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,552 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A%2Cinfrastructure_assets%28name%2Ccategory%2Cstatus%29&order=priority%2Cnext_due_at "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,579 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_executions?select=id%2Casset_id%2Ctrigger%2Cstatus%2Cstarted_at%2Cfinished_at%2Coverall_class%2Cexceedance_count%2Calerts_created%2Cerror&order=started_at.desc&limit=50 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,629 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,651 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,680 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=50&acknowledged_at=is.null&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,713 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,734 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,764 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=50 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,799 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,849 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,874 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/alerts?id=eq.10f3fcfe-5f83-480f-86cc-1296f03fe228&acknowledged_at=is.null "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,908 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,929 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,954 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/alerts?id=eq.10f3fcfe-5f83-480f-86cc-1296f03fe228&acknowledged_at=is.null "HTTP/1.1 200 OK"
+2026-12-03 10:27:28,995 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,017 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,041 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,065 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_audit_log?select=id%2Caction%2Ctable_name%2Crecord_id%2Cchanges%2Cactor_id%2Ccreated_at&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at.desc&limit=100 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,089 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_executions?select=id%2Ctrigger%2Cstatus%2Cstarted_at%2Cfinished_at%2Coverall_class%2Cexceedance_count%2Calerts_created%2Cerror&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=started_at.desc&limit=50 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,123 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,145 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,168 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,196 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/infrastructure_assets?id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,231 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,252 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,276 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,300 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/infrastructure_assets?id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,348 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,378 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,437 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:29,546 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,547 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,589 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,589 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,613 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:29,916 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,938 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,972 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:29,996 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,041 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,083 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,108 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,135 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cversion%2Cstatus&model_id=eq.fld001-sar-splitbased-otsu-vh "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,160 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_evaluations?select=metric%2Cvalue%2Cbaseline%2Cbaseline_value%2Csplit%2Clead_time%2Cgeographic_scope%2Ctemporal_scope%2Creal_data%2Cn_samples%2Cinterval_95%2Cnotes%2Cevaluated_at%2Cmodel_version_id%2Cexperiment_id&model_version_id=in.%28bae02201-53e8-464b-bc8a-15a830627d5e%29&order=evaluated_at.desc "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,196 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,219 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,259 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,280 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,321 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.22222222-2222-4222-8222-222222222222&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,342 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.22222222-2222-4222-8222-222222222222 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,378 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,399 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,434 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,456 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,479 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/analysis_jobs "HTTP/1.1 201 Created"
+2026-12-03 10:27:30,501 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,525 ERROR aether.jobs job 716f5f2f-9683-4f09-a6d1-e3942fe3b6f8 failed
 Traceback (most recent call last):
   File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
     result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
@@ -118,7 +319,34 @@ Traceback (most recent call last):
                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
     raise err_cls(f"{source_id}: {last_error}")
-aether_ingest.net.UpstreamUnavailable: planetary-computer: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+aether_ingest.net.UpstreamUnavailable: planetary-computer: ConnectError: All connection attempts failed
+2026-12-03 10:27:30,599 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,600 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:30,606 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,631 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,652 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,674 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_results?select=result%2Cdata_class%2Cprovenance%2Ccreated_at&job_id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,709 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,730 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,752 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,774 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_results?select=result%2Cdata_class%2Cprovenance%2Ccreated_at&job_id=eq.716f5f2f-9683-4f09-a6d1-e3942fe3b6f8 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,810 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,832 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,861 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/analysis_configurations "HTTP/1.1 201 Created"
+2026-12-03 10:27:30,895 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.33333333-3333-4333-8333-333333333333&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,917 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.33333333-3333-4333-8333-333333333333 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,940 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_configurations?select=%2A&order=updated_at.desc&limit=100 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,974 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:30,996 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,023 INFO httpx HTTP Request: DELETE http://127.0.0.1:54321/rest/v1/analysis_configurations?id=eq.5b4c9dc0-fc7a-4d3d-9bbf-c4783e0e94bb "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,063 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,086 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,110 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/hazard_events?select=%2A&id=eq.00000000-0000-4000-a000-000000000000&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,216 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,217 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,289 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,290 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:31,313 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
 PASS  unauthenticated /dashboard → redirect to /login                                                   
 PASS  unauthenticated /space/space-weather → redirect to /login                                         
 PASS  unauthenticated /administration/user-management → redirect to /login                              
@@ -244,6 +472,60 @@ PASS  remember-me off ⇒ auth cookies are session cookies
   status: 400,
   message: 'Invalid login credentials'
 }
+2026-12-03 10:27:33,688 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:33,689 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:33,730 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:33,731 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:33,755 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:33,932 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:33,975 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:34,056 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:34,225 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:34,268 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:34,308 WARNING aether.upstream upstream celestrak:stations failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:42,979 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,001 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,022 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:43,365 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,468 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,492 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,514 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,514 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,515 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,515 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,600 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,663 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,664 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,664 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,664 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:43,838 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,077 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,180 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,180 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,180 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,181 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,253 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:44,255 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,558 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,787 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:44,789 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,902 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:44,913 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:44,914 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:44,997 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:27:44,998 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,006 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:27:45,039 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,040 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,068 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,125 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:45,129 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,463 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,562 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,562 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,723 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:45,751 WARNING aether.upstream upstream celestrak:stations failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:45,753 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
 {
   "alertText": "Incorrect email address or password.",
   "urlAfterLogin": "http://127.0.0.1:3000/dashboard",
@@ -252,7 +534,7 @@ PASS  remember-me off ⇒ auth cookies are session cookies
     "w": 746,
     "h": 502,
     "fallback": false,
-    "legend": "Satellites unavailable: CelesTrak element sets could not be retrieved: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+    "legend": "Satellites unavailable: CelesTrak element sets could not be retrieved: ConnectError: All connection attempts failed"
   },
   "mobileHorizontalOverflowPx": 0,
   "errors": [
@@ -263,6 +545,84 @@ PASS  remember-me off ⇒ auth cookies are session cookies
     "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
   ]
 }
+2026-12-03 10:27:51,576 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:51,577 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:51,636 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:51,636 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:51,660 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:27:52,202 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,281 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,328 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,329 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,364 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,438 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,439 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,473 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,509 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=200&offset=0&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,536 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=200&acknowledged_at=is.null "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,544 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A%2Cinfrastructure_assets%28name%2Ccategory%2Cstatus%29&order=priority%2Cnext_due_at "HTTP/1.1 200 OK"
+2026-12-03 10:27:52,587 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_executions?select=id%2Casset_id%2Ctrigger%2Cstatus%2Cstarted_at%2Cfinished_at%2Coverall_class%2Cexceedance_count%2Calerts_created%2Cerror&order=started_at.desc&limit=50 "HTTP/1.1 200 OK"
+2026-12-03 10:27:59,913 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:59,913 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:59,914 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:27:59,947 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,094 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,095 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,127 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,128 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,202 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=50&offset=0&domain=eq.terrestrial&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:28:00,218 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_groups?select=id%2Corganisation_id%2Cname%2Cdescription%2Ccreated_at%2Casset_group_members%28asset_id%29&order=name "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,049 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,051 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,143 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,144 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,217 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,276 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,317 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,344 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,369 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,395 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,418 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,442 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_group_members?select=group_id%2Casset_groups%28name%29&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:03,465 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/exposure_records?select=id%2Cmode%2Cengine%2Cengine_version%2Csummary%2Coverall_class%2Ccreated_at&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at.desc&limit=10 "HTTP/1.1 200 OK"
+2026-12-03 10:28:13,586 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:13,610 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:13,636 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=100&acknowledged_at=is.null&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,475 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,501 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,527 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,551 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,575 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,598 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,622 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,646 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,670 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:15,720 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:28:21,738 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:21,775 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:30,681 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:30,720 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:30,764 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A%2Cinfrastructure_assets%28name%2Ccategory%2Cstatus%29&order=priority%2Cnext_due_at "HTTP/1.1 200 OK"
+2026-12-03 10:28:30,808 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_executions?select=id%2Casset_id%2Ctrigger%2Cstatus%2Cstarted_at%2Cfinished_at%2Coverall_class%2Cexceedance_count%2Calerts_created%2Cerror&order=started_at.desc&limit=50 "HTTP/1.1 200 OK"
+2026-12-03 10:28:33,334 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:33,368 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:33,406 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=100&acknowledged_at=is.null "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,001 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,046 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,083 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/alerts?select=id%2Corganisation_id%2Casset_id%2Cseverity%2Ctitle%2Cbody%2Csource%2Cdata_class%2Cclassification%2Coccurrences%2Craised_at%2Clast_seen_at%2Cacknowledged_at%2Cacknowledged_by%2Cthreshold_id%2Cinfrastructure_assets%28name%2Ccategory%29&order=raised_at.desc&limit=100&acknowledged_at=is.null "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,175 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,209 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,246 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,282 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,337 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=%2A&id=eq.7828297c-5363-4b98-af70-6884880988e9&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,377 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=section%2Ckey "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,419 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/operational_thresholds?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,448 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/satellite_profiles?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,472 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/orbital_element_sets?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=epoch.desc&limit=5 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,496 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/monitoring_configurations?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,521 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/vulnerability_parameters?select=%2A&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,545 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/asset_group_members?select=group_id%2Casset_groups%28name%29&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9 "HTTP/1.1 200 OK"
+2026-12-03 10:28:36,569 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/exposure_records?select=id%2Cmode%2Cengine%2Cengine_version%2Csummary%2Coverall_class%2Ccreated_at&asset_id=eq.7828297c-5363-4b98-af70-6884880988e9&order=created_at.desc&limit=10 "HTTP/1.1 200 OK"
 {
  "p3-01-overview": {
   "canvas": true,
@@ -289,7 +649,24 @@ PASS  remember-me off ⇒ auth cookies are session cookies
  "mobileOverflow": 0,
  "errors": []
 }
-2026-12-03 07:56:19,290 ERROR aether.jobs job 99d0f4be-eefc-4e61-ab59-1d39975298bd failed
+2026-12-03 10:28:42,274 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,299 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,323 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,346 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,349 WARNING aether.upstream upstream swpc:kp failed: ConnectError: All connection attempts failed
+2026-12-03 10:28:42,638 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,732 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,741 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,778 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:42,826 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/hazard_events?select=id%2Corganisation_id%2Cjob_id%2Chazard_type%2Chazard_kind%2Cengine%2Cmodel_id%2Cmodel_version%2Cobserved_at%2Cissued_at%2Cvalid_from%2Cvalid_to%2Csummary%2Ccreated_at&order=created_at.desc&limit=15 "HTTP/1.1 200 OK"
+2026-12-03 10:28:45,852 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:45,898 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:45,950 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:28:52,467 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:52,489 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:52,510 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/analysis_jobs "HTTP/1.1 201 Created"
+2026-12-03 10:28:52,532 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.266a7403-c30c-4bf8-bf02-59b631d09f16 "HTTP/1.1 200 OK"
+2026-12-03 10:28:52,553 ERROR aether.jobs job 266a7403-c30c-4bf8-bf02-59b631d09f16 failed
 Traceback (most recent call last):
   File "/home/claude/voyed-aether/services/api/app/jobs.py", line 183, in _execute
     result = await asyncio.wait_for(coro, timeout=s.job_timeout_s)
@@ -305,7 +682,52 @@ Traceback (most recent call last):
                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/claude/voyed-aether/engines/aether_ingest/net.py", line 206, in request
     raise err_cls(f"{source_id}: {last_error}")
-aether_ingest.net.UpstreamUnavailable: planetary-computer: ProxyError: 403 Forbidden (agent proxy: no rule or network setting allows this host)
+aether_ingest.net.UpstreamUnavailable: planetary-computer: ConnectError: All connection attempts failed
+2026-12-03 10:28:52,591 INFO httpx HTTP Request: PATCH http://127.0.0.1:54321/rest/v1/analysis_jobs?id=eq.266a7403-c30c-4bf8-bf02-59b631d09f16 "HTTP/1.1 200 OK"
+2026-12-03 10:28:52,597 INFO httpx HTTP Request: POST http://127.0.0.1:54321/rest/v1/ingestion_runs "HTTP/1.1 201 Created"
+2026-12-03 10:28:53,171 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:53,194 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:53,255 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_jobs?select=%2A&id=eq.266a7403-c30c-4bf8-bf02-59b631d09f16&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:53,282 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/analysis_results?select=result%2Cdata_class%2Cprovenance%2Ccreated_at&job_id=eq.266a7403-c30c-4bf8-bf02-59b631d09f16 "HTTP/1.1 200 OK"
+2026-12-03 10:28:55,663 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:55,693 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:55,728 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:28:58,170 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:28:58,193 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:28:58,217 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cversion%2Cstatus&model_id=eq.fld001-sar-splitbased-otsu-vh "HTTP/1.1 200 OK"
+2026-12-03 10:28:58,243 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_evaluations?select=metric%2Cvalue%2Cbaseline%2Cbaseline_value%2Csplit%2Clead_time%2Cgeographic_scope%2Ctemporal_scope%2Creal_data%2Cn_samples%2Cinterval_95%2Cnotes%2Cevaluated_at%2Cmodel_version_id%2Cexperiment_id&model_version_id=in.%28bae02201-53e8-464b-bc8a-15a830627d5e%29&order=evaluated_at.desc "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,470 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,511 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,550 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,602 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,607 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/scientific_experiments?select=id%2Cname%2Cengine%2Cstatus%2Creal_data%2Cseed%2Csummary%2Cresources%2Chardware%2Crun_path%2Cstarted_at&order=started_at.desc&limit=100 "HTTP/1.1 200 OK"
+2026-12-03 10:29:00,652 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:29:03,111 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:03,112 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:03,176 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:03,177 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:03,218 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/hazard_events?select=id%2Corganisation_id%2Cjob_id%2Chazard_type%2Chazard_kind%2Cengine%2Cmodel_id%2Cmodel_version%2Cobserved_at%2Cissued_at%2Cvalid_from%2Cvalid_to%2Csummary%2Ccreated_at&order=created_at.desc&limit=100 "HTTP/1.1 200 OK"
+2026-12-03 10:29:05,692 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:05,863 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:05,866 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:05,941 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:06,024 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=200&offset=0&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:29:06,045 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,391 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,431 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,456 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,480 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,500 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:29:10,514 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=200&offset=0&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,339 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,376 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,420 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,544 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,602 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/profiles?select=is_super_admin&id=eq.11111111-1111-4111-8111-111111111111&limit=1 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,640 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,655 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/infrastructure_assets_v3?select=id%2Corganisation_id%2Cname%2Casset_code%2Ccategory%2Ccategory_label%2Cgroup_code%2Cdomain%2Cstatus%2Coperational_status%2Ccriticality%2Cmonitoring_priority%2Clatitude%2Clongitude%2Cgeometry_kind%2Cupdated_at&order=name.asc&limit=200&offset=0&status=eq.active "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,656 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/organisation_memberships?select=organisation_id%2Crole%2Corganisations%28name%2Cslug%29&user_id=eq.11111111-1111-4111-8111-111111111111 "HTTP/1.1 200 OK"
+2026-12-03 10:29:15,790 INFO httpx HTTP Request: GET http://127.0.0.1:54321/rest/v1/model_versions?select=id%2Cmodel_id%2Cversion%2Cstatus%2Cvalidation_metrics%2Cgeographic_validation_scope%2Ctemporal_validation_scope%2Ccomputational_requirements%2Cknown_limitations%2Cevidence%2Chyperparameters%2Cupdated_at%2Cscientific_models%28name%2Cengine%2Cobjective%2Calgorithm%2Creferences_%2Cphase%29&order=model_id "HTTP/1.1 200 OK"
 {
  "floodJobOutcomeShown": true,
  "realEvaluationShown": true,

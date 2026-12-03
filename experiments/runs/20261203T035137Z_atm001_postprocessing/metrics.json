@@ -1,0 +1,15 @@
+{
+ "stations": {},
+ "stations_failed": {
+  "VIDP": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/421810-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VABB": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/430030-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VOMM": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/432790-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VECC": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/428090-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VAAH": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/426470-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VOHS": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/431285-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VIJP": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/423480-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT",
+  "VOBL": "HTTPStatusError: Redirect response '301 Moved Permanently' for url 'https://www.ncei.noaa.gov/pub/data/noaa/isd-lite/2024/427056-99999-2024.gz'\nRedirect location: 'https://noaa-isd-pds.s3.amazonaws.com/index.html#isd-lite/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTT"
+ },
+ "error": "fewer than two stations retrieved",
+ "_finished_at": "2026-12-03T03:51:51.333625+00:00"
+}

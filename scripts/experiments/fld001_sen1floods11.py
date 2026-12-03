@@ -51,6 +51,69 @@ THRESHOLD_METHODS = {
 ML_KINDS = ("logistic", "random_forest", "gradient_boosting")
 
 
+MIN_COVERAGE = 0.9   # a method may become the DEFAULT only if it produces a map for >= 90 % of validation chips
+
+
+def pooled_rows(rows: list[dict], role_of, role: str | None = None, event: str | None = None) -> dict:
+    """Pool per-chip confusion counts. ``coverage`` = scored chips / all chips in the subset: a method that abstains
+    on hard chips is scored only on easy ones, so IoU without coverage is not comparable across methods."""
+    def keep(r):
+        return (role is None or role_of(r["event"]) == role) and (event is None or r["event"] == event)
+    sel = [r for r in rows if not r["abstained"] and keep(r)]
+    n_abs = sum(1 for r in rows if r["abstained"] and keep(r))
+    n_all = len(sel) + n_abs
+    if not sel:
+        return {"n_chips": 0, "abstained_chips": n_abs, "coverage": 0.0 if n_all else None}
+    tp, fp, fn = (sum(r[k] for r in sel) for k in ("tp", "fp", "fn"))
+    tn = sum(r["tn"] for r in sel)
+    out = {"n_chips": len(sel), "abstained_chips": n_abs, "coverage": len(sel) / n_all, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+           "iou": mt._div(tp, tp + fp + fn), "precision": mt._div(tp, tp + fp), "recall": mt._div(tp, tp + fn), "far": mt._div(fp, tp + fp),
+           "area_error_km2": float(sum(r["area_error_km2"] for r in sel)), "reference_area_km2": float(sum(r["reference_area_km2"] for r in sel))}
+    p, r_ = out["precision"], out["recall"]
+    out["f1"] = None if not p or not r_ else 2 * p * r_ / (p + r_)
+    boot = mt.block_bootstrap(mt.pooled_scores_by_group(sel), [r["chip"] for r in sel], n_boot=500, seed=0)
+    out["iou_95ci_chip_bootstrap"] = boot["interval"]
+    return out
+
+
+def summarise(per_chip: dict[str, list[dict]], role_of, events: list[str]) -> dict:
+    summary = {name: {"validation": pooled_rows(rows, role_of, "validation"), "test": pooled_rows(rows, role_of, "test"),
+                      "per_event": {ev: pooled_rows(rows, role_of, event=ev) for ev in sorted(set(events))}} for name, rows in per_chip.items()}
+    summary["_selection"] = select(summary, per_chip, role_of)
+    return summary
+
+
+def select(summary: dict, per_chip: dict[str, list[dict]], role_of) -> dict:
+    """Default method = highest pooled VALIDATION IoU among methods with validation coverage >= MIN_COVERAGE.
+    Selective (abstaining) methods are reported separately, compared with the default on exactly the chips they scored."""
+    methods = [k for k in summary if not k.startswith("_")]
+    val = {k: summary[k]["validation"] for k in methods}
+    eligible = {k: v.get("iou") or -1 for k, v in val.items() if (v.get("coverage") or 0) >= MIN_COVERAGE}
+    if not eligible:
+        return {"criterion": f"no method reached validation coverage >= {MIN_COVERAGE}", "selected": None}
+    selected = max(eligible, key=eligible.get)
+    by_chip = {k: {r["chip"]: r for r in per_chip[k]} for k in methods}
+    selective = {}
+    for k in methods:
+        if k in eligible:
+            continue
+        entry = {"validation_coverage": val[k].get("coverage")}
+        for role in ("validation", "test"):
+            chips = [c for c, r in by_chip[k].items() if not r["abstained"] and role_of(r["event"]) == role
+                     and c in by_chip[selected] and not by_chip[selected][c]["abstained"]]
+            a = pooled_rows([by_chip[k][c] for c in chips], role_of)
+            b = pooled_rows([by_chip[selected][c] for c in chips], role_of)
+            entry[role] = {"common_chips": len(chips), "iou_selective": a.get("iou"), "iou_default_same_chips": b.get("iou"),
+                           "coverage": summary[k][role].get("coverage")}
+        selective[k] = entry
+    return {"criterion": (f"highest pooled IoU on validation events among methods with validation coverage >= {MIN_COVERAGE:.0%} "
+                          "(test events never used for selection)"),
+            "min_coverage": MIN_COVERAGE, "selected": selected, "validation_iou_eligible": eligible,
+            "validation_iou_all": {k: v.get("iou") for k, v in val.items()},
+            "selective_methods_paired": selective}
+
+
+
 def read_s1(p: Path) -> tuple[np.ndarray, np.ndarray, object, object]:
     with rasterio.open(p) as r:
         a = r.read().astype(np.float32)
@@ -238,22 +301,6 @@ def full_mode(exp: Experiment, data: Path, val_events: list[str], test_events: l
     Xtr, ytr = np.concatenate(Xtr), np.concatenate(ytr)
     exp.record("training_pixels", int(ytr.size))
 
-    def pooled(rows, role=None, event=None):
-        sel = [r for r in rows if not r["abstained"] and (role is None or split.role_of(r["event"]) == role) and (event is None or r["event"] == event)]
-        n_abs = sum(1 for r in rows if r["abstained"] and (role is None or split.role_of(r["event"]) == role) and (event is None or r["event"] == event))
-        if not sel:
-            return {"n_chips": 0, "abstained_chips": n_abs}
-        tp, fp, fn = (sum(r[k] for r in sel) for k in ("tp", "fp", "fn"))
-        tn = sum(r["tn"] for r in sel)
-        out = {"n_chips": len(sel), "abstained_chips": n_abs, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-               "iou": mt._div(tp, tp + fp + fn), "precision": mt._div(tp, tp + fp), "recall": mt._div(tp, tp + fn), "far": mt._div(fp, tp + fp),
-               "area_error_km2": float(sum(r["area_error_km2"] for r in sel)), "reference_area_km2": float(sum(r["reference_area_km2"] for r in sel))}
-        p, r_ = out["precision"], out["recall"]
-        out["f1"] = None if not p or not r_ else 2 * p * r_ / (p + r_)
-        boot = mt.block_bootstrap(mt.pooled_scores_by_group(sel), [r["chip"] for r in sel], n_boot=500, seed=0)
-        out["iou_95ci_chip_bootstrap"] = boot["interval"]
-        return out
-
     # ---- ML training
     models = {}
     with exp.stage("ml_training"):
@@ -278,16 +325,10 @@ def full_mode(exp: Experiment, data: Path, val_events: list[str], test_events: l
                     per_chip[f"ml_{kind}"].append({"chip": c, "event": e, "abstained": True, "reason": "no valid pixels"})
                 else:
                     per_chip[f"ml_{kind}"].append({"chip": c, "event": e, "abstained": False, **{k: s[k] for k in ("tp", "fp", "fn", "tn", "area_error_km2", "reference_area_km2")}})
-    summary = {name: {"validation": pooled(rows, "validation"), "test": pooled(rows, "test"),
-                      "per_event": {ev: pooled(rows, event=ev) for ev in sorted(set(events))}} for name, rows in per_chip.items()}
-    # model selection on VALIDATION events only
-    cands = {k: v["validation"].get("iou") or -1 for k, v in summary.items()}
-    selected = max(cands, key=cands.get)
-    summary["_selection"] = {"criterion": "highest pooled IoU on validation events (test events never used for selection)", "selected": selected,
-                             "validation_iou": cands}
+    summary = summarise(per_chip, split.role_of, events)
     exp.record("summary", summary)
     # ---- save the best ML model as a safe artefact + card
-    best_ml = max((k for k in summary if k.startswith("ml_")), key=lambda k: summary[k]["validation"].get("iou") or -1)
+    best_ml = max((k for k in summary if k.startswith("ml_")), key=lambda k: summary[k]["validation"].get("iou") or -1)  # ML methods never abstain
     kind = best_ml.removeprefix("ml_")
     model = models[kind]
     if kind == "logistic":
@@ -305,18 +346,44 @@ def full_mode(exp: Experiment, data: Path, val_events: list[str], test_events: l
                         known_limitations=["Labels include permanent water; flood-only skill not measured.", "11 events; generalisation to other regions unknown."])
     exp.record("model_card", card.to_dict())
     with exp.stage("figures"):
-        names = [k for k in summary if not k.startswith("_")]
-        plots.bars(names, [summary[k]["test"].get("iou") for k in names], "pooled IoU (test events)", f"Test events {test_events}",
-                   exp.dir / "plots" / "fld001_full_test_iou.png", highlight=selected)
-        for k in (selected, "sar_splitbased_otsu_vh_lee"):
-            if summary[k]["test"].get("tp") is not None:
-                plots.confusion(summary[k]["test"], f"{k} — test events", exp.dir / "plots" / f"fld001_full_confusion_{k}.png")
-        evs = sorted(set(events))
-        fig_series = {k: [summary[k]["per_event"][ev].get("iou") or 0 for ev in evs] for k in ("sar_splitbased_otsu_vh_lee", "sar_otsu_vh_lee", best_ml)}
-        plots.line(evs, fig_series, "event", "IoU", "Per-event IoU (all events; train events optimistic for ML)", exp.dir / "plots" / "fld001_full_per_event_iou.png")
+        full_figures(summary, best_ml, test_events, sorted(set(events)), exp.dir / "plots")
     exp.record("per_chip", {k: v for k, v in per_chip.items()})
     exp.record("peak_rss_mb", round(peak_rss_mb(), 1))
     return summary
+
+
+def full_figures(summary: dict, best_ml: str, test_events: list[str], events: list[str], out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    selected = summary["_selection"]["selected"]
+    names = [k for k in summary if not k.startswith("_")]
+    label = {k: f"{k} (cov {summary[k]['test'].get('coverage') or 0:.0%})" for k in names}
+    plots.bars([label[k] for k in names], [summary[k]["test"].get("iou") for k in names],
+               "pooled IoU on scored test chips", f"Test events {test_events}; cov = share of chips scored",
+               out / "fld001_full_test_iou.png", highlight=label.get(selected))
+    for k in dict.fromkeys((selected, "sar_otsu_vh_raw", "sar_splitbased_otsu_vh_lee")):
+        if k and summary.get(k, {}).get("test", {}).get("tp") is not None:
+            plots.confusion(summary[k]["test"], f"{k} — test events", out / f"fld001_full_confusion_{k}.png")
+    fig_series = {k: [summary[k]["per_event"][ev].get("iou") or 0 for ev in events] for k in ("sar_splitbased_otsu_vh_lee", "sar_otsu_vh_lee", best_ml)}
+    plots.line(events, fig_series, "event", "IoU", "Per-event IoU (all events; train events optimistic for ML)", out / "fld001_full_per_event_iou.png")
+
+
+def resummarise(run_dir: Path) -> dict:
+    """Recompute pooled metrics and the (coverage-aware) selection from a finished full run's stored per-chip counts.
+    Needs no data download. The original metrics.json is left untouched; results go to reanalysis.json."""
+    m = json.loads((run_dir / "metrics.json").read_text())
+    sp = m["split"]
+    role = {**{e: "train" for e in sp["train"]}, **{e: "validation" for e in sp["validation"]}, **{e: "test" for e in sp["test"]}}
+    per_chip = m["per_chip"]
+    events = sorted({r["event"] for rows in per_chip.values() for r in rows})
+    summary = summarise(per_chip, role.get, events)
+    best_ml = max((k for k in summary if k.startswith("ml_")), key=lambda k: summary[k]["validation"].get("iou") or -1)
+    full_figures(summary, best_ml, sp["test"], events, run_dir / "plots" / "reanalysis")
+    out = {"source_run": run_dir.name, "reason": ("Selection rule corrected to require >= 90 % validation coverage: the original rule compared "
+                                                  "pooled IoU of abstaining methods (scored only on bimodal, easier chips) with methods scored on all chips."),
+           "original_selection": (m.get("summary", {}).get("_selection") or {}).get("selected"), "summary": summary,
+           "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    (run_dir / "reanalysis.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
 
 
 def main():
@@ -328,7 +395,12 @@ def main():
     ap.add_argument("--test-events", nargs="*", default=["Bolivia", "India"])
     ap.add_argument("--px-per-class", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--resummarise", metavar="RUN_DIR", help="recompute metrics/selection of a finished full run from stored per-chip counts")
     a = ap.parse_args()
+    if a.resummarise:
+        r = resummarise(Path(a.resummarise))
+        print(json.dumps({"run": a.resummarise, "selected": r["summary"]["_selection"]["selected"], "original_selection": r["original_selection"]}))
+        return
     cfg = {"mode": a.mode, "val_events": a.val_events, "test_events": a.test_events, "px_per_class": a.px_per_class, "engine": fld.ENGINE}
     exp = Experiment(a.out, f"fld001_{a.mode}", cfg, a.seed)
     try:

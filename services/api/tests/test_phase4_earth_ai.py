@@ -165,7 +165,12 @@ def test_model_registry_from_database_with_real_evaluations(client):
     assert ids["atm001-mos-t2m"]["status"] == "blocked" and ids["fld002-hand-screening"]["status"] == "software_tested"
     ev = client.get("/v1/earth-ai/models/fld001-sar-splitbased-otsu-vh/evaluations", headers=tok("viewer_a")).json()
     ious = [e for e in ev["evaluations"] if e["metric"] == "iou"]
-    assert ious and ious[0]["real_data"] is True and 0 < ious[0]["value"] < 1 and "1 chip" in ious[0]["geographic_scope"]
+    assert ious and all(e["real_data"] is True and 0 < e["value"] < 1 for e in ious)
+    assert any("1 chip" in e["geographic_scope"] for e in ious)                                    # sample chip
+    held = [e for e in ious if e.get("split") == "test" and "test events" in e["geographic_scope"]]  # Sen1Floods11 event holdout
+    assert held and held[0]["interval_95"] and len(held[0]["interval_95"]) == 2
+    assert [e for e in ev["evaluations"] if e["metric"] == "coverage"]
+    assert ids["fld001-sar-logistic"]["status"] == "scientifically_evaluated"
     assert client.get("/v1/earth-ai/models/nope/evaluations", headers=tok("viewer_a")).status_code == 404
     assert client.get("/v1/earth-ai/datasets", headers=tok("viewer_a")).json()["versions"]
     assert client.get("/v1/earth-ai/experiments", headers=tok("viewer_a")).json()["experiments"][0]["real_data"] is True

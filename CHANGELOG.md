@@ -2,6 +2,23 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.4.1] — 2026-12-03 — Phase 4 live-data results
+
+### Added
+- Sen1Floods11 event-holdout run (446 chips, GitHub Actions) committed with a coverage-aware re-analysis; `PHASE_4_EVENT_HOLDOUT_RESULTS.md`; 72 event-holdout evaluations in the catalogue seed; bundled logistic-regression artefact (JSON, SHA-256).
+- `fld001_sen1floods11.py --resummarise RUN_DIR` recomputes metrics and selection from stored per-chip counts.
+- Connectivity check covers Open-Meteo Previous Runs, NOAA NODD ISD-Lite and the Sen1Floods11 bucket.
+
+### Changed
+- FLD-001 selection rule: a default method must map ≥ 90 % of validation chips; abstaining methods are compared on the same chips. The original rule picked a method that abstained on 83 % of test chips (disclosed in the results).
+- Six FLD-001 models are now `scientifically_evaluated`; verdicts re-graded (flood validation B; atmospheric D pending re-run).
+- e2e harness blocks upstream providers deterministically (`E2E_LIVE_UPSTREAMS=1` to opt out).
+
+### Fixed
+- NOAA ISD-Lite downloads: NCEI retired direct download (301); now read from `noaa-isd-pds` on AWS with NCEI as fallback.
+- Demonstrations workflow wrote an empty `connectivity.json` (`--json` without a path).
+- Catalogue builder resolved model artefacts from the CI runner's absolute path.
+
 ## [0.4.0] — 2026-12-03 — Phase 4: Earth AI and environmental hazard intelligence (real-data validation partial)
 
 ### Added

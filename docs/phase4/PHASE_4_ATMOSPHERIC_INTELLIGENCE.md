@@ -23,4 +23,4 @@ Lead times 1/3/6/12 h cannot be evaluated for NWP here: the archive is organised
 ## Status
 
 * Indicators: software tested (synthetic and analytic cases).
-* Post-processing: pipeline tested offline with synthetic pairs (bias correction and MOS beat a biased raw forecast; interval coverage 0.6–0.95). **Real-data experiment blocked here** (Open-Meteo and NCEI unreachable); it runs in the GitHub Actions workflow. Model `atm001-mos-t2m` is registered as **blocked** and is not applied in the web application.
+* Post-processing: pipeline tested offline with synthetic pairs (bias correction and MOS beat a biased raw forecast; interval coverage 0.6–0.95). **Real-data experiment not yet executed**: blocked here (no network), and the first GitHub Actions run failed because NOAA retired direct ISD-Lite downloads from NCEI (HTTP 301 to the NOAA NODD bucket). The downloader now reads `noaa-isd-pds.s3.amazonaws.com/isd-lite/data/` with NCEI as fallback; note that ISD is superseded with no update after 2025-08-24, so the experiment uses 2024 data. Model `atm001-mos-t2m` is registered as **blocked** and is not applied in the web application.

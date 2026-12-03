@@ -10,15 +10,15 @@ Identifier, name, version, engine, objective, algorithm, status, feature definit
 
 | Status | Meaning | Phase 4 count |
 |---|---|---|
-| experimental | implemented; tests incomplete or no trained artefact | 4 (FLD-001 LR/RF/GB, CHG-001) |
+| experimental | implemented; tests incomplete or no trained artefact | 1 (CHG-001) |
 | trained | artefact exists, not evaluated | 0 |
-| software_tested | unit/analytic tests pass; no adequate real-data evaluation | 16 |
-| scientifically_evaluated | evaluated on independent real data under a documented protocol | 0 (set automatically by the full Sen1Floods11 experiment) |
+| software_tested | unit/analytic tests pass; no adequate real-data evaluation | 13 |
+| scientifically_evaluated | evaluated on independent real data under a documented protocol | 6 (FLD-001 split-based Otsu, Otsu Lee VH, KI Lee VH, LR, RF, GB: Sen1Floods11 event holdout) |
 | validated_within_scope | meets acceptance criteria on independent real data; DB check requires metrics + scope | 0 |
 | deprecated | superseded | 0 |
 | blocked | required data/compute unavailable | 1 (ATM-001 MOS) |
 
-The five FLD-001 threshold/optical models carry the real sample-chip metrics as evidence but remain `software_tested`: one chip is not an adequate evaluation.
+The two optical FLD-001 models carry only the real sample-chip metrics and remain `software_tested`: one chip is not an adequate evaluation. `scientifically_evaluated` records that an evaluation was done, not that the result was good: the split-based Otsu default scored test IoU 0.30 (see [event-holdout results](PHASE_4_EVENT_HOLDOUT_RESULTS.md)). The logistic-regression artefact from that run is bundled (JSON, SHA-256 verified).
 
 ## Artefact safety
 
