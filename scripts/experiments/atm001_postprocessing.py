@@ -31,9 +31,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +132,28 @@ def by_station(pred: dict, ps: atm.PairedSet) -> dict:
     return out
 
 
+def alignment_diagnostic(data: dict[str, dict], var: str, max_lag_h: int = 6) -> dict:
+    """Timing check (added after the first live run showed raw-NWP RH errors far above persistence): correlate the most
+    recent-run forecast with observations of the same station shifted by −6…+6 h, after removing each station's hour-of-day
+    mean. A best lag other than 0 would indicate a time-zone or accumulation-window misalignment."""
+    out = {}
+    for icao, s in data.items():
+        o, f = s["obs"][var], {t: v for (k, t), v in s["fc"][var].items() if k == "d0"}
+        if len(o) < 500 or len(f) < 500:
+            continue
+        corr = {}
+        for lag in range(-max_lag_h, max_lag_h + 1):
+            pairs_ = [(f[t], o[t + np.timedelta64(lag, "h")]) for t in f if t + np.timedelta64(lag, "h") in o]
+            if len(pairs_) < 500:
+                continue
+            a = np.array(pairs_, float)
+            corr[lag] = float(np.corrcoef(a[:, 0], a[:, 1])[0, 1])
+        if corr:
+            best = max(corr, key=corr.get)
+            out[icao] = {"best_lag_h": int(best), "corr_at_best": round(corr[best], 4), "corr_at_0": round(corr.get(0, float("nan")), 4)}
+    return {"per_station": out, "note": "lag > 0 means the observation that best matches a forecast hour is later than that hour"}
+
+
 def run_variable(exp: Experiment, data: dict[str, dict], var: str, train_end: date, val_end: date, test_stations: list[str]) -> dict:
     emb = np.timedelta64(3, "D")
     te, ve = np.datetime64(train_end), np.datetime64(val_end)
@@ -209,10 +233,18 @@ def main():
     data, failed = {}, {}
     with exp.stage("download"):
         for icao in a.stations:
-            try:
-                data[icao] = collect(icao, date.fromisoformat(a.start), date.fromisoformat(a.end), a.variables, exp)
-            except Exception as exc:  # noqa: BLE001 — a missing station is reported, not hidden
-                failed[icao] = f"{type(exc).__name__}: {exc}"[:300]
+            for attempt in range(3):   # transient TLS/connect timeouts lost 4 of 8 stations in the first live run
+                try:
+                    data[icao] = collect(icao, date.fromisoformat(a.start), date.fromisoformat(a.end), a.variables, exp)
+                    failed.pop(icao, None)
+                    break
+                except (httpx.TransportError, TimeoutError) as exc:
+                    failed[icao] = f"{type(exc).__name__}: {exc}"[:300]
+                    exp.log(f"{icao}: network error on attempt {attempt + 1}/3 ({type(exc).__name__}); retrying in {30 * (attempt + 1)} s")
+                    time.sleep(30 * (attempt + 1))
+                except Exception as exc:  # noqa: BLE001 — a missing station is reported, not hidden
+                    failed[icao] = f"{type(exc).__name__}: {exc}"[:300]
+                    break
     exp.record("stations", {k: v["station"] for k, v in data.items()})
     exp.record("stations_failed", failed)
     exp.record("data_coverage", {k: {v: {"obs_hours": len(d["obs"][v]), "forecast_values": len(d["fc"][v])} for v in a.variables} for k, d in data.items()})
@@ -226,6 +258,7 @@ def main():
         for var in a.variables:
             out[var] = run_variable(exp, data, var, date.fromisoformat(a.train_end), date.fromisoformat(a.val_end), a.test_stations)
     out["persistence_only_test_period"] = persistence_obs_only(data, date.fromisoformat(a.val_end))
+    out["timing_alignment"] = {var: alignment_diagnostic(data, var) for var in a.variables if var != "precip6h"}
     exp.record("results", out)
     with exp.stage("figures"):
         for var in a.variables:

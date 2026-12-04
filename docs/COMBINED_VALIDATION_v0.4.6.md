@@ -13,7 +13,7 @@ Executed on 3 Dec 2026 in the build environment after the redesign was complete,
 | 7 | Live deployment functionality | sign-in page reachable at v0.4.1 | partial | v0.4.6 deploy and `prod_smoke.mjs`: **owner** |
 | 8 | Responsive design and accessibility | 18 pages × 3 viewports; axe WCAG 2.2 AA in dark and light | 0 overflow, 0 violations | Screen reader, 400 % zoom |
 | 9 | Performance and resources | JS per route before/after; API idle RSS 152 MB; job peaks about 400 MB (Phase 4) | landing page −53 % JS | Production timings |
-| 10 | Scientific accuracy and transparency | Capability matrix matches the evidence; data-class badges on results and reports; promotion decision documented | consistent | New real-data evidence (ATM, HTW, FIR, FLD RTC): workflow `phase45` |
+| 10 | Scientific accuracy and transparency | Capability matrix matches the evidence; data-class badges; promotion decision documented; `phase45` live run imported (ATM, HTW and FLD GRD results) | consistent; ATM error now shown on results | FLD RTC and FIR re-run (script bugs fixed) |
 
 **Rule checks:** no model was activated without passing criteria; nothing was deployed to production by the development environment; no data were fabricated (the only synthetic values are a labelled UI fixture inside the test double); no CORS, auth or RLS rule was weakened; no keep-alive traffic is used; no paid service was activated.
 

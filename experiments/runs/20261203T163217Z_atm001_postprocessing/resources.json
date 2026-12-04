@@ -1,0 +1,17 @@
+{
+ "download": {
+  "wall_s": 513.87,
+  "cpu_s": 3.008,
+  "peak_rss_mb_process": 408.0
+ },
+ "fit_evaluate": {
+  "wall_s": 29.162,
+  "cpu_s": 65.45,
+  "peak_rss_mb_process": 469.6
+ },
+ "figures": {
+  "wall_s": 0.414,
+  "cpu_s": 0.414,
+  "peak_rss_mb_process": 471.2
+ }
+}

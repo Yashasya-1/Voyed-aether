@@ -53,3 +53,13 @@ Decisions recorded as they were made, with the evidence behind each. The newest 
     * Cesium was rendering at CSS-pixel resolution, so it now uses device-pixel resolution with FXAA and screen-space error 1.5.
 
     EOX was chosen because it needs no API key and has a published licence. CARTO basemaps now require an API key. Cesium ion and Bing need a token. The licence is non-commercial, so it matches the current hosting; a commercial switch is listed in the hosting analysis. The fallback to the offline basemap triggers only when **no** tile has loaded, so transient failures do not degrade the map. The build environment cannot reach the tile host, so only the fallback path was exercised here; the owner verifies the high-resolution tiles in a browser.
+
+## 2026-12-04 — first live `phase45` run (v0.4.8)
+
+24. **Results are reported as they came out, failures included.**
+    * Weather: 4 of 8 stations; network timeouts. Retries added; no station substituted.
+    * RTC flood stage: 0 of 446 chips, caused by our date-parsing bug. Fixed; no estimate filled in.
+    * Wildfire: HTTP 403. Signing fixed.
+25. **No weather post-processing is deployed, although wind MOS passed the pre-registered rule.** The rule compares only with raw NWP and persistence. Station climatology was equally good, and MOS was clearly worse on strong winds, which are what ATM-001 is for. We record this as a decision taken *beyond* the rule, and we have not changed the rule after the fact.
+26. **The raw-GFS humidity error looks too large to accept without a check.** A timing-alignment diagnostic (lagged correlation, −6 to +6 h) was added for the next run before the error is treated as physical.
+27. **The heatwave headline uses the engine's own data requirement** (≥ 20 normal years) and ≥ 80 % season coverage. The unfiltered numbers are reported next to it. The filter was defined after the run, from the engine's documented rule, not from the results.

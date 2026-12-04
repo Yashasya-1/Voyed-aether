@@ -4,7 +4,7 @@
 
 1. **Production flood maps use the weakest evaluated method.** Split-based Otsu scored IoU 0.30 on chips and over-maps water by about 2.6×. This is disclosed on every flood result and in the capability matrix. No compatible better model exists yet.
 2. **No evaluation in the operational domain.** All flood evidence is on GEE GRD chips. Planetary Computer RTC whole-scene performance is unmeasured.
-3. **Atmospheric, heatwave and wildfire evaluations have not run on real data.** No skill or agreement number exists for them.
+3. **Weather forecasts are raw GFS, and at the evaluated Indian stations they are less accurate than persistence** for temperature (MAE 2.3–2.8 °C) and humidity (17–19 %). Post-processing did not fix this enough to deploy. Precipitation could not be evaluated. The wildfire consistency check has not yet run.
 4. **The heatwave and wildfire references are only partly independent** (IMD/ISD share stations; MCD64A1 uses active fires). Their results will be consistency checks.
 5. **ISD-Lite ends on 24 Aug 2025.** Weather evaluation beyond that date needs a different observation source, for example NOAA's Global Historical Climatology Network hourly (GHCNh), the successor to ISD.
 6. Sen1Floods11 labels include permanent water. The test score is dominated by one event (India, 68 of 83 chips).

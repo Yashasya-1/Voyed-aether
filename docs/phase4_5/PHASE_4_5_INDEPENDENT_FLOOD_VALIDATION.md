@@ -10,11 +10,15 @@
 
 ## Executed
 
-The event holdout, with whole events held out and the test events scored once, is reported in `PHASE_4_5_FLOOD_MODEL_EXPERIMENTS.md`. It is independent at the level of events and of the labelling sensor.
+* **Event holdout** (two test events), and **leave-one-event-out over all 11 events** in the GRD domain (Phase 4.5 run).
+* Every event is scored by a model that never saw it.
+* API baseline: pooled IoU **0.27**. Best learned model: **0.47**, better in 11 of 11 events.
+
+Details are in `PHASE_4_5_FLOOD_MODEL_EXPERIMENTS.md`.
 
 ## Not executed (blocker stated)
 
-* **LOEO in the operational RTC domain.** Implemented; needs the `phase45` workflow run (Planetary Computer access).
+* **LOEO in the operational RTC domain.** The first run failed on a date-format bug (fixed); it must be re-run.
 * **Whole-scene evaluation.** The API runs on whole scenes, and all evidence so far is on 512 × 512 chips. Split-based thresholding may behave better on whole scenes, where more tiles have a clear water/land contrast. This is untested, and is disclosed on the flood page.
 * **EMS comparison** for Kerala 2018 and Assam 2022. Both case studies are registered as "ready to run" in the Historical events page.
 

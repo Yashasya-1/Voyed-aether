@@ -18,3 +18,8 @@ Severity: **Critical** blocks a correct result or secure operation · **Major** 
 | I-12 | Render free instance sleeps (≈1 min cold start); queued jobs wait | Major (operations) | Mitigated in UI | Cold-start state with bounded automatic retry; no keep-alive traffic by design |
 | I-13 | Vercel Hobby and Open-Meteo free API are non-commercial | Critical for commercial use | Open — business decision | `PHASE_4_5_COMMERCIAL_HOSTING_ANALYSIS.md` |
 | I-14 | Engine evidence strings in the API were stale (e.g. "1 chip") | Minor | Fixed | `scientific_status` / `operational_status` / evidence updated |
+| I-15 | FLD-001 v2 RTC stage retrieved 0 chips: metadata dates `2018/02/15` were not parsed | Critical for C2 | **Fixed, re-run needed** | `fld001_v2.py` |
+| I-16 | FIR-001 validation: HTTP 403 reading MODIS assets with the collection token | Critical for Demo I | **Fixed, re-run needed** | Per-blob signing (`pc_signed`) |
+| I-17 | ATM-001: 4 of 8 stations lost to TLS handshake timeouts | Major | Fixed | 3 attempts with back-off |
+| I-18 | Raw GFS error at Indian stations exceeds persistence (T, RH) | Major (scientific) | **Open, disclosed** | Result limitations state the measured error; a timing-alignment diagnostic was added to rule out an artefact |
+| I-19 | HTW summary included stations below the engine's 20-year normals rule | Minor | Fixed | Quality-filtered headline (`--resummarise`) |

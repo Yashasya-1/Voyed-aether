@@ -2,6 +2,28 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.4.8] — 2026-12-04 — First live Phase 4.5 scientific results
+
+### Added
+- Imported the `phase45` live run (`experiments/runs/20261203T16*`):
+  - **ATM-001** station verification (4 stations, test Apr–Aug 2025): raw GFS is less accurate than 24-h persistence for temperature and humidity; MOS roughly halves the raw error but does not beat persistence; wind MOS meets the rule but is no better than climatology and is worse on strong winds. Not deployed.
+  - **HTW-001** vs IMD 2024 observed spells: 7/7 observable spells flagged; day-level detection 0.41, false-alarm ratio 0.36.
+  - **FLD-001** reproduction (0.5658, exact) and 11-event LOEO in the GRD domain: learned 0.47 vs API baseline 0.27, better in 11/11 events; all methods over-map water.
+- Timing-alignment diagnostic in the weather experiment; quality-filtered heatwave summary (`--resummarise`).
+
+### Changed
+- ATM-001 and HTW-001 scientific status → **Evaluated**. The ATM-001 result limitations now state the measured point error. Engine evidence updated. API version 0.4.8.
+
+### Fixed
+- **API deploy on Render failed with `libexpat.so.1: cannot open shared object file`.** rasterio ≥ 1.5 wheels link against the system libexpat, which `python:3.12-slim` does not include. The Dockerfile now installs `libexpat1` and checks the native libraries at build time. A new CI job (`api-image`) builds and starts the exact Render image on every push.
+- FLD-001 v2 RTC stage: Sen1Floods11 dates `YYYY/MM/DD` were not parsed (0 chips retrieved).
+- Planetary Computer assets are now signed per blob (MODIS read failed with HTTP 403).
+- Weather experiment retries stations on network timeouts.
+
+### Scientific decisions
+- Still **no flood model promoted** (`promotion.all_pass = false`; RTC evidence missing). The GRD evidence also predicts a C5 area-bias failure at the fixed 0.5 threshold.
+- **No weather post-processing deployed.**
+
 ## [0.4.7] — 2026-12-03 — High-resolution maps
 
 ### Changed

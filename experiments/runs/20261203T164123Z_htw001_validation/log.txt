@@ -1,0 +1,15 @@
+2026-12-03T16:41:23.799298+00:00 experiment htw001_validation started (seed 0)
+2026-12-03T16:41:23.799366+00:00 stage download_evaluate start
+2026-12-03T16:41:31.455955+00:00 VIDP: normals 6502 days over 19 years; season 73 days
+2026-12-03T16:41:39.522773+00:00 VIJP: normals 9954 days over 29 years; season 73 days
+2026-12-03T16:41:48.305778+00:00 VIJO: normals 9562 days over 30 years; season 69 days
+2026-12-03T16:41:57.808409+00:00 VAAH: normals 10788 days over 30 years; season 73 days
+2026-12-03T16:42:06.738127+00:00 VABP: normals 10234 days over 30 years; season 70 days
+2026-12-03T16:42:14.377114+00:00 VIAG: normals 136 days over 12 years; season 6 days
+2026-12-03T16:42:21.083160+00:00 VEBS: normals 10636 days over 30 years; season 70 days
+2026-12-03T16:42:30.554423+00:00 VECC: normals 10848 days over 30 years; season 73 days
+2026-12-03T16:42:39.837169+00:00 VEPT: normals 10668 days over 30 years; season 73 days
+2026-12-03T16:42:41.830062+00:00 stage download_evaluate done {'wall_s': 78.031, 'cpu_s': 22.618, 'peak_rss_mb_process': 349.9}
+2026-12-03T16:42:41.832289+00:00 stage figures start
+2026-12-03T16:42:43.956172+00:00 stage figures done {'wall_s': 2.124, 'cpu_s': 2.123, 'peak_rss_mb_process': 349.9}
+2026-12-03T16:42:43.960605+00:00 experiment finished

@@ -1,0 +1,12 @@
+{
+ "error": "RasterioIOError: HTTP response code: 403",
+ "results": {
+  "distance_check": {
+   "pairs": 2000,
+   "max_relative_error": 0.005389327122829486,
+   "median_relative_error": 0.001633448340846037,
+   "note": "spherical haversine vs WGS84 geodesic (pyproj); up to \u2248 0.55 % expected from the Earth's flattening"
+  }
+ },
+ "_finished_at": "2026-12-03T16:42:48.355153+00:00"
+}

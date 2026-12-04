@@ -131,11 +131,47 @@ def evaluate_station(icao: str, d: dict) -> dict:
             "series": [(x["date"], x.get("tmax_c"), x.get("normal_c")) for x in res["days"]]}
 
 
+MIN_NORMAL_YEARS, MIN_SEASON_COVERAGE = 20, 0.8
+
+
+def summarise(out: dict, failed: dict) -> dict:
+    """Pooled scores for all evaluated stations, and for the quality-filtered set (≥ 20 normal years — the engine's
+    requirement — and ≥ 80 % of season days observed). Both are reported; the filtered set is the headline."""
+    season_len = (SEASON[1] - SEASON[0]).days + 1
+
+    def pooled(keys):
+        sp = [p for k in keys for p in out[k]["per_spell"]]
+        tot = {m: sum(out[k]["day_level"][m] for k in keys) for m in ("tp", "fp", "fn")}
+        return {"stations": sorted(keys), "station_spell_pairs": len(sp), "hit_any_day": sum(p["hit_any_day"] for p in sp),
+                "hit_run_ge2_days": sum(p["hit_run_ge2_days"] for p in sp), **tot,
+                "pod": tot["tp"] / (tot["tp"] + tot["fn"]) if tot["tp"] + tot["fn"] else None,
+                "far": tot["fp"] / (tot["tp"] + tot["fp"]) if tot["tp"] + tot["fp"] else None,
+                "unreferenced_runs": sum(len(out[k]["unreferenced_runs"]) for k in keys)}
+    ok = [k for k, v in out.items() if v["normal_years"] >= MIN_NORMAL_YEARS and (season_len - v["season_days_missing"]) / season_len >= MIN_SEASON_COVERAGE]
+    excluded = {k: f"normal years {v['normal_years']}, season days missing {v['season_days_missing']}" for k, v in out.items() if k not in ok}
+    allp = pooled(list(out))
+    return {"stations_evaluated": len(out), "stations_failed": failed, "station_spell_pairs": allp["station_spell_pairs"],
+            "hit_any_day": allp["hit_any_day"], "hit_run_ge2_days": allp["hit_run_ge2_days"],
+            "day_level_pooled": {k: allp[k] for k in ("tp", "fp", "fn", "pod", "far")}, "unreferenced_runs": allp["unreferenced_runs"],
+            "quality_filtered": pooled(ok) | {"excluded": excluded, "rule": f">= {MIN_NORMAL_YEARS} normal years and >= {int(MIN_SEASON_COVERAGE * 100)} % season coverage"}}
+
+
+def resummarise(run_dir: str) -> None:
+    m = json.loads((Path(run_dir) / "metrics.json").read_text())
+    m["summary"] = summarise(m["stations"], m["summary"].get("stations_failed", {}))
+    (Path(run_dir) / "metrics.json").write_text(json.dumps(m, indent=1))
+    print(json.dumps(m["summary"], indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "experiments" / "runs"))
     ap.add_argument("--stations", nargs="*", default=list(STATIONS))
+    ap.add_argument("--resummarise", metavar="RUN_DIR", help="recompute the summary of an existing run (no download)")
     a = ap.parse_args()
+    if a.resummarise:
+        resummarise(a.resummarise)
+        return
     exp = Experiment(a.out, "htw001_validation", {"stations": a.stations, "season": [str(x) for x in SEASON], "normals": NORMALS,
                                                   "reference": REFERENCE, "engine": htw.ENGINE}, 0)
     out, failed = {}, {}
@@ -145,13 +181,7 @@ def main():
                 out[icao] = evaluate_station(icao, collect(icao, exp))
             except Exception as exc:  # noqa: BLE001 — a missing station is reported, not hidden
                 failed[icao] = f"{type(exc).__name__}: {exc}"[:300]
-    spells = [s for v in out.values() for s in v["per_spell"]]
-    tot = {k: sum(v["day_level"][k] for v in out.values()) for k in ("tp", "fp", "fn")}
-    summary = {"stations_evaluated": len(out), "stations_failed": failed, "station_spell_pairs": len(spells),
-               "hit_any_day": sum(s["hit_any_day"] for s in spells), "hit_run_ge2_days": sum(s["hit_run_ge2_days"] for s in spells),
-               "day_level_pooled": {**tot, "pod": tot["tp"] / (tot["tp"] + tot["fn"]) if tot["tp"] + tot["fn"] else None,
-                                    "far": tot["fp"] / (tot["tp"] + tot["fp"]) if tot["tp"] + tot["fp"] else None},
-               "unreferenced_runs": sum(len(v["unreferenced_runs"]) for v in out.values())}
+    summary = summarise(out, failed)
     exp.record("summary", summary)
     exp.record("stations", out)
     with exp.stage("figures"):

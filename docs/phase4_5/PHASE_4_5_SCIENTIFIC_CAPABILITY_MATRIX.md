@@ -11,11 +11,11 @@ Two independent axes are shown on Research → Capabilities (`/research`) and re
 
 | Engine | Capability | Scientific | Operational | Model in use | Evidence |
 |---|---|---|---|---|---|
-| AETHER-FLD-001 | Flood detection (S1 SAR) | **Evaluated** | Available (baseline method) | Built-in split-based Otsu | Event holdout, 446 chips: baseline IoU 0.30 (over-maps 2.6×); GRD logistic 0.57, not deployable (domain mismatch) |
+| AETHER-FLD-001 | Flood detection (S1 SAR) | **Evaluated** | Available (baseline method) | Built-in split-based Otsu | LOEO, 11 events (GRD): baseline IoU 0.27 (over-maps 2.6×) vs best learned 0.47 (11/11 events, over-maps 1.6×); not deployable (RTC re-run needed) |
 | AETHER-FLD-002 | Flood susceptibility (HAND/TWI) + GloFAS context | Not validated | Available | — | Synthetic terrain tests |
-| AETHER-ATM-001 | Extreme-weather indicators, forecast exposure | Evaluation pending | Available (raw NWP) | — | Post-processing experiment fixed; live run pending |
-| AETHER-HTW-001 | Heatwave (IMD criteria, heat index, wet-bulb) | Evaluation pending | Available | — | Formula checks; IMD 2024 comparison pending |
-| AETHER-FIR-001 | Wildfire clustering, tracking, FWI | Evaluation pending | Needs FIRMS key | — | FWI standard record; MCD64A1 consistency pending |
+| AETHER-ATM-001 | Extreme-weather indicators, forecast exposure | **Evaluated** | Available (raw NWP) | — | 4 stations, Apr–Aug 2025: raw GFS worse than 24-h persistence for T and RH; MOS not deployed |
+| AETHER-HTW-001 | Heatwave (IMD criteria, heat index, wet-bulb) | **Evaluated** | Available | — | IMD 2024 spells: 7/7 observable spells flagged; day-level detection 0.41, false-alarm ratio 0.36 |
+| AETHER-FIR-001 | Wildfire clustering, tracking, FWI | Evaluation pending | Needs FIRMS key | — | FWI standard record; MCD64A1 run failed (HTTP 403, fixed), re-run pending |
 | AETHER-DRT-001 | SPI / SPEI | Not validated | Available | — | Standardisation tests, FAO-56 example |
 | AETHER-CYC-001 | Historical cyclone tracks and proximity | Not validated | Available | — | Parsing, interpolation and proximity tests |
 | AETHER-CHG-001 | Vegetation change | Not validated | Experimental | — | Synthetic tests |

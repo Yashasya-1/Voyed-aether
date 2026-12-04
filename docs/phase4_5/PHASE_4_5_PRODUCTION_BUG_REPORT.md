@@ -11,5 +11,6 @@ Defects in the code paths production uses, and configuration gaps in the live de
 | P-05 | Double-clicking "Run" queued two identical analyses | No de-duplication | `dedupe_key` + partial unique index; the API returns 409 with the existing job id | J01, API test |
 | P-06 | Infrastructure overview map never showed assets | API/DB bbox limit 400 deg² < requested 1600 deg² | Limit 3600 deg² (API + migration 0009) | Q15, J24, API regression test; browser run shows no 422 |
 | P-07 | `/dashboard`, `/administration/*` and other bookmarked URLs were broken after the redesign | IA change | 16 permanent redirects (`route-redirects.ts`) | unit test + 6 e2e redirect checks |
+| P-08 | **Observed by the owner:** the Render deploy failed with `libexpat.so.1: cannot open shared object file` | rasterio ≥ 1.5 wheels need the system libexpat; `python:3.12-slim` lacks it | `libexpat1` installed in the Dockerfile, with a build-time import check | CI job `api-image` builds and starts the image and checks `/health` |
 
 Production verification of P-01 and P-02 depends on the owner's configuration and on `prod_smoke.mjs`.

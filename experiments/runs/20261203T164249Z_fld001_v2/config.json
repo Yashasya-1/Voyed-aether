@@ -1,0 +1,18 @@
+{
+ "name": "fld001_v2",
+ "seed": 42,
+ "started_at": "2026-12-03T16:42:49.238601+00:00",
+ "domains": [
+  "grd",
+  "rtc"
+ ],
+ "reproduce": true,
+ "max_chips": null,
+ "px_per_class": 1000,
+ "engine": {
+  "id": "AETHER-FLD-001",
+  "version": "0.1.0"
+ },
+ "preprocessing_version": "aether-s1-prep/1",
+ "promotion_criteria": "docs/phase4_5/PHASE_4_5_MODEL_PROMOTION_CRITERIA.md"
+}

@@ -1,0 +1,25 @@
+{
+ "name": "fir001_validation",
+ "seed": 0,
+ "started_at": "2026-12-03T16:42:44.737727+00:00",
+ "bbox": [
+  77.5,
+  28.7,
+  81.1,
+  31.5
+ ],
+ "start": "2024-04-01",
+ "end": "2024-05-31",
+ "eps_m": 1500.0,
+ "match_m": 1500.0,
+ "date_window_days": [
+  -8,
+  16
+ ],
+ "engine": {
+  "id": "AETHER-FIR-001",
+  "version": "0.1.0"
+ },
+ "inputs": "MODIS MOD14A1/MYD14A1 v6.1 FireMask (Planetary Computer)",
+ "reference": "MODIS MCD64A1 v6.1 Burn_Date"
+}

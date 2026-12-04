@@ -1,0 +1,42 @@
+{
+ "reproduce": {
+  "wall_s": 587.854,
+  "cpu_s": 854.017,
+  "peak_rss_mb_process": 444.1
+ },
+ "list_download": {
+  "wall_s": 1.563,
+  "cpu_s": 1.079,
+  "peak_rss_mb_process": 444.1
+ },
+ "grd_load_and_sample": {
+  "wall_s": 20.021,
+  "cpu_s": 20.015,
+  "peak_rss_mb_process": 444.1
+ },
+ "grd_select": {
+  "wall_s": 1471.287,
+  "cpu_s": 1858.969,
+  "peak_rss_mb_process": 711.0
+ },
+ "grd_loeo": {
+  "wall_s": 209.893,
+  "cpu_s": 512.779,
+  "peak_rss_mb_process": 807.5
+ },
+ "grd_holdout": {
+  "wall_s": 37.738,
+  "cpu_s": 86.459,
+  "peak_rss_mb_process": 807.5
+ },
+ "grd_benchmark": {
+  "wall_s": 0.299,
+  "cpu_s": 0.623,
+  "peak_rss_mb_process": 810.7
+ },
+ "rtc_load_and_sample": {
+  "wall_s": 3.446,
+  "cpu_s": 3.714,
+  "peak_rss_mb_process": 810.7
+ }
+}

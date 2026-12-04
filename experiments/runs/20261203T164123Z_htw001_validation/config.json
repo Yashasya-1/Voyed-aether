@@ -1,0 +1,113 @@
+{
+ "name": "htw001_validation",
+ "seed": 0,
+ "started_at": "2026-12-03T16:41:23.086141+00:00",
+ "stations": [
+  "VIDP",
+  "VIJP",
+  "VIJO",
+  "VIBK",
+  "VAAH",
+  "VABP",
+  "VIAG",
+  "VEBS",
+  "VECC",
+  "VEPT"
+ ],
+ "season": [
+  "2024-04-01",
+  "2024-06-15"
+ ],
+ "normals": [
+  1991,
+  2020
+ ],
+ "reference": [
+  {
+   "subdivision": "Haryana-Chandigarh-Delhi",
+   "start": "2024-05-17",
+   "end": "2024-05-28",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2029-05-2024.pdf"
+   ]
+  },
+  {
+   "subdivision": "East Rajasthan",
+   "start": "2024-05-17",
+   "end": "2024-05-28",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2029-05-2024.pdf"
+   ],
+   "note": "release states Rajasthan (both sub-divisions)"
+  },
+  {
+   "subdivision": "West Rajasthan",
+   "start": "2024-05-08",
+   "end": "2024-05-08",
+   "sources": [
+    "https://internal.imd.gov.in/press_release/20240509_pr_2988.pdf"
+   ]
+  },
+  {
+   "subdivision": "West Rajasthan",
+   "start": "2024-05-17",
+   "end": "2024-05-28",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2029-05-2024.pdf"
+   ]
+  },
+  {
+   "subdivision": "Gujarat Region",
+   "start": "2024-05-15",
+   "end": "2024-05-27",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2019-05-2024.pdf",
+    "https://internal.imd.gov.in/press_release/20240528_pr_3025.pdf"
+   ]
+  },
+  {
+   "subdivision": "West Madhya Pradesh",
+   "start": "2024-05-18",
+   "end": "2024-05-27",
+   "sources": [
+    "https://internal.imd.gov.in/press_release/20240528_pr_3025.pdf"
+   ]
+  },
+  {
+   "subdivision": "West Uttar Pradesh",
+   "start": "2024-05-18",
+   "end": "2024-05-27",
+   "sources": [
+    "https://internal.imd.gov.in/press_release/20240528_pr_3025.pdf"
+   ]
+  },
+  {
+   "subdivision": "Odisha",
+   "start": "2024-04-15",
+   "end": "2024-05-02",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2003-05-2024.pdf"
+   ]
+  },
+  {
+   "subdivision": "Gangetic West Bengal",
+   "start": "2024-04-17",
+   "end": "2024-05-02",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2003-05-2024.pdf"
+   ]
+  },
+  {
+   "subdivision": "Bihar",
+   "start": "2024-04-26",
+   "end": "2024-05-02",
+   "sources": [
+    "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2003-05-2024.pdf"
+   ]
+  }
+ ],
+ "engine": {
+  "id": "AETHER-HTW-001",
+  "version": "0.1.0"
+ }
+}

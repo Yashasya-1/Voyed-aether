@@ -392,7 +392,8 @@ async def atmospheric_forecast(p: dict, job: dict) -> dict:
                               "series": {k: [[t.isoformat(), v] for t, v in zip(f["time"], vals[k], strict=False)] for k in vals},
                               "uncertainty": {"type": "none", "note": "Single deterministic NWP run: no calibrated uncertainty. Skill decreases with lead time."},
                               "provenance": f["provenance"], "limitations": ["Grid-cell values from a global model (≈ 13–25 km), not point observations.",
-                                                                             "Convective indicators describe the environment, not storms."]}
+                                                                             "Convective indicators describe the environment, not storms.",
+                                                                             "Evaluated against 4 Indian airport stations (Apr–Aug 2025): raw GFS 2 m temperature error ≈ 2.3–2.8 °C and relative humidity ≈ 17–19 % (mean absolute), larger than simply repeating yesterday's observation. Treat point values as indicative."]}
     if asset is not None:
         th_rows = await rest.admin_select("operational_thresholds", {"select": "*", "asset_id": f"eq.{asset['id']}", "enabled": "eq.true"})
         from .infra_service import thresholds_from_rows

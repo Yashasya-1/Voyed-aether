@@ -85,3 +85,18 @@ jobs:
       - run: pip install -r services/api/requirements-dev.txt && pip install -e "engines[geo,ml,experiments]"
       - run: cd apps/web && npm ci
       - run: CHROME_PATH=$(which google-chrome) ./scripts/e2e-local.sh
+
+  api-image:
+    # Builds the exact image Render deploys and starts it, so missing native libraries (e.g. libexpat.so.1 for
+    # rasterio >= 1.5 on python:3.12-slim) fail CI instead of the production deploy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f services/api/Dockerfile -t voyed-aether-api .
+      - name: Start the image and check /health
+        run: |
+          docker run -d --name api -p 8000:8000 -e AETHER_ENV=development -e SUPABASE_URL=http://127.0.0.1:9 -e SUPABASE_ANON_KEY=x -e SUPABASE_JWT_SECRET=ci-secret-ci-secret-ci-secret-ci-secret voyed-aether-api
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && exit 0; sleep 2; done
+          docker logs api; exit 1
+      - name: Native geospatial libraries load inside the image
+        run: docker run --rm voyed-aether-api python -c "import rasterio, pyproj, shapely; from rasterio.vrt import WarpedVRT; import aether_engines.earth_ai.flood; print('ok', rasterio.__version__, rasterio.__gdal_version__)"

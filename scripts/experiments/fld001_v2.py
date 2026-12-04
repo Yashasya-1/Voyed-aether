@@ -121,7 +121,7 @@ class Chips:
         if not props or not props.get("s1_date"):
             self.rtc_status[c] = "no Sen1Floods11 metadata match (s1_date unknown)"
             return None
-        d = date.fromisoformat(str(props["s1_date"])[:10])
+        d = date.fromisoformat(str(props["s1_date"])[:10].replace("/", "-"))   # metadata writes 2018/02/15
         rel = props.get("rel_orbit_num")
         items = rd.pc_search("sentinel-1-rtc", bbox, f"{d - timedelta(days=1)}T00:00:00Z", f"{d + timedelta(days=1)}T23:59:59Z")
         if rel is not None:

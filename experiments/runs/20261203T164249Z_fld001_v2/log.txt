@@ -1,0 +1,44 @@
+2026-12-03T16:42:49.772996+00:00 experiment fld001_v2 started (seed 42)
+2026-12-03T16:42:49.773062+00:00 stage reproduce start
+2026-12-03T16:52:37.627045+00:00 stage reproduce done {'wall_s': 587.854, 'cpu_s': 854.017, 'peak_rss_mb_process': 444.1}
+2026-12-03T16:52:37.627175+00:00 stage list_download start
+2026-12-03T16:52:39.189869+00:00 stage list_download done {'wall_s': 1.563, 'cpu_s': 1.079, 'peak_rss_mb_process': 444.1}
+2026-12-03T16:52:39.190305+00:00 446 chips, 11 events
+2026-12-03T16:52:39.190377+00:00 stage grd_load_and_sample start
+2026-12-03T16:52:41.405619+00:00 grd: 50/446 chips processed
+2026-12-03T16:52:43.627274+00:00 grd: 100/446 chips processed
+2026-12-03T16:52:45.889790+00:00 grd: 150/446 chips processed
+2026-12-03T16:52:48.128664+00:00 grd: 200/446 chips processed
+2026-12-03T16:52:50.352275+00:00 grd: 250/446 chips processed
+2026-12-03T16:52:52.607506+00:00 grd: 300/446 chips processed
+2026-12-03T16:52:54.889515+00:00 grd: 350/446 chips processed
+2026-12-03T16:52:57.145961+00:00 grd: 400/446 chips processed
+2026-12-03T16:52:59.211587+00:00 stage grd_load_and_sample done {'wall_s': 20.021, 'cpu_s': 20.015, 'peak_rss_mb_process': 444.1}
+2026-12-03T16:52:59.212153+00:00 stage grd_select start
+2026-12-03T16:52:59.611416+00:00 grd select: trained logistic/base on 444488 px in 0.4s
+2026-12-03T16:54:18.792125+00:00 grd select: trained random_forest/base on 444488 px in 79.2s
+2026-12-03T16:54:20.759209+00:00 grd select: trained hist_gradient_boosting/base on 444488 px in 2.0s
+2026-12-03T16:55:42.457770+00:00 grd select: trained gradient_boosting/base on 444488 px in 81.7s
+2026-12-03T16:55:42.807413+00:00 grd select: trained logistic/base+jrc on 444488 px in 0.3s
+2026-12-03T16:56:55.403274+00:00 grd select: trained random_forest/base+jrc on 444488 px in 72.6s
+2026-12-03T16:56:57.736233+00:00 grd select: trained hist_gradient_boosting/base+jrc on 444488 px in 2.3s
+2026-12-03T16:58:11.355562+00:00 grd select: trained gradient_boosting/base+jrc on 444488 px in 73.6s
+2026-12-03T16:58:11.696095+00:00 grd select: trained logistic/base+terrain on 444488 px in 0.3s
+2026-12-03T16:59:25.241671+00:00 grd select: trained random_forest/base+terrain on 444488 px in 73.5s
+2026-12-03T16:59:27.419875+00:00 grd select: trained hist_gradient_boosting/base+terrain on 444488 px in 2.2s
+2026-12-03T17:00:51.845680+00:00 grd select: trained gradient_boosting/base+terrain on 444488 px in 84.4s
+2026-12-03T17:00:52.244137+00:00 grd select: trained logistic/all on 444488 px in 0.4s
+2026-12-03T17:02:27.166545+00:00 grd select: trained random_forest/all on 444488 px in 94.9s
+2026-12-03T17:02:29.665944+00:00 grd select: trained hist_gradient_boosting/all on 444488 px in 2.5s
+2026-12-03T17:03:57.623997+00:00 grd select: trained gradient_boosting/all on 444488 px in 88.0s
+2026-12-03T17:17:30.498586+00:00 grd: selected logistic|all (validation IoU 0.546)
+2026-12-03T17:17:30.498693+00:00 stage grd_select done {'wall_s': 1471.287, 'cpu_s': 1858.969, 'peak_rss_mb_process': 711.0}
+2026-12-03T17:17:30.499044+00:00 stage grd_loeo start
+2026-12-03T17:21:00.392216+00:00 stage grd_loeo done {'wall_s': 209.893, 'cpu_s': 512.779, 'peak_rss_mb_process': 807.5}
+2026-12-03T17:21:00.392762+00:00 stage grd_holdout start
+2026-12-03T17:21:38.130699+00:00 stage grd_holdout done {'wall_s': 37.738, 'cpu_s': 86.459, 'peak_rss_mb_process': 807.5}
+2026-12-03T17:21:38.131150+00:00 stage grd_benchmark start
+2026-12-03T17:21:38.430832+00:00 stage grd_benchmark done {'wall_s': 0.299, 'cpu_s': 0.623, 'peak_rss_mb_process': 810.7}
+2026-12-03T17:21:38.437403+00:00 stage rtc_load_and_sample start
+2026-12-03T17:21:41.882925+00:00 stage rtc_load_and_sample done {'wall_s': 3.446, 'cpu_s': 3.714, 'peak_rss_mb_process': 810.7}
+2026-12-03T17:21:41.895063+00:00 experiment finished

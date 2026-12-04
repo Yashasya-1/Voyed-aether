@@ -20,7 +20,11 @@
 | Run | Outcome |
 |---|---|
 | `20261203T021417Z`, `…035137Z`, `…052113Z` | **Failed at download**: every station returned 301 from NCEI. The cause was found and fixed in fix5 (NODD mirror, periods capped). |
-| Phase 4.5 run (suite `phase45`) | **Not yet executed.** It needs the owner to start the workflow; the build environment cannot reach NODD or Open-Meteo. |
+| `20261203T163217Z` (suite `phase45`) | **Completed with 4 of 8 stations.** VABB, VECC, VOHS and VOBL failed with TLS handshake timeouts (the script now retries 3 times). About 13,400–14,000 hourly observations and 56,292 forecast values per station; the grid elevation is within 2–12 m of each station. Results: `PHASE_4_5_WEATHER_FORECASTING_RESULTS.md`. |
+
+## Finding from the live run
+
+ISD-Lite contains essentially **no 6-hour precipitation** for these stations (VIDP: 1 report; the others: 0). Precipitation evaluation therefore abstains, which is correct behaviour, and needs another reference.
 
 ## Known limits
 

@@ -1,6 +1,6 @@
 # Voyed Aether
 
-**Earth and space infrastructure intelligence platform by Voyed.** Version 0.4.7 (Phases 4.5 + 4.6, high-resolution maps): secure
+**Earth and space infrastructure intelligence platform by Voyed.** Version 0.4.8 (Phases 4.5 + 4.6, high-resolution maps, first live Phase 4.5 results): secure
 multi-tenant web application, scientific API, PostGIS database with row-level security, live-data ingestion,
 terrestrial and orbital infrastructure intelligence (Phase 3), and **Earth AI** — satellite flood detection
 (AETHER-FLD-001), flood susceptibility screening, extreme-weather indicators and forecast post-processing,
@@ -15,8 +15,9 @@ pages and printable reports.
 > **Phase 4.5 / 4.6 status:** [Phase 4.5 verdict](docs/phase4_5/PHASE_4_5_FINAL_VERDICT.md) ·
 > [Phase 4.6 verdict](docs/phase4_6/UI_UX_FINAL_VERDICT.md) · [combined validation](docs/COMBINED_VALIDATION_v0.4.6.md).
 > No flood model was promoted: the GRD-trained logistic model is not compatible with the RTC data the API reads, so
-> the API keeps its baseline method and says so on every result. Real-data weather, heatwave and wildfire evaluations
-> are implemented and await a live workflow run.
+> the API keeps its baseline method and says so on every result. First live results (Dec 2026): raw GFS is less accurate
+> than persistence at the evaluated Indian stations (no post-processing deployed); heatwave detection flagged 7/7 observable
+> IMD 2024 spells; the production-format flood and wildfire checks need a re-run after two script fixes.
 >
 > **Validation status:** Phases 2–4 are implemented and tested (offline and against real PostgreSQL + RLS). Phase 4's
 > flood detection was evaluated on the 446-chip Sen1Floods11 event holdout (GitHub Actions): the best full-coverage

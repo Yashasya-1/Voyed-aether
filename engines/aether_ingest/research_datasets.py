@@ -265,7 +265,19 @@ def pc_search(collection: str, bbox: tuple[float, float, float, float], start: s
         return _pc_request(c, "POST", PC_STAC_SEARCH, json=body).json().get("features", [])
 
 
-def pc_signed(href: str, collection: str) -> str:
+PC_SIGN = "https://planetarycomputer.microsoft.com/api/sas/v1/sign"
+
+
+def pc_signed(href: str, collection: str, timeout: float = 30.0) -> str:
+    """Signed URL for a Planetary Computer asset. The per-blob sign endpoint is used first: some collections (MODIS) keep
+    assets in storage accounts that the collection-level token does not cover, which returned HTTP 403 in the Phase 4.5 run."""
+    try:
+        with httpx.Client(timeout=timeout, headers=UA) as c:
+            signed = _pc_request(c, "GET", PC_SIGN, params={"href": href}).json().get("href")
+        if signed:
+            return signed
+    except httpx.HTTPError:
+        pass
     return f"{href}{'&' if '?' in href else '?'}{pc_token(collection)}"
 
 

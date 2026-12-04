@@ -14,7 +14,7 @@ Deploy only after the local gates pass: `scripts/test-db.sh`, `pytest` (engines,
    $env:PROD_WEB="https://voyed-aether.vercel.app"; $env:PROD_EMAIL="you@…"; $env:PROD_PASSWORD="…"
    node prod_smoke.mjs
    ```
-   Every check must pass. Pay particular attention to "API version is 0.4.7" and "database upgraded to v0.4.6 schema".
+   Every check must pass. Pay particular attention to "API version is 0.4.8" and "database upgraded to v0.4.6 schema".
 
 ## Rollback
 

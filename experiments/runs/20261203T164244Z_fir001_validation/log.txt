@@ -1,0 +1,5 @@
+2026-12-03T16:42:45.449995+00:00 experiment fir001_validation started (seed 0)
+2026-12-03T16:42:45.452057+00:00 stage active_fire start
+2026-12-03T16:42:47.053164+00:00 modis-14A1-061: 68 items
+2026-12-03T16:42:48.354800+00:00 stage active_fire done {'wall_s': 2.903, 'cpu_s': 0.062, 'peak_rss_mb_process': 252.1}
+2026-12-03T16:42:48.355564+00:00 experiment finished

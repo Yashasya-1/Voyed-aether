@@ -13,7 +13,11 @@ MCD64A1 uses MODIS active-fire observations inside its algorithm (Giglio et al. 
 
 ## Results
 
-**Pending.** The matching logic is tested offline (`test_wildfire_validation_matching`). The live run (suite `phase45`) has not been imported. No agreement rate is reported.
+**First live run failed; no agreement rate exists.** Run `experiments/runs/20261203T164244Z_fir001_validation` found 68 MODIS MOD14A1 items for the region and period. Reading the first FireMask asset then failed with `RasterioIOError: HTTP response code: 403`: the collection-level access token did not authorise those blobs.
+
+**Fix:** assets are now signed per blob through Planetary Computer's sign endpoint, with the collection token kept as a fallback (`research_datasets.pc_signed`). Re-run with suite `phase45`.
+
+One part did complete: the distance check (2,000 random pairs). Spherical haversine vs the WGS84 geodesic differs by at most 0.54 % (median 0.16 %), within the expected flattening error.
 
 ## Product status
 

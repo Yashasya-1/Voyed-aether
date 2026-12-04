@@ -1,0 +1,65 @@
+{
+ "format": "aether-linear-v1",
+ "kind": "logistic",
+ "features": [
+  "vv_db",
+  "vh_db",
+  "vv_minus_vh_db",
+  "vv_lee_db",
+  "vh_lee_db",
+  "vh_local_std_db",
+  "jrc_permanent",
+  "elev_rel_m",
+  "slope_deg"
+ ],
+ "coef": [
+  -0.49725109338760376,
+  -0.350424587726593,
+  -0.1063385009765625,
+  0.09863200038671494,
+  -0.9550426006317139,
+  0.8662307262420654,
+  0.12650199234485626,
+  -1.0719082355499268,
+  0.36339071393013
+ ],
+ "intercept": -0.13436174392700195,
+ "scaler_mean": [
+  -12.93175538142369,
+  -20.080251468562373,
+  7.14849608735255,
+  -12.249624370461074,
+  -19.168215693664557,
+  2.6239570396225878,
+  0.06722566188513526,
+  11.528159459584849,
+  2.446623327935399
+ ],
+ "scaler_scale": [
+  5.244083734638468,
+  6.23926434506557,
+  3.9611599386287066,
+  4.57134922117953,
+  5.036196365361482,
+  1.4145545884423882,
+  0.25041240438261153,
+  19.19633029014021,
+  3.4374931622977423
+ ],
+ "extra": {
+  "input_schema": {
+   "preprocessing_version": "aether-s1-prep/1",
+   "accepted_sources": [
+    "s1-grd-gee-sigma0-db/1"
+   ],
+   "bands": [
+    "VV",
+    "VH"
+   ],
+   "units": "dB",
+   "feature_set": "s1-flood-features/1+all",
+   "max_pixel_spacing_m": 12.0,
+   "speckle_filter": "Lee 7\u00d77, ENL 4.4, inside feature computation (never applied by the caller)"
+  }
+ }
+}

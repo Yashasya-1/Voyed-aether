@@ -1,0 +1,19 @@
+{
+ "name": "fld001_full_reproduce",
+ "seed": 42,
+ "started_at": "2026-12-03T16:42:49.773277+00:00",
+ "mode": "full",
+ "val_events": [
+  "Paraguay",
+  "Sri-Lanka"
+ ],
+ "test_events": [
+  "Bolivia",
+  "India"
+ ],
+ "px_per_class": 1000,
+ "engine": {
+  "id": "AETHER-FLD-001",
+  "version": "0.1.0"
+ }
+}
