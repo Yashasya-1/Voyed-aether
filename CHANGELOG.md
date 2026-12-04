@@ -2,6 +2,17 @@
 
 All notable changes to Voyed Aether. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [0.4.7] — 2026-12-03 — High-resolution maps
+
+### Changed
+- Every map (Overview, Earth workspace, Infrastructure map, asset registration) now uses high-resolution tiled basemaps instead of the low-detail bundled Natural Earth image. A switcher offers **Satellite + labels** (default: Sentinel-2 cloudless 2024, 10 m, with place names, borders and roads), **Satellite**, **Streets** (OpenStreetMap, building-block detail), **Terrain**, **Night lights** (NASA Black Marble) and **Offline**. The choice is remembered per browser.
+- The globe renders at device-pixel resolution with anti-aliasing and refines tiles sooner (it was rendering at CSS-pixel resolution, which blurs on high-DPI screens).
+- The map legend can be folded away, and starts folded on small maps.
+
+### Notes
+- Tiles come from EOX::Maps (no key). Sentinel-2 cloudless 2018+ is CC BY-NC-SA 4.0 (non-commercial); the OSM-based layers need OpenStreetMap and EOX attribution. Attribution is always shown on the map. Commercial use needs an EOX licence (see the hosting analysis).
+- If the tile service cannot be reached (no tile at all loads), the map switches to the bundled offline basemap and says so.
+
 ## [0.4.6] — 2026-12-03 — Phase 4.5 (scientific consolidation) + Phase 4.6 (UI/UX redesign)
 
 ### Added

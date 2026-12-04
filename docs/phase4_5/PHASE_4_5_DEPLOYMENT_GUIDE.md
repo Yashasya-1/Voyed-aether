@@ -1,4 +1,4 @@
-# Phase 4.5 / 4.6 — Deployment Guide (v0.4.6)
+# Phase 4.5 / 4.6 — Deployment Guide (v0.4.6 / v0.4.7)
 
 Deploy only after the local gates pass: `scripts/test-db.sh`, `pytest` (engines, API), `npm run lint && npx tsc --noEmit && npx vitest run && npx next build` in `apps/web`, and `scripts/e2e-local.sh` with `CHROME_PATH` set (this includes the UI regression gate).
 
@@ -14,7 +14,7 @@ Deploy only after the local gates pass: `scripts/test-db.sh`, `pytest` (engines,
    $env:PROD_WEB="https://voyed-aether.vercel.app"; $env:PROD_EMAIL="you@…"; $env:PROD_PASSWORD="…"
    node prod_smoke.mjs
    ```
-   Every check must pass. Pay particular attention to "API version is 0.4.6" and "database upgraded to v0.4.6 schema".
+   Every check must pass. Pay particular attention to "API version is 0.4.7" and "database upgraded to v0.4.6 schema".
 
 ## Rollback
 
@@ -26,3 +26,7 @@ Deploy only after the local gates pass: `scripts/test-db.sh`, `pytest` (engines,
 ## What is not deployed automatically
 
 Nothing in this release is pushed or deployed by the development environment. The owner performs steps 1–5.
+
+## v0.4.7 map check (manual, 1 minute)
+
+Open **Earth Intelligence** and zoom into a city. The default "Satellite + labels" basemap should show sharp 10 m imagery with place names. If the map shows the note "the high-resolution tile service could not be reached", check that the browser or network can reach `tiles.maps.eox.at`. There is no database change in v0.4.7.

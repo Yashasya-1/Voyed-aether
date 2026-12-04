@@ -26,7 +26,15 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH
 const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push({ url: page.url(), msg: "pageerror: " + e.message.slice(0, 200) }));
-page.on("console", (m) => { if (m.type() === "error") errors.push({ url: page.url(), msg: m.text().slice(0, 200) }); });
+// Basemap tiles come from tiles.maps.eox.at. This build environment cannot reach that host, so tile failures are counted separately:
+// the map must then fall back to the bundled offline basemap and say so (checked below).
+let tileErrors = 0;
+page.on("console", (m) => {
+  if (m.type() !== "error") return;
+  if ((m.location()?.url ?? "").includes("tiles.maps.eox.at") || m.text().includes("tiles.maps.eox.at")) { tileErrors += 1; return; }
+  errors.push({ url: page.url(), msg: m.text().slice(0, 200) });
+});
+page.on("requestfailed", (r) => { if (r.url().includes("tiles.maps.eox.at")) tileErrors += 1; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (p) => p.replace(/^\//, "").replaceAll("/", "-") || "root";
 
@@ -77,6 +85,18 @@ await page.emulateMediaType("print");
 await page.screenshot({ path: `${out}/report-print-preview.png`, fullPage: true });
 await page.emulateMediaType("screen");
 
+// basemap: picker present on the Earth workspace; when tiles are unreachable the offline fallback is announced
+await page.goto(`${WEB}/earth`, { waitUntil: "load" });
+await sleep(9000);
+report.basemap = await page.evaluate(() => ({
+  picker: !!document.querySelector('select[aria-label="Basemap"]'),
+  options: [...document.querySelectorAll('select[aria-label="Basemap"] option')].map((o) => o.textContent),
+  fallbackNote: [...document.querySelectorAll('[role="status"]')].some((e) => e.textContent?.includes("offline basemap")),
+  attribution: document.body.innerText.includes("EOX") || document.body.innerText.includes("Natural Earth"),
+}));
+report.basemap.tileErrors = tileErrors;
+await page.screenshot({ path: `${out}/earth-basemap.png` });
+
 // keyboard: skip link is the first focusable element and moves focus to <main>
 await page.setViewport(VIEWPORTS[0][1]);
 await page.goto(`${WEB}/overview`, { waitUntil: "load" });
@@ -112,14 +132,15 @@ await page.evaluate(() => localStorage.removeItem("va-preferences"));
 fs.writeFileSync(`${out}/ui_phase46_report.json`, JSON.stringify(report, null, 2));
 const axeTotal = Object.values(report.pages).reduce((n, e) => n + (e.axe?.length ?? 0), 0);
 const overflow = Object.entries(report.pages).flatMap(([p, e]) => VIEWPORTS.filter(([n]) => e[`${n}_overflowPx`] > 0).map(([n]) => `${p}@${n}:${e[`${n}_overflowPx`]}`));
-console.log(JSON.stringify({ results: report.results, report: report.report, loginRedirect: report.loginRedirect, axeViolationTypes: axeTotal, overflow, keyboard: report.keyboard, theme: report.theme.afterReload,
+console.log(JSON.stringify({ basemap: report.basemap, results: report.results, report: report.report, loginRedirect: report.loginRedirect, axeViolationTypes: axeTotal, overflow, keyboard: report.keyboard, theme: report.theme.afterReload,
   lightAxe: report.theme.lightAxe.length, errors: errors.length }, null, 2));
 await browser.close();
 // Gate: any WCAG violation, horizontal overflow, broken keyboard flow or page error (other than the providers the e2e
 // harness deliberately blocks, which answer 503) fails the run.
 const unexpected = errors.filter((e) => !/status of 503/.test(e.msg));
 if (axeTotal || overflow.length || report.theme.lightAxe.length || !report.keyboard.paletteOpen || !report.keyboard.paletteClosedByEscape
-    || report.keyboard.afterSkip !== "main" || unexpected.length || ![...report.results, ...report.report].every(([, ok]) => ok)) {
+    || report.keyboard.afterSkip !== "main" || unexpected.length || !report.basemap.picker || !report.basemap.attribution
+    || (report.basemap.tileErrors > 0 && !report.basemap.fallbackNote) || ![...report.results, ...report.report].every(([, ok]) => ok)) {
   console.error("UI regression gate FAILED", JSON.stringify(unexpected.slice(0, 5)));
   process.exitCode = 1;
 }

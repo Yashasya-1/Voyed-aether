@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { applyBasemap, crispen, currentBasemap, storeBasemap, type BasemapId } from "@/components/globe/basemaps";
+import { BasemapPicker, useBasemap } from "@/components/globe/basemap-picker";
 import { Loader2 } from "lucide-react";
 import { webglAvailable } from "@/components/globe/globe";
 import type { GeoJSONGeometry } from "@/lib/infrastructure";
@@ -18,6 +20,13 @@ export default function AssetMap({ features = [], track, height = 360, onSelect 
   const ds = useRef<any>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const basemap = useBasemap();
+  const [basemapNote, setBasemapNote] = useState<string | null>(null);
+  function chooseBasemap(id: BasemapId) {
+    storeBasemap(id); setBasemapNote(null);
+    const Cm = C.current, vw = viewerRef.current;
+    if (Cm && vw) applyBasemap(Cm, vw, id, setBasemapNote);
+  }
   const selectRef = useRef(onSelect);
   useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
 
@@ -30,12 +39,13 @@ export default function AssetMap({ features = [], track, height = 360, onSelect 
         const Ce = await import("cesium");
         if (destroyed || !el.current) return;
         C.current = Ce;
-        const imagery = await Ce.TileMapServiceImageryProvider.fromUrl(Ce.buildModuleUrl("Assets/Textures/NaturalEarthII"));
-        if (destroyed || !el.current) return;
-        const v = new Ce.Viewer(el.current, { baseLayer: new Ce.ImageryLayer(imagery), terrainProvider: new Ce.EllipsoidTerrainProvider(), baseLayerPicker: false,
+        const v = new Ce.Viewer(el.current, { baseLayer: false, terrainProvider: new Ce.EllipsoidTerrainProvider(), baseLayerPicker: false,
           geocoder: false, homeButton: true, sceneModePicker: true, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false,
           infoBox: false, selectionIndicator: true });
         v.scene.backgroundColor = Ce.Color.fromCssColorString("#07090c");
+        crispen(Ce, v);
+        await applyBasemap(Ce, v, currentBasemap(), setBasemapNote);
+        if (destroyed) return;
         const d = new Ce.CustomDataSource("assets");
         // Marker clustering keeps large registries responsive (Cesium EntityCluster)
         d.clustering.enabled = true;
@@ -95,6 +105,7 @@ export default function AssetMap({ features = [], track, height = 360, onSelect 
       <div ref={el} className="absolute inset-0" />
       {!ready && !err && <div className="absolute inset-0 flex items-center justify-center text-xs text-muted"><Loader2 className="mr-2 size-4 animate-spin" />Loading map…</div>}
       {err && <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-warn">{err}</div>}
+      {ready && <BasemapPicker value={basemap} onChange={chooseBasemap} note={basemapNote} className="absolute right-2 top-12 z-10 w-56" />}
     </div>
   );
 }

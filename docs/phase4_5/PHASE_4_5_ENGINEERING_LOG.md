@@ -45,3 +45,11 @@ Decisions recorded as they were made, with the evidence behind each. The newest 
 20. **UI fixture is synthetic and labelled.** To exercise the results page and the report without live providers, the e2e Supabase double holds one completed analysis. Its title, data class (`simulated`) and notes say "UI test fixture". It exists only in the test double, never in a database seed.
 21. **Historical screenshots preserved.** Phase 1–4 browser scripts now write to an ignored folder. Each phase's documentation keeps its own screenshots, and the 4.6 after-screenshots live in `docs/phase4_6/screenshots/after`.
 22. **Production is verified by the owner, not by us.** The build environment cannot sign in to production (no credentials are requested, and the API is not reachable). `tests/e2e/prod_smoke.mjs` is read-only, runs once and takes credentials from the environment only.
+
+## 2026-12-03 — v0.4.7
+
+23. **Basemap clarity.** Two causes of the blurry globe were fixed:
+    * the bundled Natural Earth II image has little detail when zoomed, so it was replaced with EOX WMTS tiles (Sentinel-2 cloudless 2024 at 10 m with an OSM labels overlay, OSM streets, terrain, Black Marble);
+    * Cesium was rendering at CSS-pixel resolution, so it now uses device-pixel resolution with FXAA and screen-space error 1.5.
+
+    EOX was chosen because it needs no API key and has a published licence. CARTO basemaps now require an API key. Cesium ion and Bing need a token. The licence is non-commercial, so it matches the current hosting; a commercial switch is listed in the hosting analysis. The fallback to the offline basemap triggers only when **no** tile has loaded, so transient failures do not degrade the map. The build environment cannot reach the tile host, so only the fallback path was exercised here; the owner verifies the high-resolution tiles in a browser.

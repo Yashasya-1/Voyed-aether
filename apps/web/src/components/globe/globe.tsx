@@ -4,6 +4,8 @@ import { Crosshair, Layers, Loader2, Search, SquareDashed } from "lucide-react";
 import type { AssetGeo, Envelope, OrbitalTracks } from "@/lib/types";
 import { DataClassBadge, FreshnessBadge } from "@/components/data/indicators";
 import { formatUtc, ageLabel } from "@/lib/utils";
+import { applyBasemap, crispen, currentBasemap, storeBasemap, type BasemapId } from "./basemaps";
+import { BasemapPicker, useBasemap } from "./basemap-picker";
 import { parseLatLon } from "@/lib/geo";
 import { errorMessage } from "@/lib/science";
 import { colourFor, SCALES, type ScaleKey } from "./scales";
@@ -69,6 +71,15 @@ export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
   const [sats, setSats] = useState<SatResp[]>([]);
   const [satMsg, setSatMsg] = useState<string | null>(null);
   const [regionPick, setRegionPick] = useState<number[] | null>(null);
+  const basemap = useBasemap();
+  const [basemapNote, setBasemapNote] = useState<string | null>(null);
+  const [legendOpen, setLegendOpen] = useState(true);
+
+  function chooseBasemap(id: BasemapId) {
+    storeBasemap(id); setBasemapNote(null);
+    const Cesium = cesiumRef.current, viewer = viewerRef.current;
+    if (Cesium && viewer) applyBasemap(Cesium, viewer, id, setBasemapNote);
+  }
 
   // ---- initialise Cesium (client only; no Cesium ion services)
   useEffect(() => {
@@ -80,15 +91,16 @@ export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
         const Cesium = await import("cesium");
         if (destroyed || !container.current) return;
         cesiumRef.current = Cesium;
-        const imagery = await Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl("Assets/Textures/NaturalEarthII"));
-        if (destroyed || !container.current) return;
         const viewer = new Cesium.Viewer(container.current, {
-          baseLayer: new Cesium.ImageryLayer(imagery), terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+          baseLayer: false, terrainProvider: new Cesium.EllipsoidTerrainProvider(),
           baseLayerPicker: false, geocoder: false, homeButton: true, sceneModePicker: true, navigationHelpButton: false,
           animation: true, timeline: true, fullscreenButton: false, infoBox: true, selectionIndicator: true,
         });
         viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#07090c");
         viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#0c0f14");
+        crispen(Cesium, viewer);
+        await applyBasemap(Cesium, viewer, currentBasemap(), setBasemapNote);
+        if (destroyed) return;
         for (const name of ["satellites", "infrastructure", "grid", "fires", "selected", "region"]) {
           src.current[name] = new Cesium.CustomDataSource(name);
           await viewer.dataSources.add(src.current[name]);
@@ -105,6 +117,7 @@ export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
           pickHandler.current?.(ll.lat, ll.lon);
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
         viewerRef.current = viewer;
+        setLegendOpen(container.current.clientWidth >= 1000);   // small maps start with the legend folded away
         setPhase("ready");
       } catch (e) {
         if (!destroyed) { setInitError(e instanceof Error ? e.message : "The 3D globe failed to initialise."); setPhase("error"); }
@@ -359,7 +372,11 @@ export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
               <p className="mt-2 border-t border-line pt-2 text-[10.5px] leading-relaxed text-faint">Region: {gridBox.map((x) => x.toFixed(1)).join(", ")} (W,S,E,N). Use the dashed-square tool to select another region. Ionospheric and hazard layers are added only once backed by validated data.</p>
             </div>
           )}
-          <div className="absolute left-3 top-14 z-10 max-w-[min(420px,calc(100%-24px))] space-y-1.5 rounded border border-line-strong bg-surface/95 p-2.5 text-[11px]">
+          <BasemapPicker value={basemap} onChange={chooseBasemap} note={basemapNote} className="absolute bottom-12 right-3 z-10" />
+          <button type="button" onClick={() => setLegendOpen((o) => !o)} aria-expanded={legendOpen}
+            className="absolute left-3 top-14 z-10 rounded border border-line-strong bg-surface/95 px-2 py-1 text-[11px] text-muted hover:text-fg" hidden={legendOpen}>Show legend</button>
+          <div hidden={!legendOpen} className="absolute left-3 top-14 z-10 max-w-[min(420px,calc(100%-24px))] space-y-1.5 rounded border border-line-strong bg-surface/95 p-2.5 text-[11px]">
+            <button type="button" onClick={() => setLegendOpen(false)} className="float-right -mr-1 -mt-1 rounded px-1 text-faint hover:text-fg" aria-label="Hide legend">×</button>
             {searchMsg && <div className="border-b border-line pb-1.5 text-muted">{searchMsg}</div>}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-block size-2 rounded-full bg-cyan" /><span className="text-muted">Satellites</span><DataClassBadge value="derived" />{tracks && <FreshnessBadge value={tracks.status} />}
@@ -375,7 +392,7 @@ export default function Globe({ assets, mode, onPick, focus }: GlobeProps) {
                   : gridMsg && <p className="text-alert">Layer unavailable: {gridMsg}</p>}
               </div>
             )}
-            <div className="text-faint">Basemap: Natural Earth II (static, not live imagery). Timeline: −45 / +95 min.</div>
+            <div className="text-faint">Basemap is a background image (Sentinel-2 cloudless is a 2024 composite, not live imagery). Timeline: −45 / +95 min.</div>
             {picked && <div className="num flex items-center gap-1 text-fg"><Crosshair className="size-3" /> {picked.lat.toFixed(4)}°, {picked.lon.toFixed(4)}°</div>}
           </div>
         </>

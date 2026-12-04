@@ -36,7 +36,7 @@ try {
   const t0 = Date.now();
   while (health.status !== 200 && Date.now() - t0 < 150000) { await sleep(10000); health = await bridge("health"); }
   check("API answers its health check (after any cold start)", health.status === 200, `${health.status} after ${Math.round((Date.now() - t0) / 1000)} s`);
-  check("API version is 0.4.6", health.body?.version === "0.4.6", String(health.body?.version));
+  check("API version is 0.4.7", health.body?.version === "0.4.7", String(health.body?.version));
 
   const sys = await bridge("v1/system/status");
   check("system status via authenticated bridge", sys.status === 200 && sys.body?.api?.status === "operational", String(sys.status));

@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { applyBasemap, crispen, currentBasemap, storeBasemap, type BasemapId } from "@/components/globe/basemaps";
+import { BasemapPicker, useBasemap } from "@/components/globe/basemap-picker";
 import { Loader2, Search, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,13 @@ export default function GeometryPicker({ modes, onChange, initial }: { modes: Dr
   const cesium = useRef<CesiumNS | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const basemap = useBasemap();
+  const [basemapNote, setBasemapNote] = useState<string | null>(null);
+  function chooseBasemap(id: BasemapId) {
+    storeBasemap(id); setBasemapNote(null);
+    const Cm = cesium.current, vw = viewerRef.current;
+    if (Cm && vw) applyBasemap(Cm, vw, id, setBasemapNote);
+  }
   const [mode, setMode] = useState<DrawMode>(modes[0]);
   const [pts, setPts] = useState<[number, number][]>([]);
   const modeRef = useRef(mode);
@@ -47,12 +56,13 @@ export default function GeometryPicker({ modes, onChange, initial }: { modes: Dr
         const C = await import("cesium");
         if (destroyed || !el.current) return;
         cesium.current = C;
-        const imagery = await C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl("Assets/Textures/NaturalEarthII"));
-        if (destroyed || !el.current) return;
-        const v = new C.Viewer(el.current, { baseLayer: new C.ImageryLayer(imagery), terrainProvider: new C.EllipsoidTerrainProvider(), baseLayerPicker: false,
+        const v = new C.Viewer(el.current, { baseLayer: false, terrainProvider: new C.EllipsoidTerrainProvider(), baseLayerPicker: false,
           geocoder: false, homeButton: false, sceneModePicker: true, navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false,
           infoBox: false, selectionIndicator: false });
         v.scene.backgroundColor = C.Color.fromCssColorString("#07090c");
+        crispen(C, v);
+        await applyBasemap(C, v, currentBasemap(), setBasemapNote);
+        if (destroyed) return;
         const h = new C.ScreenSpaceEventHandler(v.scene.canvas);
         h.setInputAction((e: { position: unknown }) => {
           const cart = v.camera.pickEllipsoid(e.position as never, v.scene.globe.ellipsoid);
@@ -130,6 +140,8 @@ export default function GeometryPicker({ modes, onChange, initial }: { modes: Dr
         <div ref={el} className="absolute inset-0" />
         {!ready && !err && <div className="absolute inset-0 flex items-center justify-center text-xs text-muted"><Loader2 className="mr-2 size-4 animate-spin" />Loading globe…</div>}
         {err && <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-warn">{err}</div>}
+      {ready && <BasemapPicker value={basemap} onChange={chooseBasemap} note={basemapNote} className="absolute right-2 top-12 z-10 w-56" />}
+        {ready && <BasemapPicker value={basemap} onChange={chooseBasemap} note={basemapNote} className="absolute right-2 top-12 z-10 w-56" />}
         <p className="pointer-events-none absolute bottom-1 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-muted">
           {mode === "point" ? "Click to place the point" : mode === "bbox" ? "Click two opposite corners" : "Click to add vertices"} · {pts.length} vertex{pts.length === 1 ? "" : "es"}
         </p>

@@ -12,6 +12,7 @@ Terms were checked against the providers' current documentation on 3 Dec 2026. T
 | Weather data — Open-Meteo | Free API | Non-commercial licence (as stated in the API's own limitations text); commercial use needs a paid API plan. |
 | Wildfire — NASA FIRMS | Free key | Open data (attribution required). |
 | Sentinel, Copernicus DEM, JRC | Planetary Computer / Earth Search | Open licences (Copernicus, CC BY 4.0); check attribution requirements. |
+| Map basemaps (v0.4.7) | EOX::Maps WMTS (Sentinel-2 cloudless 2024, OSM overlay/streets/terrain, Black Marble) | Sentinel-2 cloudless 2018+ is CC BY-NC-SA 4.0 (non-commercial); the 2016/2017 mosaics are CC BY 4.0. Commercial use needs an EOX licence (cloudless.eox.at), or switch the default to the 2016/2017 layer or another licensed provider. Attribution is shown on every map. |
 
 **Keep-alive traffic is not used.** Pinging the free instance to stop it sleeping would contradict the purpose of the free tier, and Render's staff have asked users not to do it. Instead, the application shows a cold-start state and retries automatically for up to two minutes.
 

@@ -1,6 +1,6 @@
 # Voyed Aether
 
-**Earth and space infrastructure intelligence platform by Voyed.** Version 0.4.6 (Phases 4.5 + 4.6): secure
+**Earth and space infrastructure intelligence platform by Voyed.** Version 0.4.7 (Phases 4.5 + 4.6, high-resolution maps): secure
 multi-tenant web application, scientific API, PostGIS database with row-level security, live-data ingestion,
 terrestrial and orbital infrastructure intelligence (Phase 3), and **Earth AI** — satellite flood detection
 (AETHER-FLD-001), flood susceptibility screening, extreme-weather indicators and forecast post-processing,
